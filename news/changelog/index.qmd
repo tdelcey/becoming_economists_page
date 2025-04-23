@@ -5,6 +5,10 @@ image: "/assets/website_logo.png"
 
 # French Database
 
+## 2025-04-23 
+
+- Correcting a mistake in the table `thesis_individual`. The column `info` was not correctly filled with the information from idref. 
+
 ## 2025-01-22
 
 - Adding new columns to the `thesis_metadata` table: `author`, `author_id`, `institution_thesis_name`, `institution_thesis_id`.

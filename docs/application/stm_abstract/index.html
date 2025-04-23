@@ -2,13 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.5.57">
+<meta name="generator" content="quarto-1.7.26">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2025-02-09">
+<meta name="dcterms.date" content="2025-04-23">
 
 <title>Exploring gender effects in French Ph.D.&nbsp;topics</title>
 <style>
@@ -24,8 +24,9 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -36,7 +37,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
   { counter-reset: source-line 0; }
@@ -86,15 +87,16 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
-<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-53f539a478d6ecd1be31ce9fd30fd81c.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-b152f2ecaff6adfb5cfade87315821ab.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -126,29 +128,53 @@ div.csl-indent {
   }
 }</script>
 <link href="../../site_libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
+
 <script src="../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+
 <link href="../../site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
+
 <script src="../../site_libs/datatables-binding-0.33/datatables.js"></script>
+
 <script src="../../site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+
 <link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
+
 <link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
+
 <script src="../../site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
+
 <link href="../../site_libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet">
+
 <script src="../../site_libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
+
 <script src="../../site_libs/plotly-binding-4.10.4/plotly.js"></script>
+
 <script src="../../site_libs/typedarray-0.1/typedarray.min.js"></script>
+
 <link href="../../site_libs/plotly-htmlwidgets-css-2.11.1/plotly-htmlwidgets.css" rel="stylesheet">
+
 <script src="../../site_libs/plotly-main-2.11.1/plotly-latest.min.js"></script>
+
 <script src="../../site_libs/jszip-1.13.6/jszip.min.js"></script>
+
 <link href="../../site_libs/dt-ext-buttons-1.13.6/css/buttons.dataTables.min.css" rel="stylesheet">
+
 <script src="../../site_libs/dt-ext-buttons-1.13.6/js/dataTables.buttons.min.js"></script>
+
 <script src="../../site_libs/dt-ext-buttons-1.13.6/js/buttons.html5.min.js"></script>
+
 <script src="../../site_libs/dt-ext-buttons-1.13.6/js/buttons.colVis.min.js"></script>
+
 <script src="../../site_libs/dt-ext-buttons-1.13.6/js/buttons.print.min.js"></script>
+
 <link href="../../site_libs/nouislider-7.0.10/jquery.nouislider.min.css" rel="stylesheet">
+
 <script src="../../site_libs/nouislider-7.0.10/jquery.nouislider.min.js"></script>
+
 <link href="../../site_libs/selectize-0.12.0/selectize.bootstrap3.css" rel="stylesheet">
+
 <script src="../../site_libs/selectize-0.12.0/selectize.min.js"></script>
+
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
@@ -182,7 +208,7 @@ window.Quarto = {
 
 </head>
 
-<body class="nav-sidebar floating">
+<body class="nav-sidebar floating quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -322,7 +348,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">February 9, 2025</p>
+      <p class="date">April 23, 2025</p>
     </div>
   </div>
   
@@ -334,19 +360,19 @@ window.Quarto = {
 </header>
 
 
-<p>In this blog, we use the Structural Topic Model (STM) to analyze the effect of gender on Ph.D.&nbsp;students’ choice of research topics in economics in France. STM integrates probabilistic topic modeling with regression analysis to examine how document metadata influences two key aspects of the topic model: topic content and topic prevalence. If you are not familiar with probabilistic topic models, we recommend reviewing the first <a href="../../application/stm_title/">blog post</a> and the related references for background information before proceeding.</p>
-<p>In this <a href="../../application/stm_title/">blog post</a>, we examined how the year of defence influences the prevalence of a topic, i.e.&nbsp;the probability that this topic is used during this year. The underlying intuition is that thesis topics are strongly shaped by the period in which they are written; what is considered a contribution evolves alongside the social and academic context of a given time.</p>
+<p>In this blog, we use the Structural Topic Model (STM) to analyze the effect of gender on Ph.D.&nbsp;students’ choice of research topics in economics in France. STM integrates probabilistic topic modeling with regression analysis to examine how document metadata influences two key aspects of the topic model: topic content and topic prevalence. If you are not familiar with probabilistic topic models, we recommend reviewing the first <a href="../..\application/stm_title/">blog post</a> and the related references for background information before proceeding.</p>
+<p>In this <a href="../..\application/stm_title/">blog post</a>, we examined how the year of defence influences the prevalence of a topic, i.e.&nbsp;the probability that this topic is used during this year. The underlying intuition is that thesis topics are strongly shaped by the period in which they are written; what is considered a contribution evolves alongside the social and academic context of a given time.</p>
 <p>However, this approach can be refined further. When predicting topic prevalence using the year of defence, we acknowledge this “evolving social context” but do not specify the mechanisms driving these changes. Additional variables could provide a clearer explanation of authors’ topic choices. For instance, one of the most significant transformations in the French Ph.D.&nbsp;landscape is the increasing proportion of women pursuing doctoral degrees in economics. Are there research topics that male Ph.D.&nbsp;students are more likely to explore, while female Ph.D.&nbsp;students tend to focus on others?</p>
 <p>Let’s explore this issue!</p>
 <section id="exploring-the-data" class="level1">
 <h1>Exploring the data</h1>
-<p>To run our topic model, we use the abstracts (<code>abstract_fr</code>) as the main textual input. As previously explained <a href="../../application/stm_title#fig-textual_data">here</a>, abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.</p>
+<p>To run our topic model, we use the abstracts (<code>abstract_fr</code>) as the main textual input. As previously explained <a href="../..\application/stm_title#fig-textual_data">here</a>, abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.</p>
 <p>Let’s explore the data to analyze the gender distribution in the French Ph.D.&nbsp;dataset. The individuals table includes two distinct variables, <code>gender</code> and <code>gender_expanded</code>, which provide information about the gender of individuals (e.g., authors, supervisors).</p>
 <ul>
 <li>The <code>gender</code> variable contains raw information obtained from the <a href="https://www.idref.fr/">IdRef</a> database.</li>
 <li>The <code>gender_expanded</code> variable is our enhanced version, which imputes missing gender values using French census data.</li>
 </ul>
-<p>More information on these variables can be found in the <a href="../../documentation/french#sec-cleaning-individuals">documentation</a> of the French database available on this website. For this analysis, we will use the <code>gender_expanded</code> variable.</p>
+<p>More information on these variables can be found in the <a href="../..\documentation/french#sec-cleaning-individuals">documentation</a> of the French database available on this website. For this analysis, we will use the <code>gender_expanded</code> variable.</p>
 <p>The <code>gender_expanded</code> variable is derived from the <code>thesis_individual</code> table, whereas our textual data come from the <code>thesis_metadata</code> table. To link these variables, we must use the <code>thesis_edge</code> table, which associates each thesis identifier (<code>thesis_id</code>) with the corresponding entities (<code>entity_id</code>), and so to the author of the thesis.</p>
 <div class="cell">
 <details class="code-fold">
@@ -478,7 +504,7 @@ Table&nbsp;1: Sample of metadata and individual tables
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-gender_distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="plotly html-widget html-fill-item" id="htmlwidget-4d502a66744b8e1fe96c" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-4d502a66744b8e1fe96c">{"x":{"data":[{"orientation":"v","width":[0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095],"base":[29,47,56,59,8,21,36,54,59,43,51,34,32,33,33,37,42,40,29,34,38,15,32,25,26,23,30,37,37,31,24,39,28,27,38,44,27,38,40,48,42,59,59,78,77,84,113,143,178,210,295,258,295,357,368,391,391,368,371,328,330,246,214,181,147,131,144,179,176,187,172,165,236,195,191,245,188,166,210,199,197,193,235,205,203,223,236,206,235,212,203,230,206,208,219,191,214,177,72],"x":[1906,1909,1910,1912,1918,1919,1921,1922,1924,1926,1927,1928,1929,1931,1932,1933,1935,1936,1937,1938,1939,1940,1942,1943,1945,1946,1948,1950,1951,1952,1953,1954,1956,1957,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[4,1,1,1,1,1,1,2,1,5,3,1,2,3,3,1,1,1,3,3,2,1,1,3,1,2,3,3,3,3,1,6,3,1,3,4,3,4,6,6,3,5,8,4,5,3,11,7,19,32,39,24,40,53,46,65,75,94,100,82,64,56,57,38,47,40,44,77,65,83,69,111,121,121,123,167,146,141,125,113,108,97,105,142,141,165,147,146,150,141,156,153,144,134,108,104,124,109,52],"text":["Année: 1906 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1909 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1910 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1912 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1918 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1919 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1921 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1922 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1924 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1926 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1927 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1928 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1929 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1931 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1932 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1933 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1935 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1936 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1937 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1938 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1939 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1940 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1942 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1943 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1945 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1946 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1948 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1950 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1951 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1952 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1953 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1954 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1956 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1957 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1959 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1960 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1961 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1962 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1963 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1964 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1965 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1966 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1967 <br>Nombre d'auteurs: 8 <br>Genre: female","Année: 1968 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1969 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1970 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1971 <br>Nombre d'auteurs: 11 <br>Genre: female","Année: 1972 <br>Nombre d'auteurs: 7 <br>Genre: female","Année: 1973 <br>Nombre d'auteurs: 19 <br>Genre: female","Année: 1974 <br>Nombre d'auteurs: 32 <br>Genre: female","Année: 1975 <br>Nombre d'auteurs: 39 <br>Genre: female","Année: 1976 <br>Nombre d'auteurs: 24 <br>Genre: female","Année: 1977 <br>Nombre d'auteurs: 40 <br>Genre: female","Année: 1978 <br>Nombre d'auteurs: 53 <br>Genre: female","Année: 1979 <br>Nombre d'auteurs: 46 <br>Genre: female","Année: 1980 <br>Nombre d'auteurs: 65 <br>Genre: female","Année: 1981 <br>Nombre d'auteurs: 75 <br>Genre: female","Année: 1982 <br>Nombre d'auteurs: 94 <br>Genre: female","Année: 1983 <br>Nombre d'auteurs: 100 <br>Genre: female","Année: 1984 <br>Nombre d'auteurs: 82 <br>Genre: female","Année: 1985 <br>Nombre d'auteurs: 64 <br>Genre: female","Année: 1986 <br>Nombre d'auteurs: 56 <br>Genre: female","Année: 1987 <br>Nombre d'auteurs: 57 <br>Genre: female","Année: 1988 <br>Nombre d'auteurs: 38 <br>Genre: female","Année: 1989 <br>Nombre d'auteurs: 47 <br>Genre: female","Année: 1990 <br>Nombre d'auteurs: 40 <br>Genre: female","Année: 1991 <br>Nombre d'auteurs: 44 <br>Genre: female","Année: 1992 <br>Nombre d'auteurs: 77 <br>Genre: female","Année: 1993 <br>Nombre d'auteurs: 65 <br>Genre: female","Année: 1994 <br>Nombre d'auteurs: 83 <br>Genre: female","Année: 1995 <br>Nombre d'auteurs: 69 <br>Genre: female","Année: 1996 <br>Nombre d'auteurs: 111 <br>Genre: female","Année: 1997 <br>Nombre d'auteurs: 121 <br>Genre: female","Année: 1998 <br>Nombre d'auteurs: 121 <br>Genre: female","Année: 1999 <br>Nombre d'auteurs: 123 <br>Genre: female","Année: 2000 <br>Nombre d'auteurs: 167 <br>Genre: female","Année: 2001 <br>Nombre d'auteurs: 146 <br>Genre: female","Année: 2002 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2003 <br>Nombre d'auteurs: 125 <br>Genre: female","Année: 2004 <br>Nombre d'auteurs: 113 <br>Genre: female","Année: 2005 <br>Nombre d'auteurs: 108 <br>Genre: female","Année: 2006 <br>Nombre d'auteurs: 97 <br>Genre: female","Année: 2007 <br>Nombre d'auteurs: 105 <br>Genre: female","Année: 2008 <br>Nombre d'auteurs: 142 <br>Genre: female","Année: 2009 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2010 <br>Nombre d'auteurs: 165 <br>Genre: female","Année: 2011 <br>Nombre d'auteurs: 147 <br>Genre: female","Année: 2012 <br>Nombre d'auteurs: 146 <br>Genre: female","Année: 2013 <br>Nombre d'auteurs: 150 <br>Genre: female","Année: 2014 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2015 <br>Nombre d'auteurs: 156 <br>Genre: female","Année: 2016 <br>Nombre d'auteurs: 153 <br>Genre: female","Année: 2017 <br>Nombre d'auteurs: 144 <br>Genre: female","Année: 2018 <br>Nombre d'auteurs: 134 <br>Genre: female","Année: 2019 <br>Nombre d'auteurs: 108 <br>Genre: female","Année: 2020 <br>Nombre d'auteurs: 104 <br>Genre: female","Année: 2021 <br>Nombre d'auteurs: 124 <br>Genre: female","Année: 2022 <br>Nombre d'auteurs: 109 <br>Genre: female","Année: 2023 <br>Nombre d'auteurs: 52 <br>Genre: female"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(153,166,218,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"name":"female","legendgroup":"female","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"orientation":"v","width":[0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095],"base":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"x":[1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[3,30,32,24,32,31,37,29,41,37,47,56,32,59,26,29,8,5,12,8,21,47,36,54,60,59,58,43,51,34,32,26,33,33,37,33,42,40,29,34,38,15,24,32,25,29,26,23,43,30,30,37,37,31,24,39,24,28,27,30,38,44,27,38,40,48,42,59,59,78,77,84,113,143,178,210,295,258,295,357,368,391,391,368,371,328,330,246,214,181,147,131,144,179,176,187,172,165,236,195,191,245,188,166,210,199,197,193,235,205,203,223,236,206,235,212,203,230,206,208,219,191,214,177,72],"text":["Année: 1899 <br>Nombre d'auteurs: 3 <br>Genre: male","Année: 1900 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1901 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1902 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1903 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1904 <br>Nombre d'auteurs: 31 <br>Genre: male","Année: 1905 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1906 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1907 <br>Nombre d'auteurs: 41 <br>Genre: male","Année: 1908 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1909 <br>Nombre d'auteurs: 47 <br>Genre: male","Année: 1910 <br>Nombre d'auteurs: 56 <br>Genre: male","Année: 1911 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1912 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1913 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1914 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1915 <br>Nombre d'auteurs: 8 <br>Genre: male","Année: 1916 <br>Nombre d'auteurs: 5 <br>Genre: male","Année: 1917 <br>Nombre d'auteurs: 12 <br>Genre: male","Année: 1918 <br>Nombre d'auteurs: 8 <br>Genre: male","Année: 1919 <br>Nombre d'auteurs: 21 <br>Genre: male","Année: 1920 <br>Nombre d'auteurs: 47 <br>Genre: male","Année: 1921 <br>Nombre d'auteurs: 36 <br>Genre: male","Année: 1922 <br>Nombre d'auteurs: 54 <br>Genre: male","Année: 1923 <br>Nombre d'auteurs: 60 <br>Genre: male","Année: 1924 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1925 <br>Nombre d'auteurs: 58 <br>Genre: male","Année: 1926 <br>Nombre d'auteurs: 43 <br>Genre: male","Année: 1927 <br>Nombre d'auteurs: 51 <br>Genre: male","Année: 1928 <br>Nombre d'auteurs: 34 <br>Genre: male","Année: 1929 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1930 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1931 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1932 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1933 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1934 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1935 <br>Nombre d'auteurs: 42 <br>Genre: male","Année: 1936 <br>Nombre d'auteurs: 40 <br>Genre: male","Année: 1937 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1938 <br>Nombre d'auteurs: 34 <br>Genre: male","Année: 1939 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1940 <br>Nombre d'auteurs: 15 <br>Genre: male","Année: 1941 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1942 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1943 <br>Nombre d'auteurs: 25 <br>Genre: male","Année: 1944 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1945 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1946 <br>Nombre d'auteurs: 23 <br>Genre: male","Année: 1947 <br>Nombre d'auteurs: 43 <br>Genre: male","Année: 1948 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1949 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1950 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1951 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1952 <br>Nombre d'auteurs: 31 <br>Genre: male","Année: 1953 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1954 <br>Nombre d'auteurs: 39 <br>Genre: male","Année: 1955 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1956 <br>Nombre d'auteurs: 28 <br>Genre: male","Année: 1957 <br>Nombre d'auteurs: 27 <br>Genre: male","Année: 1958 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1959 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1960 <br>Nombre d'auteurs: 44 <br>Genre: male","Année: 1961 <br>Nombre d'auteurs: 27 <br>Genre: male","Année: 1962 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1963 <br>Nombre d'auteurs: 40 <br>Genre: male","Année: 1964 <br>Nombre d'auteurs: 48 <br>Genre: male","Année: 1965 <br>Nombre d'auteurs: 42 <br>Genre: male","Année: 1966 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1967 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1968 <br>Nombre d'auteurs: 78 <br>Genre: male","Année: 1969 <br>Nombre d'auteurs: 77 <br>Genre: male","Année: 1970 <br>Nombre d'auteurs: 84 <br>Genre: male","Année: 1971 <br>Nombre d'auteurs: 113 <br>Genre: male","Année: 1972 <br>Nombre d'auteurs: 143 <br>Genre: male","Année: 1973 <br>Nombre d'auteurs: 178 <br>Genre: male","Année: 1974 <br>Nombre d'auteurs: 210 <br>Genre: male","Année: 1975 <br>Nombre d'auteurs: 295 <br>Genre: male","Année: 1976 <br>Nombre d'auteurs: 258 <br>Genre: male","Année: 1977 <br>Nombre d'auteurs: 295 <br>Genre: male","Année: 1978 <br>Nombre d'auteurs: 357 <br>Genre: male","Année: 1979 <br>Nombre d'auteurs: 368 <br>Genre: male","Année: 1980 <br>Nombre d'auteurs: 391 <br>Genre: male","Année: 1981 <br>Nombre d'auteurs: 391 <br>Genre: male","Année: 1982 <br>Nombre d'auteurs: 368 <br>Genre: male","Année: 1983 <br>Nombre d'auteurs: 371 <br>Genre: male","Année: 1984 <br>Nombre d'auteurs: 328 <br>Genre: male","Année: 1985 <br>Nombre d'auteurs: 330 <br>Genre: male","Année: 1986 <br>Nombre d'auteurs: 246 <br>Genre: male","Année: 1987 <br>Nombre d'auteurs: 214 <br>Genre: male","Année: 1988 <br>Nombre d'auteurs: 181 <br>Genre: male","Année: 1989 <br>Nombre d'auteurs: 147 <br>Genre: male","Année: 1990 <br>Nombre d'auteurs: 131 <br>Genre: male","Année: 1991 <br>Nombre d'auteurs: 144 <br>Genre: male","Année: 1992 <br>Nombre d'auteurs: 179 <br>Genre: male","Année: 1993 <br>Nombre d'auteurs: 176 <br>Genre: male","Année: 1994 <br>Nombre d'auteurs: 187 <br>Genre: male","Année: 1995 <br>Nombre d'auteurs: 172 <br>Genre: male","Année: 1996 <br>Nombre d'auteurs: 165 <br>Genre: male","Année: 1997 <br>Nombre d'auteurs: 236 <br>Genre: male","Année: 1998 <br>Nombre d'auteurs: 195 <br>Genre: male","Année: 1999 <br>Nombre d'auteurs: 191 <br>Genre: male","Année: 2000 <br>Nombre d'auteurs: 245 <br>Genre: male","Année: 2001 <br>Nombre d'auteurs: 188 <br>Genre: male","Année: 2002 <br>Nombre d'auteurs: 166 <br>Genre: male","Année: 2003 <br>Nombre d'auteurs: 210 <br>Genre: male","Année: 2004 <br>Nombre d'auteurs: 199 <br>Genre: male","Année: 2005 <br>Nombre d'auteurs: 197 <br>Genre: male","Année: 2006 <br>Nombre d'auteurs: 193 <br>Genre: male","Année: 2007 <br>Nombre d'auteurs: 235 <br>Genre: male","Année: 2008 <br>Nombre d'auteurs: 205 <br>Genre: male","Année: 2009 <br>Nombre d'auteurs: 203 <br>Genre: male","Année: 2010 <br>Nombre d'auteurs: 223 <br>Genre: male","Année: 2011 <br>Nombre d'auteurs: 236 <br>Genre: male","Année: 2012 <br>Nombre d'auteurs: 206 <br>Genre: male","Année: 2013 <br>Nombre d'auteurs: 235 <br>Genre: male","Année: 2014 <br>Nombre d'auteurs: 212 <br>Genre: male","Année: 2015 <br>Nombre d'auteurs: 203 <br>Genre: male","Année: 2016 <br>Nombre d'auteurs: 230 <br>Genre: male","Année: 2017 <br>Nombre d'auteurs: 206 <br>Genre: male","Année: 2018 <br>Nombre d'auteurs: 208 <br>Genre: male","Année: 2019 <br>Nombre d'auteurs: 219 <br>Genre: male","Année: 2020 <br>Nombre d'auteurs: 191 <br>Genre: male","Année: 2021 <br>Nombre d'auteurs: 214 <br>Genre: male","Année: 2022 <br>Nombre d'auteurs: 177 <br>Genre: male","Année: 2023 <br>Nombre d'auteurs: 72 <br>Genre: male"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(242,211,169,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"name":"male","legendgroup":"male","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":29.94769613947696,"r":9.9626400996264035,"b":34.869240348692401,"l":58.779576587795773},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1892.3049999999998,2029.6950000000002],"tickmode":"array","ticktext":["1920","1960","2000"],"tickvals":[1920,1960,2000],"categoryorder":"array","categoryarray":["1920","1960","2000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(179,179,179,1)","ticklen":4.9813200498132,"tickwidth":0.45284727725574553,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":15.940224159402243},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(222,222,222,1)","gridwidth":0.45284727725574553,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-23.550000000000001,494.55000000000001],"tickmode":"array","ticktext":["0","100","200","300","400"],"tickvals":[0,100,200,300,400],"categoryorder":"array","categoryarray":["0","100","200","300","400"],"nticks":null,"ticks":"outside","tickcolor":"rgba(179,179,179,1)","ticklen":4.9813200498132018,"tickwidth":0.45284727725574558,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":15.940224159402243},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(222,222,222,1)","gridwidth":0.45284727725574558,"zeroline":false,"anchor":"x","title":{"text":"Authors count","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"transparent","line":{"color":"rgba(179,179,179,1)","width":0.90569455451149117,"linetype":"solid"},"yref":"paper","xref":"paper","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":2.5769506084466713,"font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"title":{"text":"Gender","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displayModeBar":false},"source":"A","attrs":{"5c7e6cddbd4d":{"x":{},"y":{},"fill":{},"text":{},"type":"bar"}},"cur_data":"5c7e6cddbd4d","visdat":{"5c7e6cddbd4d":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
+<script type="application/json" data-for="htmlwidget-4d502a66744b8e1fe96c">{"x":{"data":[{"orientation":"v","width":[0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095],"base":[29,47,56,59,8,21,36,54,59,43,51,34,32,33,33,37,42,40,29,34,38,15,32,25,26,23,30,37,37,31,24,39,28,27,38,44,27,38,40,48,42,59,59,78,77,84,113,143,178,210,295,258,295,357,368,391,391,368,371,328,330,246,214,181,147,131,144,179,176,187,172,165,236,195,191,245,188,166,210,199,197,193,235,205,203,223,236,206,235,212,203,230,206,208,219,191,214,177,72],"x":[1906,1909,1910,1912,1918,1919,1921,1922,1924,1926,1927,1928,1929,1931,1932,1933,1935,1936,1937,1938,1939,1940,1942,1943,1945,1946,1948,1950,1951,1952,1953,1954,1956,1957,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[4,1,1,1,1,1,1,2,1,5,3,1,2,3,3,1,1,1,3,3,2,1,1,3,1,2,3,3,3,3,1,6,3,1,3,4,3,4,6,6,3,5,8,4,5,3,11,7,19,32,39,24,40,53,46,65,75,94,100,82,64,56,57,38,47,40,44,77,65,83,69,111,121,121,123,167,146,141,125,113,108,97,105,142,141,165,147,146,150,141,156,153,144,134,108,104,124,109,52],"text":["Année: 1906 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1909 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1910 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1912 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1918 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1919 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1921 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1922 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1924 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1926 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1927 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1928 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1929 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1931 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1932 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1933 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1935 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1936 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1937 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1938 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1939 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1940 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1942 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1943 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1945 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1946 <br>Nombre d'auteurs: 2 <br>Genre: female","Année: 1948 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1950 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1951 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1952 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1953 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1954 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1956 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1957 <br>Nombre d'auteurs: 1 <br>Genre: female","Année: 1959 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1960 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1961 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1962 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1963 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1964 <br>Nombre d'auteurs: 6 <br>Genre: female","Année: 1965 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1966 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1967 <br>Nombre d'auteurs: 8 <br>Genre: female","Année: 1968 <br>Nombre d'auteurs: 4 <br>Genre: female","Année: 1969 <br>Nombre d'auteurs: 5 <br>Genre: female","Année: 1970 <br>Nombre d'auteurs: 3 <br>Genre: female","Année: 1971 <br>Nombre d'auteurs: 11 <br>Genre: female","Année: 1972 <br>Nombre d'auteurs: 7 <br>Genre: female","Année: 1973 <br>Nombre d'auteurs: 19 <br>Genre: female","Année: 1974 <br>Nombre d'auteurs: 32 <br>Genre: female","Année: 1975 <br>Nombre d'auteurs: 39 <br>Genre: female","Année: 1976 <br>Nombre d'auteurs: 24 <br>Genre: female","Année: 1977 <br>Nombre d'auteurs: 40 <br>Genre: female","Année: 1978 <br>Nombre d'auteurs: 53 <br>Genre: female","Année: 1979 <br>Nombre d'auteurs: 46 <br>Genre: female","Année: 1980 <br>Nombre d'auteurs: 65 <br>Genre: female","Année: 1981 <br>Nombre d'auteurs: 75 <br>Genre: female","Année: 1982 <br>Nombre d'auteurs: 94 <br>Genre: female","Année: 1983 <br>Nombre d'auteurs: 100 <br>Genre: female","Année: 1984 <br>Nombre d'auteurs: 82 <br>Genre: female","Année: 1985 <br>Nombre d'auteurs: 64 <br>Genre: female","Année: 1986 <br>Nombre d'auteurs: 56 <br>Genre: female","Année: 1987 <br>Nombre d'auteurs: 57 <br>Genre: female","Année: 1988 <br>Nombre d'auteurs: 38 <br>Genre: female","Année: 1989 <br>Nombre d'auteurs: 47 <br>Genre: female","Année: 1990 <br>Nombre d'auteurs: 40 <br>Genre: female","Année: 1991 <br>Nombre d'auteurs: 44 <br>Genre: female","Année: 1992 <br>Nombre d'auteurs: 77 <br>Genre: female","Année: 1993 <br>Nombre d'auteurs: 65 <br>Genre: female","Année: 1994 <br>Nombre d'auteurs: 83 <br>Genre: female","Année: 1995 <br>Nombre d'auteurs: 69 <br>Genre: female","Année: 1996 <br>Nombre d'auteurs: 111 <br>Genre: female","Année: 1997 <br>Nombre d'auteurs: 121 <br>Genre: female","Année: 1998 <br>Nombre d'auteurs: 121 <br>Genre: female","Année: 1999 <br>Nombre d'auteurs: 123 <br>Genre: female","Année: 2000 <br>Nombre d'auteurs: 167 <br>Genre: female","Année: 2001 <br>Nombre d'auteurs: 146 <br>Genre: female","Année: 2002 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2003 <br>Nombre d'auteurs: 125 <br>Genre: female","Année: 2004 <br>Nombre d'auteurs: 113 <br>Genre: female","Année: 2005 <br>Nombre d'auteurs: 108 <br>Genre: female","Année: 2006 <br>Nombre d'auteurs: 97 <br>Genre: female","Année: 2007 <br>Nombre d'auteurs: 105 <br>Genre: female","Année: 2008 <br>Nombre d'auteurs: 142 <br>Genre: female","Année: 2009 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2010 <br>Nombre d'auteurs: 165 <br>Genre: female","Année: 2011 <br>Nombre d'auteurs: 147 <br>Genre: female","Année: 2012 <br>Nombre d'auteurs: 146 <br>Genre: female","Année: 2013 <br>Nombre d'auteurs: 150 <br>Genre: female","Année: 2014 <br>Nombre d'auteurs: 141 <br>Genre: female","Année: 2015 <br>Nombre d'auteurs: 156 <br>Genre: female","Année: 2016 <br>Nombre d'auteurs: 153 <br>Genre: female","Année: 2017 <br>Nombre d'auteurs: 144 <br>Genre: female","Année: 2018 <br>Nombre d'auteurs: 134 <br>Genre: female","Année: 2019 <br>Nombre d'auteurs: 108 <br>Genre: female","Année: 2020 <br>Nombre d'auteurs: 104 <br>Genre: female","Année: 2021 <br>Nombre d'auteurs: 124 <br>Genre: female","Année: 2022 <br>Nombre d'auteurs: 109 <br>Genre: female","Année: 2023 <br>Nombre d'auteurs: 52 <br>Genre: female"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(153,166,218,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"name":"female","legendgroup":"female","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null},{"orientation":"v","width":[0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095,0.90000000000009095],"base":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"x":[1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],"y":[3,30,32,24,32,31,37,29,41,37,47,56,32,59,26,29,8,5,12,8,21,47,36,54,60,59,58,43,51,34,32,26,33,33,37,33,42,40,29,34,38,15,24,32,25,29,26,23,43,30,30,37,37,31,24,39,24,28,27,30,38,44,27,38,40,48,42,59,59,78,77,84,113,143,178,210,295,258,295,357,368,391,391,368,371,328,330,246,214,181,147,131,144,179,176,187,172,165,236,195,191,245,188,166,210,199,197,193,235,205,203,223,236,206,235,212,203,230,206,208,219,191,214,177,72],"text":["Année: 1899 <br>Nombre d'auteurs: 3 <br>Genre: male","Année: 1900 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1901 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1902 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1903 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1904 <br>Nombre d'auteurs: 31 <br>Genre: male","Année: 1905 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1906 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1907 <br>Nombre d'auteurs: 41 <br>Genre: male","Année: 1908 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1909 <br>Nombre d'auteurs: 47 <br>Genre: male","Année: 1910 <br>Nombre d'auteurs: 56 <br>Genre: male","Année: 1911 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1912 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1913 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1914 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1915 <br>Nombre d'auteurs: 8 <br>Genre: male","Année: 1916 <br>Nombre d'auteurs: 5 <br>Genre: male","Année: 1917 <br>Nombre d'auteurs: 12 <br>Genre: male","Année: 1918 <br>Nombre d'auteurs: 8 <br>Genre: male","Année: 1919 <br>Nombre d'auteurs: 21 <br>Genre: male","Année: 1920 <br>Nombre d'auteurs: 47 <br>Genre: male","Année: 1921 <br>Nombre d'auteurs: 36 <br>Genre: male","Année: 1922 <br>Nombre d'auteurs: 54 <br>Genre: male","Année: 1923 <br>Nombre d'auteurs: 60 <br>Genre: male","Année: 1924 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1925 <br>Nombre d'auteurs: 58 <br>Genre: male","Année: 1926 <br>Nombre d'auteurs: 43 <br>Genre: male","Année: 1927 <br>Nombre d'auteurs: 51 <br>Genre: male","Année: 1928 <br>Nombre d'auteurs: 34 <br>Genre: male","Année: 1929 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1930 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1931 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1932 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1933 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1934 <br>Nombre d'auteurs: 33 <br>Genre: male","Année: 1935 <br>Nombre d'auteurs: 42 <br>Genre: male","Année: 1936 <br>Nombre d'auteurs: 40 <br>Genre: male","Année: 1937 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1938 <br>Nombre d'auteurs: 34 <br>Genre: male","Année: 1939 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1940 <br>Nombre d'auteurs: 15 <br>Genre: male","Année: 1941 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1942 <br>Nombre d'auteurs: 32 <br>Genre: male","Année: 1943 <br>Nombre d'auteurs: 25 <br>Genre: male","Année: 1944 <br>Nombre d'auteurs: 29 <br>Genre: male","Année: 1945 <br>Nombre d'auteurs: 26 <br>Genre: male","Année: 1946 <br>Nombre d'auteurs: 23 <br>Genre: male","Année: 1947 <br>Nombre d'auteurs: 43 <br>Genre: male","Année: 1948 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1949 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1950 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1951 <br>Nombre d'auteurs: 37 <br>Genre: male","Année: 1952 <br>Nombre d'auteurs: 31 <br>Genre: male","Année: 1953 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1954 <br>Nombre d'auteurs: 39 <br>Genre: male","Année: 1955 <br>Nombre d'auteurs: 24 <br>Genre: male","Année: 1956 <br>Nombre d'auteurs: 28 <br>Genre: male","Année: 1957 <br>Nombre d'auteurs: 27 <br>Genre: male","Année: 1958 <br>Nombre d'auteurs: 30 <br>Genre: male","Année: 1959 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1960 <br>Nombre d'auteurs: 44 <br>Genre: male","Année: 1961 <br>Nombre d'auteurs: 27 <br>Genre: male","Année: 1962 <br>Nombre d'auteurs: 38 <br>Genre: male","Année: 1963 <br>Nombre d'auteurs: 40 <br>Genre: male","Année: 1964 <br>Nombre d'auteurs: 48 <br>Genre: male","Année: 1965 <br>Nombre d'auteurs: 42 <br>Genre: male","Année: 1966 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1967 <br>Nombre d'auteurs: 59 <br>Genre: male","Année: 1968 <br>Nombre d'auteurs: 78 <br>Genre: male","Année: 1969 <br>Nombre d'auteurs: 77 <br>Genre: male","Année: 1970 <br>Nombre d'auteurs: 84 <br>Genre: male","Année: 1971 <br>Nombre d'auteurs: 113 <br>Genre: male","Année: 1972 <br>Nombre d'auteurs: 143 <br>Genre: male","Année: 1973 <br>Nombre d'auteurs: 178 <br>Genre: male","Année: 1974 <br>Nombre d'auteurs: 210 <br>Genre: male","Année: 1975 <br>Nombre d'auteurs: 295 <br>Genre: male","Année: 1976 <br>Nombre d'auteurs: 258 <br>Genre: male","Année: 1977 <br>Nombre d'auteurs: 295 <br>Genre: male","Année: 1978 <br>Nombre d'auteurs: 357 <br>Genre: male","Année: 1979 <br>Nombre d'auteurs: 368 <br>Genre: male","Année: 1980 <br>Nombre d'auteurs: 391 <br>Genre: male","Année: 1981 <br>Nombre d'auteurs: 391 <br>Genre: male","Année: 1982 <br>Nombre d'auteurs: 368 <br>Genre: male","Année: 1983 <br>Nombre d'auteurs: 371 <br>Genre: male","Année: 1984 <br>Nombre d'auteurs: 328 <br>Genre: male","Année: 1985 <br>Nombre d'auteurs: 330 <br>Genre: male","Année: 1986 <br>Nombre d'auteurs: 246 <br>Genre: male","Année: 1987 <br>Nombre d'auteurs: 214 <br>Genre: male","Année: 1988 <br>Nombre d'auteurs: 181 <br>Genre: male","Année: 1989 <br>Nombre d'auteurs: 147 <br>Genre: male","Année: 1990 <br>Nombre d'auteurs: 131 <br>Genre: male","Année: 1991 <br>Nombre d'auteurs: 144 <br>Genre: male","Année: 1992 <br>Nombre d'auteurs: 179 <br>Genre: male","Année: 1993 <br>Nombre d'auteurs: 176 <br>Genre: male","Année: 1994 <br>Nombre d'auteurs: 187 <br>Genre: male","Année: 1995 <br>Nombre d'auteurs: 172 <br>Genre: male","Année: 1996 <br>Nombre d'auteurs: 165 <br>Genre: male","Année: 1997 <br>Nombre d'auteurs: 236 <br>Genre: male","Année: 1998 <br>Nombre d'auteurs: 195 <br>Genre: male","Année: 1999 <br>Nombre d'auteurs: 191 <br>Genre: male","Année: 2000 <br>Nombre d'auteurs: 245 <br>Genre: male","Année: 2001 <br>Nombre d'auteurs: 188 <br>Genre: male","Année: 2002 <br>Nombre d'auteurs: 166 <br>Genre: male","Année: 2003 <br>Nombre d'auteurs: 210 <br>Genre: male","Année: 2004 <br>Nombre d'auteurs: 199 <br>Genre: male","Année: 2005 <br>Nombre d'auteurs: 197 <br>Genre: male","Année: 2006 <br>Nombre d'auteurs: 193 <br>Genre: male","Année: 2007 <br>Nombre d'auteurs: 235 <br>Genre: male","Année: 2008 <br>Nombre d'auteurs: 205 <br>Genre: male","Année: 2009 <br>Nombre d'auteurs: 203 <br>Genre: male","Année: 2010 <br>Nombre d'auteurs: 223 <br>Genre: male","Année: 2011 <br>Nombre d'auteurs: 236 <br>Genre: male","Année: 2012 <br>Nombre d'auteurs: 206 <br>Genre: male","Année: 2013 <br>Nombre d'auteurs: 235 <br>Genre: male","Année: 2014 <br>Nombre d'auteurs: 212 <br>Genre: male","Année: 2015 <br>Nombre d'auteurs: 203 <br>Genre: male","Année: 2016 <br>Nombre d'auteurs: 230 <br>Genre: male","Année: 2017 <br>Nombre d'auteurs: 206 <br>Genre: male","Année: 2018 <br>Nombre d'auteurs: 208 <br>Genre: male","Année: 2019 <br>Nombre d'auteurs: 219 <br>Genre: male","Année: 2020 <br>Nombre d'auteurs: 191 <br>Genre: male","Année: 2021 <br>Nombre d'auteurs: 214 <br>Genre: male","Année: 2022 <br>Nombre d'auteurs: 177 <br>Genre: male","Année: 2023 <br>Nombre d'auteurs: 72 <br>Genre: male"],"type":"bar","textposition":"none","marker":{"autocolorscale":false,"color":"rgba(242,211,169,1)","line":{"width":1.8897637795275593,"color":"transparent"}},"name":"male","legendgroup":"male","showlegend":true,"xaxis":"x","yaxis":"y","hoverinfo":"text","frame":null}],"layout":{"margin":{"t":29.94769613947696,"r":9.9626400996264035,"b":34.869240348692401,"l":58.779576587795773},"plot_bgcolor":"rgba(255,255,255,1)","paper_bgcolor":"rgba(255,255,255,1)","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528},"xaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[1892.3049999999998,2029.6950000000002],"tickmode":"array","ticktext":["1920","1960","2000"],"tickvals":[1920,1960,2000],"categoryorder":"array","categoryarray":["1920","1960","2000"],"nticks":null,"ticks":"outside","tickcolor":"rgba(179,179,179,1)","ticklen":4.9813200498132,"tickwidth":0.45284727725574553,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":15.940224159402243},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(222,222,222,1)","gridwidth":0.45284727725574553,"zeroline":false,"anchor":"y","title":{"text":"","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}},"hoverformat":".2f"},"yaxis":{"domain":[0,1],"automargin":true,"type":"linear","autorange":false,"range":[-23.550000000000001,494.55000000000001],"tickmode":"array","ticktext":["0","100","200","300","400"],"tickvals":[0,100,200,300,400],"categoryorder":"array","categoryarray":["0","100","200","300","400"],"nticks":null,"ticks":"outside","tickcolor":"rgba(179,179,179,1)","ticklen":4.9813200498132018,"tickwidth":0.45284727725574558,"showticklabels":true,"tickfont":{"color":"rgba(77,77,77,1)","family":"","size":15.940224159402243},"tickangle":-0,"showline":false,"linecolor":null,"linewidth":0,"showgrid":true,"gridcolor":"rgba(222,222,222,1)","gridwidth":0.45284727725574558,"zeroline":false,"anchor":"x","title":{"text":"Authors count","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}},"hoverformat":".2f"},"shapes":[{"type":"rect","fillcolor":"transparent","line":{"color":"rgba(179,179,179,1)","width":0.90569455451149117,"linetype":"solid"},"yref":"paper","xref":"paper","x0":0,"x1":1,"y0":0,"y1":1}],"showlegend":true,"legend":{"bgcolor":"rgba(255,255,255,1)","bordercolor":"transparent","borderwidth":2.5769506084466713,"font":{"color":"rgba(0,0,0,1)","family":"","size":15.940224159402243},"title":{"text":"Gender","font":{"color":"rgba(0,0,0,1)","family":"","size":19.9252801992528}}},"hovermode":"closest","barmode":"relative"},"config":{"doubleClick":"reset","modeBarButtonsToAdd":["hoverclosest","hovercompare"],"showSendToCloud":false,"displayModeBar":false},"source":"A","attrs":{"1a4c2e6f1d08":{"x":{},"y":{},"fill":{},"text":{},"type":"bar"}},"cur_data":"1a4c2e6f1d08","visdat":{"1a4c2e6f1d08":["function (y) ","x"]},"highlight":{"on":"plotly_click","persistent":false,"dynamic":false,"selectize":false,"opacityDim":0.20000000000000001,"selected":{"opacity":1},"debounce":0},"shinyEvents":["plotly_hover","plotly_click","plotly_selected","plotly_relayout","plotly_brushed","plotly_brushing","plotly_clickannotation","plotly_doubleclick","plotly_deselect","plotly_afterplot","plotly_sunburstclick"],"base_url":"https://plot.ly"},"evals":[],"jsHooks":[]}</script>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gender_distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Figure&nbsp;1: Distribution of PhD by gender
@@ -526,7 +552,7 @@ Table&nbsp;2
 </div>
 </div>
 <p>The practice of including an abstract became common in the early 1980s, but few abstracts were available for theses defended in earlier decades. A closer examination shows, however, that these were added by librarians who created the entries. Therefore, it is reasonable to filter out theses defended before 1980.</p>
-<p>To run our probabilistic topic model, we follow the usual pre-processing steps, as described in this <a href="../../application/stm_title/">post</a>. The primary difference in this instance is the removal of a few custom stopwords to address highly redundant terms frequently found in abstracts, such as “chapitre” (<em>chapter</em>) or “thèse” (<em>thesis</em>). We can then run the topic model. For a corpus of 11,000 abstracts, starting with <span class="math inline">\(K=100\)</span> (the number of topics) provides a reasonable basis for exploration.</p>
+<p>To run our probabilistic topic model, we follow the usual pre-processing steps, as described in this <a href="../..\application/stm_title/">post</a>. The primary difference in this instance is the removal of a few custom stopwords to address highly redundant terms frequently found in abstracts, such as “chapitre” (<em>chapter</em>) or “thèse” (<em>thesis</em>). We can then run the topic model. For a corpus of 11,000 abstracts, starting with <span class="math inline">\(K=100\)</span> (the number of topics) provides a reasonable basis for exploration.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -745,7 +771,7 @@ Table&nbsp;2
 <section id="analysis" class="level1">
 <h1>Analysis</h1>
 <p><a href="#fig-theta_summary" class="quarto-xref">Figure&nbsp;2</a> presents the top 20 topics ranked by average prevalence. For each topic, the most probable words from the topic content (based on the <span class="math inline">\(\beta_{1:K}\)</span> distributions) are assigned. Unsurprisingly, the top topics closely align with common subfields in economics, such as development economics, monetary economics, and the economics of innovation.</p>
-<p>Notably, the topics appear more interpretable than those generated by the other <a href="../../application/stm_title#fig-theta_summary">model</a> we ran with <code>title_fr</code>. This can be attributed both to the use of a richer source of information and to the fact that we are covering a more recent period, in which topics are more recognizable to contemporary audiences.</p>
+<p>Notably, the topics appear more interpretable than those generated by the other <a href="../..\application/stm_title#fig-theta_summary">model</a> we ran with <code>title_fr</code>. This can be attributed both to the use of a richer source of information and to the fact that we are covering a more recent period, in which topics are more recognizable to contemporary audiences.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -1160,244 +1186,247 @@ Strober, Myra H, and Barbara B Reagan. 1976. <span>“Sex Differences in Economi
 </div>
 </div></section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
-      }
-    }
-    return false;
-  }
-  const onCopySuccess = function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copied!");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copied!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
-      }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  }
-  const getTextToCopy = function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
-      for (const childEl of codeEl.children) {
-        if (isCodeAnnotation(childEl)) {
-          childEl.remove();
-        }
-      }
-      return codeEl.innerText;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-    text: getTextToCopy
-  });
-  clipboard.on('success', onCopySuccess);
-  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-    // For code content inside modals, clipBoardJS needs to be initialized with a container option
-    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
-    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-      text: getTextToCopy,
-      container: window.document.getElementById('quarto-embedded-source-code-modal')
-    });
-    clipboardModal.on('success', onCopySuccess);
-  }
-    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-    var mailtoRegex = new RegExp(/^mailto:/);
-      var filterRegex = new RegExp('/' + window.location.host + '/');
-    var isInternal = (href) => {
-        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
-    }
-    // Inspect non-navigation links and adorn them if external
- 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-    for (var i=0; i<links.length; i++) {
-      const link = links[i];
-      if (!isInternal(link.href)) {
-        // undo the damage that might have been done by quarto-nav.js in the case of
-        // links that we want to consider external
-        if (link.dataset.originalHref !== undefined) {
-          link.href = link.dataset.originalHref;
-        }
-          // target, if specified
-          link.setAttribute("target", "_blank");
-          if (link.getAttribute("rel") === null) {
-            link.setAttribute("rel", "noopener");
-          }
-      }
-    }
-  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-    const config = {
-      allowHTML: true,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start',
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
     };
-    if (contentFn) {
-      config.content = contentFn;
-    }
-    if (onTriggerFn) {
-      config.onTrigger = onTriggerFn;
-    }
-    if (onUntriggerFn) {
-      config.onUntrigger = onUntriggerFn;
-    }
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      if (note) {
-        return note.innerHTML;
-      } else {
-        return "";
-      }
-    });
-  }
-  const xrefs = window.document.querySelectorAll('a.quarto-xref');
-  const processXRef = (id, note) => {
-    // Strip column container classes
-    const stripColumnClz = (el) => {
-      el.classList.remove("page-full", "page-columns");
-      if (el.children) {
-        for (const child of el.children) {
-          stripColumnClz(child);
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
         }
       }
+      return false;
     }
-    stripColumnClz(note)
-    if (id === null || id.startsWith('sec-')) {
-      // Special case sections, only their first couple elements
-      const container = document.createElement("div");
-      if (note.children && note.children.length > 2) {
-        container.appendChild(note.children[0].cloneNode(true));
-        for (let i = 1; i < note.children.length; i++) {
-          const child = note.children[i];
-          if (child.tagName === "P" && child.innerText === "") {
-            continue;
-          } else {
-            container.appendChild(child.cloneNode(true));
-            break;
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+        const codeEl = trigger.previousElementSibling.cloneNode(true);
+        for (const childEl of codeEl.children) {
+          if (isCodeAnnotation(childEl)) {
+            childEl.remove();
           }
         }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(container);
+        return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tdelcey\.github\.io\/becoming_economists_page\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
         }
-        return container.innerHTML
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
       } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
         if (window.Quarto?.typesetMath) {
           window.Quarto.typesetMath(note);
         }
-        return note.innerHTML;
-      }
-    } else {
-      // Remove any anchor links if they are present
-      const anchorLink = note.querySelector('a.anchorjs-link');
-      if (anchorLink) {
-        anchorLink.remove();
-      }
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(note);
-      }
-      // TODO in 1.5, we should make sure this works without a callout special case
-      if (note.classList.contains("callout")) {
-        return note.outerHTML;
-      } else {
-        return note.innerHTML;
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
       }
     }
-  }
-  for (var i=0; i<xrefs.length; i++) {
-    const xref = xrefs[i];
-    tippyHover(xref, undefined, function(instance) {
-      instance.disable();
-      let url = xref.getAttribute('href');
-      let hash = undefined; 
-      if (url.startsWith('#')) {
-        hash = url;
-      } else {
-        try { hash = new URL(url).hash; } catch {}
-      }
-      if (hash) {
-        const id = hash.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note !== null) {
-          try {
-            const html = processXRef(id, note.cloneNode(true));
-            instance.setContent(html);
-          } finally {
-            instance.enable();
-            instance.show();
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
           }
         } else {
-          // See if we can fetch this
-          fetch(url.split('#')[0])
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
           .then(res => res.text())
           .then(html => {
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.getElementById(id);
+            const note = htmlDoc.querySelector('main.content');
             if (note !== null) {
-              const html = processXRef(id, note);
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
               instance.setContent(html);
             } 
           }).finally(() => {
@@ -1405,185 +1434,161 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             instance.show();
           });
         }
-      } else {
-        // See if we can fetch a full url (with no hash to target)
-        // This is a special case and we should probably do some content thinning / targeting
-        fetch(url)
-        .then(res => res.text())
-        .then(html => {
-          const parser = new DOMParser();
-          const htmlDoc = parser.parseFromString(html, "text/html");
-          const note = htmlDoc.querySelector('main.content');
-          if (note !== null) {
-            // This should only happen for chapter cross references
-            // (since there is no id in the URL)
-            // remove the first header
-            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-              note.children[0].remove();
-            }
-            const html = processXRef(null, note);
-            instance.setContent(html);
-          } 
-        }).finally(() => {
-          instance.enable();
-          instance.show();
-        });
-      }
-    }, function(instance) {
-    });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
-            const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
-            }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            div.style.left = 0;
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
-            }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
-          }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-        // Handle positioning of the toggle
-    window.addEventListener(
-      "resize",
-      throttle(() => {
-        elRect = undefined;
-        if (selectedAnnoteEl) {
-          selectCodeLines(selectedAnnoteEl);
-        }
-      }, 10)
-    );
-    function throttle(fn, ms) {
-    let throttle = false;
-    let timer;
-      return (...args) => {
-        if(!throttle) { // first call gets through
-            fn.apply(this, args);
-            throttle = true;
-        } else { // all the others get throttled
-            if(timer) clearTimeout(timer); // cancel #2
-            timer = setTimeout(() => {
-              fn.apply(this, args);
-              timer = throttle = false;
-            }, ms);
-        }
-      };
-    }
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
-        };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
-    }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
-          }
-          popup.appendChild(citeDiv);
-        });
-        return popup.innerHTML;
+      }, function(instance) {
       });
     }
-  }
-});
-</script>
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
@@ -1609,7 +1614,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
     </div>
   </div>
 </footer>
-<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","loop":false,"selector":".lightbox","descPosition":"bottom","openEffect":"zoom"});
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
 (function() {
   let previousOnload = window.onload;
   window.onload = () => {
