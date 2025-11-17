@@ -21,7 +21,7 @@ execute:
 
 ## Repository 
 
-- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541427.svg)](https://doi.org/10.5281/zenodo.14541427)
+- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541427.svg)](https://doi.org/10.5281/zenodo.15270248)
 - Latest update: 21/01/2025
 - Version: 1.0
 

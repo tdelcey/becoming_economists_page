@@ -162,8 +162,7 @@ If you use our code to extract data, it is essential to carefully assess the qua
 
 thesis_metadata <- readRDS(here(FR_cleaned_data_path, "thesis_metadata.rds"))
 
-p_load(DT, 
-       plotly)
+p_load(DT)
 ```
 
 
@@ -250,8 +249,7 @@ p <- thesis_metadata %>%
        y = "Number of theses") +
   theme_minimal() 
 
-p %>% 
-  plotly::ggplotly(tooltip = "text")
+print(p)
 
 ```
 
@@ -274,8 +272,7 @@ p <- thesis_metadata %>%
   theme_minimal() 
 
 
-p %>% 
-  plotly::ggplotly(tooltip = "text")
+print(p)
 ```
 
 
@@ -298,10 +295,7 @@ p <- thesis_metadata %>%
        fill = "Accessible") +
   theme_minimal()
 
-p %>%
-  plotly::ggplotly(tooltip = "text")
-
-
+print(p)
 ```
 :::
 
@@ -389,8 +383,7 @@ p <- thesis_edge %>%
        y = "Number of individuals") +
   theme_minimal()
 
-p %>% 
-  plotly::ggplotly(tooltip = "text")
+print(p)
 
 ```
 
@@ -415,8 +408,7 @@ p <- thesis_edge %>%
        y = "Number of edges") +
   theme_minimal()
 
-p %>% 
-  plotly::ggplotly(tooltip = "text")
+print(p)
 
 ```
 :::
@@ -602,9 +594,7 @@ p <- thesis_individual %>%
        x = "Gender Expanded") + 
   theme_minimal() 
 
-p %>% 
-  plotly::ggplotly(tooltip = "text")
-  
+print(p)
   
   
 ```
