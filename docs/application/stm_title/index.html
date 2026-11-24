@@ -2,20 +2,26 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.6.33">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2025-09-15">
+<meta name="dcterms.date" content="2026-11-08">
 
 <title>Exploring trendy topics in French Ph.D.&nbsp;(1900-2023)</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -24,8 +30,9 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -36,7 +43,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
   { counter-reset: source-line 0; }
@@ -61,7 +68,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 div.csl-bib-body { }
 div.csl-entry {
   clear: both;
-  margin-bottom: 0em;
 }
 .hanging-indent div.csl-entry {
   margin-left:2em;
@@ -86,15 +92,16 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
-<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-07ba0ad10f5680c660e360ac31d2f3b6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-b6147bbcef4e0fa8c7294a1d63769448.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8002caadc379b619e75709c27c2b05bb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -127,7 +134,7 @@ div.csl-indent {
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -140,7 +147,7 @@ const typesetMath = (el) => {
     var macros = [];
     for (var i = 0; i < mathElements.length; i++) {
       var texText = mathElements[i].firstChild;
-      if (mathElements[i].tagName == "SPAN") {
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
         window.katex.render(texText.data, mathElements[i], {
           displayMode: mathElements[i].classList.contains('display'),
           throwOnError: false,
@@ -158,7 +165,7 @@ window.Quarto = {
 
 </head>
 
-<body class="nav-sidebar floating">
+<body class="nav-sidebar floating quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -182,7 +189,8 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-center sidebar-header">
       <a href="../../index.html" class="sidebar-logo-link">
-      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
     <div class="dropdown">
@@ -295,7 +303,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">September 15, 2025</p>
+      <p class="date">November 8, 2026</p>
     </div>
   </div>
   
@@ -314,7 +322,7 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_metadata.rds"</span>))</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_metadata.rds"</span>))</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># PRE-CLEANING </span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -327,7 +335,7 @@ window.Quarto = {
 <span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(duplicates)) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(duplicates)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(duplicates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>The primary textual data providing information on thesis topics are the titles (<code>title_fr</code> and <code>title_en</code>) and the abstracts (<code>abstract_fr</code> and <code>abstract_en</code>). The first question to consider is the choice of language. Historically, French PhD theses were predominantly written in French. Over time, however, they were increasingly translated into English or even primarily written in English.</p>
@@ -335,7 +343,7 @@ window.Quarto = {
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="co"># if language is not fr or en, becomes "other"</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">language =</span> <span class="fu">ifelse</span>(<span class="fu">str_detect</span>(language, <span class="st">"fr|en"</span>), language, <span class="st">"other"</span>),</span>
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>         <span class="at">language =</span> <span class="fu">ifelse</span>(<span class="sc">!</span><span class="fu">is.na</span>(language), language, <span class="st">"other"</span>)) <span class="sc">%&gt;%</span> </span>
@@ -359,7 +367,7 @@ window.Quarto = {
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>       <span class="at">color =</span> <span class="st">"Thesis language"</span>)</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>  </span>
 <span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-main_language" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -378,7 +386,7 @@ Figure&nbsp;1: In which language are the theses written?
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># abstract available</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># abstract available</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
 <span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">title_available =</span> <span class="fu">ifelse</span>(<span class="sc">!</span><span class="fu">is.na</span>(title_fr), <span class="dv">1</span>, <span class="dv">0</span>),</span>
@@ -408,7 +416,7 @@ Figure&nbsp;1: In which language are the theses written?
 <span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"theses with a french title"</span>) <span class="sc">+</span></span>
 <span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_hc</span>()</span>
 <span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>p2 <span class="sc">+</span> p1</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a>p2 <span class="sc">+</span> p1</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-textual_data" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -433,14 +441,14 @@ Figure&nbsp;2: Availability of titles or abstracts
 <li><strong>Topics are word mixtures</strong>: Each topic is represented as a mixture of words from the corpus vocabulary, which is the list of unique words used in the entire corpus. For each topic, the model estimates the probability that a particular word belongs to that topic. This is referred to as topic content, denoted as <span class="math inline">\(\beta_{1:K}\)</span> where <span class="math inline">\(\beta_{k}\)</span> represents the probability distribution over the vocabulary for topic <span class="math inline">\(k\)</span>.</li>
 </ul>
 <p>These probabilities are estimated using a generative process. Intuitively, a topic model initializes the topic prevalence and topic content, uses them to generate a simulated corpus of documents, and then compares this simulated corpus to the observed one to adjust the topic prevalence and content. The input to a topic model is the document frequency matrix (DFM), also referred to as the document-term matrix. In this matrix, rows represent documents, columns represent unique words in the vocabulary, and cell values indicate the frequency of each word in a given document. The model evaluates how well the current <span class="math inline">\(\theta_{1:D}\)</span> and <span class="math inline">\(\beta_{1:K}\)</span> fit the corpus distribution and iteratively updates these parameters to improve the fit. For a comprehensive presentation of the generative and training process, see <span class="citation" data-cites="blei2012probabilistic">Blei (<a href="#ref-blei2012probabilistic" role="doc-biblioref">2012</a>)</span>.</p>
-<p>The <code>stm</code> package <span class="citation" data-cites="roberts2013structural">(<a href="#ref-roberts2013structural" role="doc-biblioref">Roberts et al. 2013</a>)</span> implemented a topic model whose main feature is to offer a framework to explore the relationship between the metadata of the documents and the prevalence of topics. The metadata helps in training a topic model and in estimating the topic prevalence over documents. Regression analysis allows to measure precisely the controlled effect of each metadata on topics prevalence.</p>
+<p>The <code>stm</code> package <span class="citation" data-cites="roberts2013structural">(<a href="#ref-roberts2013structural" role="doc-biblioref"><span class="nocase">Roberts et al.</span> 2013</a>)</span> implemented a topic model whose main feature is to offer a framework to explore the relationship between the metadata of the documents and the prevalence of topics. The metadata helps in training a topic model and in estimating the topic prevalence over documents. Regression analysis allows to measure precisely the controlled effect of each metadata on topics prevalence.</p>
 <p>To train our topic model, we must first prepare the data by constructing the document frequency matrix (DFM), which serves as the primary input for the <code>stm</code> package. This process begins with tokenization—the identification of individual words in <code>title_fr.</code> Tokenization typically also includes transforming the data by removing irrelevant words, such as stopwords, to improve the quality of the analysis and computational efficiency.</p>
 <p>In the script below, we include bigrams, which are pairs of words, when they frequently co-occur. For example, in acorpus containing economic documents, the words “interest” and “rates” might be combined into the term “interest_rates” as they often go together.</p>
 <p>We finally run a structural topic model for <span class="math inline">\(K = 100\)</span>.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ----------------------------------</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ----------------------------------</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># STEP 1: DATA PREPARATION</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># ----------------------------------</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -615,7 +623,7 @@ Figure&nbsp;2: Availability of titles or abstracts
 <span id="cb4-173"><a href="#cb4-173" aria-hidden="true" tabindex="-1"></a>    <span class="at">init.type =</span> <span class="st">"Spectral"</span>,</span>
 <span id="cb4-174"><a href="#cb4-174" aria-hidden="true" tabindex="-1"></a>    <span class="at">verbose =</span> <span class="cn">TRUE</span>,</span>
 <span id="cb4-175"><a href="#cb4-175" aria-hidden="true" tabindex="-1"></a>    <span class="at">seed =</span> <span class="dv">123</span></span>
-<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a>  )</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb4-176"><a href="#cb4-176" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
@@ -640,7 +648,7 @@ Figure&nbsp;3: Topics with highest average prevalence
 <p><span class="math display">\[ \theta_{d,k} = \beta_0 + \beta_1 * year_d + \epsilon_{d,k} \]</span> This regression approach allows for statistical inference by quantifying the strength and significance of the relationship between the year (<code>year_defence</code>) and topic prevalence. This enables us to formally test whether changes in prevalence over time are statistically meaningful, rather than merely observing trends in the data. <a href="#fig-prevalence_descriptive_inference" class="quarto-xref">Figure&nbsp;4</a> compares the result of both analyses.</p>
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> corpus_in_stm<span class="sc">$</span>meta <span class="sc">%&gt;%</span> as_tibble <span class="sc">%&gt;%</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>metadata <span class="ot">&lt;-</span> corpus_in_stm<span class="sc">$</span>meta <span class="sc">%&gt;%</span> as_tibble <span class="sc">%&gt;%</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">year_defence =</span> <span class="fu">as.numeric</span>(year_defence),</span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">document =</span> <span class="fu">row_number</span>()) <span class="sc">%&gt;%</span> </span>
@@ -700,7 +708,7 @@ Figure&nbsp;3: Topics with highest average prevalence
 <span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">3</span>))</span>
 <span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot1)</span>
-<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(plot2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="fig-prevalence_descriptive_inference" class="quarto-layout-panel">
 <figure class="quarto-float quarto-float-fig figure">
@@ -739,7 +747,7 @@ Figure&nbsp;4: Prevalence over time
 </div>
 <p>Note also that by applying a spline function to <code>year_defence</code>, this method is still able to capture the non-linear behavior of prevalence over time with greater precision. Check <a href="#nte-spline" class="quarto-xref">Note&nbsp;1</a> if you are interested in the methodology behind spline effect.</p>
 <div id="nte-spline" class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -755,7 +763,7 @@ Note&nbsp;1: The b-spline function
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># compute basis function </span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># compute basis function </span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>splines <span class="ot">&lt;-</span>  <span class="fu">cbind</span>(<span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1900</span><span class="sc">:</span><span class="dv">2023</span>), stm<span class="sc">::</span><span class="fu">s</span>(<span class="dv">1900</span><span class="sc">:</span><span class="dv">2023</span>, <span class="at">df =</span> <span class="dv">10</span>))</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>splines <span class="ot">&lt;-</span>  reshape2<span class="sc">::</span><span class="fu">melt</span>(splines, <span class="at">id.var =</span> <span class="st">"year"</span>)</span>
@@ -773,7 +781,7 @@ Note&nbsp;1: The b-spline function
 <span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_pander</span>() <span class="sc">+</span></span>
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_light</span>()</span>
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="fu">print</span>(p)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-b-spline" class="quarto-float quarto-figure quarto-figure-center anchored">
@@ -796,7 +804,7 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run a regression predicting prevalence with the year of defence</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># run a regression predicting prevalence with the year of defence</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># create a covariate table and ensure proper it is coded with the proper format </span></span>
 <span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -827,18 +835,18 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"continuous"</span>) <span class="sc">%&gt;%</span> </span>
 <span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  <span class="co"># add topic label </span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(top_terms_prob, <span class="at">by =</span> <span class="st">"topic"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(top_terms_prob, <span class="at">by =</span> <span class="st">"topic"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 <p>We can now examine the evolution of topics in French theses since 1900. Figure <a href="#fig-top_max" class="quarto-xref">Figure&nbsp;6</a> illustrates the topics with the greatest increases and decreases in prevalence over this period, measured as the difference between 1900 and 2023. Even this preliminary topic modeling provides valuable insights into the transformation of French economics.</p>
 <p>For instance, the declining topics are characterized by terminology associated with legal vocabulary, reflecting the significant role of law faculties in shaping French academic disciplines during the first half of the 20th century. Conversely, the increasing topics predominantly feature terms related to applied and contemporary research questions, such as inequality and the environment.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true">Top</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false">All topics</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="" aria-current="page">Top</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">All topics</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ee_year <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(website_data_path, <span class="st">"ee_year.rds"</span>))</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>ee_year <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(website_data_path, <span class="st">"ee_year.rds"</span>))</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># function to estimate variation of theta between 1900 and </span></span>
 <span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
@@ -895,7 +903,7 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>    <span class="fu">scale_color_wsj</span>()</span>
 <span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>gg_min</span>
-<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>gg_max</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>gg_max</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="fig-top_max" class="quarto-layout-panel">
 <figure class="quarto-float quarto-float-fig figure">
@@ -935,7 +943,7 @@ Figure&nbsp;6: Prediction of the expected topic proportion according to the year
 </div>
 <div id="tabset-2-2" class="tab-pane" role="tabpanel" aria-labelledby="tabset-2-2-tab">
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true">Topic 1</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Topic 2</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Topic 3</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false">Topic 4</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false">Topic 5</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-6-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-6" role="tab" aria-controls="tabset-1-6" aria-selected="false">Topic 6</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-7-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-7" role="tab" aria-controls="tabset-1-7" aria-selected="false">Topic 7</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-8-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-8" role="tab" aria-controls="tabset-1-8" aria-selected="false">Topic 8</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-9-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-9" role="tab" aria-controls="tabset-1-9" aria-selected="false">Topic 9</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-10-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-10" role="tab" aria-controls="tabset-1-10" aria-selected="false">Topic 10</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-11-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-11" role="tab" aria-controls="tabset-1-11" aria-selected="false">Topic 11</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-12-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-12" role="tab" aria-controls="tabset-1-12" aria-selected="false">Topic 12</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-13-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-13" role="tab" aria-controls="tabset-1-13" aria-selected="false">Topic 13</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-14-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-14" role="tab" aria-controls="tabset-1-14" aria-selected="false">Topic 14</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-15-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-15" role="tab" aria-controls="tabset-1-15" aria-selected="false">Topic 15</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-16-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-16" role="tab" aria-controls="tabset-1-16" aria-selected="false">Topic 16</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-17-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-17" role="tab" aria-controls="tabset-1-17" aria-selected="false">Topic 17</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-18-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-18" role="tab" aria-controls="tabset-1-18" aria-selected="false">Topic 18</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-19-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-19" role="tab" aria-controls="tabset-1-19" aria-selected="false">Topic 19</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-20-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-20" role="tab" aria-controls="tabset-1-20" aria-selected="false">Topic 20</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-21-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-21" role="tab" aria-controls="tabset-1-21" aria-selected="false">Topic 21</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-22-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-22" role="tab" aria-controls="tabset-1-22" aria-selected="false">Topic 22</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-23-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-23" role="tab" aria-controls="tabset-1-23" aria-selected="false">Topic 23</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-24-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-24" role="tab" aria-controls="tabset-1-24" aria-selected="false">Topic 24</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-25-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-25" role="tab" aria-controls="tabset-1-25" aria-selected="false">Topic 25</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-26-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-26" role="tab" aria-controls="tabset-1-26" aria-selected="false">Topic 26</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-27-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-27" role="tab" aria-controls="tabset-1-27" aria-selected="false">Topic 27</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-28-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-28" role="tab" aria-controls="tabset-1-28" aria-selected="false">Topic 28</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-29-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-29" role="tab" aria-controls="tabset-1-29" aria-selected="false">Topic 29</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-30-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-30" role="tab" aria-controls="tabset-1-30" aria-selected="false">Topic 30</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-31-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-31" role="tab" aria-controls="tabset-1-31" aria-selected="false">Topic 31</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-32-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-32" role="tab" aria-controls="tabset-1-32" aria-selected="false">Topic 32</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-33-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-33" role="tab" aria-controls="tabset-1-33" aria-selected="false">Topic 33</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-34-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-34" role="tab" aria-controls="tabset-1-34" aria-selected="false">Topic 34</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-35-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-35" role="tab" aria-controls="tabset-1-35" aria-selected="false">Topic 35</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-36-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-36" role="tab" aria-controls="tabset-1-36" aria-selected="false">Topic 36</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-37-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-37" role="tab" aria-controls="tabset-1-37" aria-selected="false">Topic 37</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-38-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-38" role="tab" aria-controls="tabset-1-38" aria-selected="false">Topic 38</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-39-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-39" role="tab" aria-controls="tabset-1-39" aria-selected="false">Topic 39</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-40-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-40" role="tab" aria-controls="tabset-1-40" aria-selected="false">Topic 40</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-41-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-41" role="tab" aria-controls="tabset-1-41" aria-selected="false">Topic 41</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-42-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-42" role="tab" aria-controls="tabset-1-42" aria-selected="false">Topic 42</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-43-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-43" role="tab" aria-controls="tabset-1-43" aria-selected="false">Topic 43</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-44-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-44" role="tab" aria-controls="tabset-1-44" aria-selected="false">Topic 44</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-45-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-45" role="tab" aria-controls="tabset-1-45" aria-selected="false">Topic 45</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-46-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-46" role="tab" aria-controls="tabset-1-46" aria-selected="false">Topic 46</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-47-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-47" role="tab" aria-controls="tabset-1-47" aria-selected="false">Topic 47</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-48-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-48" role="tab" aria-controls="tabset-1-48" aria-selected="false">Topic 48</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-49-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-49" role="tab" aria-controls="tabset-1-49" aria-selected="false">Topic 49</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-50-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-50" role="tab" aria-controls="tabset-1-50" aria-selected="false">Topic 50</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-51-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-51" role="tab" aria-controls="tabset-1-51" aria-selected="false">Topic 51</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-52-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-52" role="tab" aria-controls="tabset-1-52" aria-selected="false">Topic 52</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-53-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-53" role="tab" aria-controls="tabset-1-53" aria-selected="false">Topic 53</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-54-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-54" role="tab" aria-controls="tabset-1-54" aria-selected="false">Topic 54</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-55-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-55" role="tab" aria-controls="tabset-1-55" aria-selected="false">Topic 55</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-56-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-56" role="tab" aria-controls="tabset-1-56" aria-selected="false">Topic 56</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-57-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-57" role="tab" aria-controls="tabset-1-57" aria-selected="false">Topic 57</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-58-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-58" role="tab" aria-controls="tabset-1-58" aria-selected="false">Topic 58</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-59-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-59" role="tab" aria-controls="tabset-1-59" aria-selected="false">Topic 59</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-60-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-60" role="tab" aria-controls="tabset-1-60" aria-selected="false">Topic 60</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-61-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-61" role="tab" aria-controls="tabset-1-61" aria-selected="false">Topic 61</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-62-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-62" role="tab" aria-controls="tabset-1-62" aria-selected="false">Topic 62</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-63-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-63" role="tab" aria-controls="tabset-1-63" aria-selected="false">Topic 63</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-64-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-64" role="tab" aria-controls="tabset-1-64" aria-selected="false">Topic 64</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-65-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-65" role="tab" aria-controls="tabset-1-65" aria-selected="false">Topic 65</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-66-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-66" role="tab" aria-controls="tabset-1-66" aria-selected="false">Topic 66</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-67-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-67" role="tab" aria-controls="tabset-1-67" aria-selected="false">Topic 67</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-68-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-68" role="tab" aria-controls="tabset-1-68" aria-selected="false">Topic 68</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-69-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-69" role="tab" aria-controls="tabset-1-69" aria-selected="false">Topic 69</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-70-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-70" role="tab" aria-controls="tabset-1-70" aria-selected="false">Topic 70</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-71-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-71" role="tab" aria-controls="tabset-1-71" aria-selected="false">Topic 71</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-72-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-72" role="tab" aria-controls="tabset-1-72" aria-selected="false">Topic 72</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-73-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-73" role="tab" aria-controls="tabset-1-73" aria-selected="false">Topic 73</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-74-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-74" role="tab" aria-controls="tabset-1-74" aria-selected="false">Topic 74</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-75-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-75" role="tab" aria-controls="tabset-1-75" aria-selected="false">Topic 75</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-76-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-76" role="tab" aria-controls="tabset-1-76" aria-selected="false">Topic 76</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-77-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-77" role="tab" aria-controls="tabset-1-77" aria-selected="false">Topic 77</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-78-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-78" role="tab" aria-controls="tabset-1-78" aria-selected="false">Topic 78</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-79-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-79" role="tab" aria-controls="tabset-1-79" aria-selected="false">Topic 79</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-80-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-80" role="tab" aria-controls="tabset-1-80" aria-selected="false">Topic 80</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-81-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-81" role="tab" aria-controls="tabset-1-81" aria-selected="false">Topic 81</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-82-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-82" role="tab" aria-controls="tabset-1-82" aria-selected="false">Topic 82</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-83-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-83" role="tab" aria-controls="tabset-1-83" aria-selected="false">Topic 83</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-84-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-84" role="tab" aria-controls="tabset-1-84" aria-selected="false">Topic 84</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-85-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-85" role="tab" aria-controls="tabset-1-85" aria-selected="false">Topic 85</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-86-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-86" role="tab" aria-controls="tabset-1-86" aria-selected="false">Topic 86</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-87-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-87" role="tab" aria-controls="tabset-1-87" aria-selected="false">Topic 87</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-88-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-88" role="tab" aria-controls="tabset-1-88" aria-selected="false">Topic 88</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-89-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-89" role="tab" aria-controls="tabset-1-89" aria-selected="false">Topic 89</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-90-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-90" role="tab" aria-controls="tabset-1-90" aria-selected="false">Topic 90</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-91-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-91" role="tab" aria-controls="tabset-1-91" aria-selected="false">Topic 91</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-92-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-92" role="tab" aria-controls="tabset-1-92" aria-selected="false">Topic 92</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-93-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-93" role="tab" aria-controls="tabset-1-93" aria-selected="false">Topic 93</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-94-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-94" role="tab" aria-controls="tabset-1-94" aria-selected="false">Topic 94</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-95-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-95" role="tab" aria-controls="tabset-1-95" aria-selected="false">Topic 95</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-96-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-96" role="tab" aria-controls="tabset-1-96" aria-selected="false">Topic 96</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-97-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-97" role="tab" aria-controls="tabset-1-97" aria-selected="false">Topic 97</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-98-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-98" role="tab" aria-controls="tabset-1-98" aria-selected="false">Topic 98</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-99-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-99" role="tab" aria-controls="tabset-1-99" aria-selected="false">Topic 99</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-100-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-100" role="tab" aria-controls="tabset-1-100" aria-selected="false">Topic 100</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="">Topic 1</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Topic 2</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Topic 3</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-4-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-4" role="tab" aria-controls="tabset-1-4" aria-selected="false" href="">Topic 4</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-5-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-5" role="tab" aria-controls="tabset-1-5" aria-selected="false" href="">Topic 5</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-6-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-6" role="tab" aria-controls="tabset-1-6" aria-selected="false" href="">Topic 6</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-7-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-7" role="tab" aria-controls="tabset-1-7" aria-selected="false" href="">Topic 7</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-8-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-8" role="tab" aria-controls="tabset-1-8" aria-selected="false" href="">Topic 8</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-9-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-9" role="tab" aria-controls="tabset-1-9" aria-selected="false" href="">Topic 9</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-10-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-10" role="tab" aria-controls="tabset-1-10" aria-selected="false" href="">Topic 10</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-11-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-11" role="tab" aria-controls="tabset-1-11" aria-selected="false" href="">Topic 11</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-12-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-12" role="tab" aria-controls="tabset-1-12" aria-selected="false" href="">Topic 12</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-13-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-13" role="tab" aria-controls="tabset-1-13" aria-selected="false" href="">Topic 13</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-14-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-14" role="tab" aria-controls="tabset-1-14" aria-selected="false" href="">Topic 14</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-15-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-15" role="tab" aria-controls="tabset-1-15" aria-selected="false" href="">Topic 15</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-16-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-16" role="tab" aria-controls="tabset-1-16" aria-selected="false" href="">Topic 16</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-17-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-17" role="tab" aria-controls="tabset-1-17" aria-selected="false" href="">Topic 17</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-18-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-18" role="tab" aria-controls="tabset-1-18" aria-selected="false" href="">Topic 18</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-19-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-19" role="tab" aria-controls="tabset-1-19" aria-selected="false" href="">Topic 19</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-20-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-20" role="tab" aria-controls="tabset-1-20" aria-selected="false" href="">Topic 20</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-21-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-21" role="tab" aria-controls="tabset-1-21" aria-selected="false" href="">Topic 21</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-22-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-22" role="tab" aria-controls="tabset-1-22" aria-selected="false" href="">Topic 22</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-23-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-23" role="tab" aria-controls="tabset-1-23" aria-selected="false" href="">Topic 23</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-24-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-24" role="tab" aria-controls="tabset-1-24" aria-selected="false" href="">Topic 24</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-25-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-25" role="tab" aria-controls="tabset-1-25" aria-selected="false" href="">Topic 25</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-26-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-26" role="tab" aria-controls="tabset-1-26" aria-selected="false" href="">Topic 26</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-27-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-27" role="tab" aria-controls="tabset-1-27" aria-selected="false" href="">Topic 27</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-28-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-28" role="tab" aria-controls="tabset-1-28" aria-selected="false" href="">Topic 28</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-29-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-29" role="tab" aria-controls="tabset-1-29" aria-selected="false" href="">Topic 29</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-30-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-30" role="tab" aria-controls="tabset-1-30" aria-selected="false" href="">Topic 30</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-31-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-31" role="tab" aria-controls="tabset-1-31" aria-selected="false" href="">Topic 31</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-32-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-32" role="tab" aria-controls="tabset-1-32" aria-selected="false" href="">Topic 32</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-33-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-33" role="tab" aria-controls="tabset-1-33" aria-selected="false" href="">Topic 33</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-34-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-34" role="tab" aria-controls="tabset-1-34" aria-selected="false" href="">Topic 34</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-35-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-35" role="tab" aria-controls="tabset-1-35" aria-selected="false" href="">Topic 35</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-36-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-36" role="tab" aria-controls="tabset-1-36" aria-selected="false" href="">Topic 36</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-37-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-37" role="tab" aria-controls="tabset-1-37" aria-selected="false" href="">Topic 37</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-38-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-38" role="tab" aria-controls="tabset-1-38" aria-selected="false" href="">Topic 38</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-39-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-39" role="tab" aria-controls="tabset-1-39" aria-selected="false" href="">Topic 39</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-40-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-40" role="tab" aria-controls="tabset-1-40" aria-selected="false" href="">Topic 40</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-41-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-41" role="tab" aria-controls="tabset-1-41" aria-selected="false" href="">Topic 41</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-42-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-42" role="tab" aria-controls="tabset-1-42" aria-selected="false" href="">Topic 42</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-43-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-43" role="tab" aria-controls="tabset-1-43" aria-selected="false" href="">Topic 43</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-44-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-44" role="tab" aria-controls="tabset-1-44" aria-selected="false" href="">Topic 44</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-45-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-45" role="tab" aria-controls="tabset-1-45" aria-selected="false" href="">Topic 45</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-46-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-46" role="tab" aria-controls="tabset-1-46" aria-selected="false" href="">Topic 46</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-47-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-47" role="tab" aria-controls="tabset-1-47" aria-selected="false" href="">Topic 47</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-48-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-48" role="tab" aria-controls="tabset-1-48" aria-selected="false" href="">Topic 48</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-49-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-49" role="tab" aria-controls="tabset-1-49" aria-selected="false" href="">Topic 49</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-50-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-50" role="tab" aria-controls="tabset-1-50" aria-selected="false" href="">Topic 50</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-51-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-51" role="tab" aria-controls="tabset-1-51" aria-selected="false" href="">Topic 51</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-52-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-52" role="tab" aria-controls="tabset-1-52" aria-selected="false" href="">Topic 52</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-53-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-53" role="tab" aria-controls="tabset-1-53" aria-selected="false" href="">Topic 53</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-54-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-54" role="tab" aria-controls="tabset-1-54" aria-selected="false" href="">Topic 54</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-55-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-55" role="tab" aria-controls="tabset-1-55" aria-selected="false" href="">Topic 55</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-56-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-56" role="tab" aria-controls="tabset-1-56" aria-selected="false" href="">Topic 56</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-57-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-57" role="tab" aria-controls="tabset-1-57" aria-selected="false" href="">Topic 57</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-58-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-58" role="tab" aria-controls="tabset-1-58" aria-selected="false" href="">Topic 58</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-59-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-59" role="tab" aria-controls="tabset-1-59" aria-selected="false" href="">Topic 59</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-60-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-60" role="tab" aria-controls="tabset-1-60" aria-selected="false" href="">Topic 60</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-61-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-61" role="tab" aria-controls="tabset-1-61" aria-selected="false" href="">Topic 61</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-62-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-62" role="tab" aria-controls="tabset-1-62" aria-selected="false" href="">Topic 62</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-63-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-63" role="tab" aria-controls="tabset-1-63" aria-selected="false" href="">Topic 63</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-64-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-64" role="tab" aria-controls="tabset-1-64" aria-selected="false" href="">Topic 64</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-65-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-65" role="tab" aria-controls="tabset-1-65" aria-selected="false" href="">Topic 65</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-66-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-66" role="tab" aria-controls="tabset-1-66" aria-selected="false" href="">Topic 66</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-67-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-67" role="tab" aria-controls="tabset-1-67" aria-selected="false" href="">Topic 67</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-68-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-68" role="tab" aria-controls="tabset-1-68" aria-selected="false" href="">Topic 68</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-69-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-69" role="tab" aria-controls="tabset-1-69" aria-selected="false" href="">Topic 69</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-70-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-70" role="tab" aria-controls="tabset-1-70" aria-selected="false" href="">Topic 70</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-71-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-71" role="tab" aria-controls="tabset-1-71" aria-selected="false" href="">Topic 71</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-72-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-72" role="tab" aria-controls="tabset-1-72" aria-selected="false" href="">Topic 72</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-73-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-73" role="tab" aria-controls="tabset-1-73" aria-selected="false" href="">Topic 73</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-74-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-74" role="tab" aria-controls="tabset-1-74" aria-selected="false" href="">Topic 74</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-75-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-75" role="tab" aria-controls="tabset-1-75" aria-selected="false" href="">Topic 75</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-76-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-76" role="tab" aria-controls="tabset-1-76" aria-selected="false" href="">Topic 76</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-77-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-77" role="tab" aria-controls="tabset-1-77" aria-selected="false" href="">Topic 77</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-78-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-78" role="tab" aria-controls="tabset-1-78" aria-selected="false" href="">Topic 78</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-79-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-79" role="tab" aria-controls="tabset-1-79" aria-selected="false" href="">Topic 79</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-80-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-80" role="tab" aria-controls="tabset-1-80" aria-selected="false" href="">Topic 80</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-81-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-81" role="tab" aria-controls="tabset-1-81" aria-selected="false" href="">Topic 81</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-82-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-82" role="tab" aria-controls="tabset-1-82" aria-selected="false" href="">Topic 82</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-83-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-83" role="tab" aria-controls="tabset-1-83" aria-selected="false" href="">Topic 83</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-84-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-84" role="tab" aria-controls="tabset-1-84" aria-selected="false" href="">Topic 84</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-85-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-85" role="tab" aria-controls="tabset-1-85" aria-selected="false" href="">Topic 85</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-86-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-86" role="tab" aria-controls="tabset-1-86" aria-selected="false" href="">Topic 86</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-87-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-87" role="tab" aria-controls="tabset-1-87" aria-selected="false" href="">Topic 87</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-88-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-88" role="tab" aria-controls="tabset-1-88" aria-selected="false" href="">Topic 88</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-89-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-89" role="tab" aria-controls="tabset-1-89" aria-selected="false" href="">Topic 89</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-90-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-90" role="tab" aria-controls="tabset-1-90" aria-selected="false" href="">Topic 90</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-91-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-91" role="tab" aria-controls="tabset-1-91" aria-selected="false" href="">Topic 91</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-92-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-92" role="tab" aria-controls="tabset-1-92" aria-selected="false" href="">Topic 92</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-93-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-93" role="tab" aria-controls="tabset-1-93" aria-selected="false" href="">Topic 93</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-94-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-94" role="tab" aria-controls="tabset-1-94" aria-selected="false" href="">Topic 94</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-95-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-95" role="tab" aria-controls="tabset-1-95" aria-selected="false" href="">Topic 95</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-96-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-96" role="tab" aria-controls="tabset-1-96" aria-selected="false" href="">Topic 96</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-97-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-97" role="tab" aria-controls="tabset-1-97" aria-selected="false" href="">Topic 97</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-98-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-98" role="tab" aria-controls="tabset-1-98" aria-selected="false" href="">Topic 98</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-99-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-99" role="tab" aria-controls="tabset-1-99" aria-selected="false" href="">Topic 99</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-100-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-100" role="tab" aria-controls="tabset-1-100" aria-selected="false" href="">Topic 100</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <p><a href="index_files/figure-html/unnamed-chunk-10-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-9"><img src="index_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid" width="672"></a></p>
@@ -1249,12 +1257,12 @@ Figure&nbsp;6: Prediction of the expected topic proportion according to the year
 </section>
 
 
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-blei2012probabilistic" class="csl-entry" role="listitem">
 Blei, David M. 2012. <span>“Probabilistic Topic Models.”</span> <em>Communications of the ACM</em> 55 (4): 77–84.
 </div>
 <div id="ref-roberts2013structural" class="csl-entry" role="listitem">
-Roberts, Margaret E, Brandon M Stewart, Dustin Tingley, Edoardo M Airoldi, et al. 2013. <span>“The Structural Topic Model and Applied Social Science.”</span> In <em>Advances in Neural Information Processing Systems Workshop on Topic Models: Computation, Application, and Evaluation</em>, 4:1–20. 1. Harrahs; Harveys, Lake Tahoe.
+<span class="nocase">Roberts, Margaret E, Brandon M Stewart, Dustin Tingley, Edoardo M Airoldi, et al.</span> 2013. <span>“The Structural Topic Model and Applied Social Science.”</span> <em>Advances in Neural Information Processing Systems Workshop on Topic Models: Computation, Application, and Evaluation</em> 4: 1–20.
 </div>
 </div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
 
@@ -1264,244 +1272,248 @@ Roberts, Margaret E, Brandon M Stewart, Dustin Tingley, Edoardo M Airoldi, et al
 </ol>
 </section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
       }
+      return false;
     }
-    return false;
-  }
-  const onCopySuccess = function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copied!");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copied!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
       }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  }
-  const getTextToCopy = function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
       for (const childEl of codeEl.children) {
         if (isCodeAnnotation(childEl)) {
           childEl.remove();
         }
       }
       return codeEl.innerText;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-    text: getTextToCopy
-  });
-  clipboard.on('success', onCopySuccess);
-  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-    // For code content inside modals, clipBoardJS needs to be initialized with a container option
-    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
-    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-      text: getTextToCopy,
-      container: window.document.getElementById('quarto-embedded-source-code-modal')
-    });
-    clipboardModal.on('success', onCopySuccess);
-  }
-    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-    var mailtoRegex = new RegExp(/^mailto:/);
-      var filterRegex = new RegExp("https:\/\/tdelcey\.github\.io\/becoming_economists_page\/");
-    var isInternal = (href) => {
-        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
     }
-    // Inspect non-navigation links and adorn them if external
- 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-    for (var i=0; i<links.length; i++) {
-      const link = links[i];
-      if (!isInternal(link.href)) {
-        // undo the damage that might have been done by quarto-nav.js in the case of
-        // links that we want to consider external
-        if (link.dataset.originalHref !== undefined) {
-          link.href = link.dataset.originalHref;
-        }
-          // target, if specified
-          link.setAttribute("target", "_blank");
-          if (link.getAttribute("rel") === null) {
-            link.setAttribute("rel", "noopener");
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tdelcey\.github\.io\/becoming_economists_page\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
           }
-      }
-    }
-  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-    const config = {
-      allowHTML: true,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start',
-    };
-    if (contentFn) {
-      config.content = contentFn;
-    }
-    if (onTriggerFn) {
-      config.onTrigger = onTriggerFn;
-    }
-    if (onUntriggerFn) {
-      config.onUntrigger = onUntriggerFn;
-    }
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      if (note) {
-        return note.innerHTML;
-      } else {
-        return "";
-      }
-    });
-  }
-  const xrefs = window.document.querySelectorAll('a.quarto-xref');
-  const processXRef = (id, note) => {
-    // Strip column container classes
-    const stripColumnClz = (el) => {
-      el.classList.remove("page-full", "page-columns");
-      if (el.children) {
-        for (const child of el.children) {
-          stripColumnClz(child);
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
         }
       }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
     }
-    stripColumnClz(note)
-    if (id === null || id.startsWith('sec-')) {
-      // Special case sections, only their first couple elements
-      const container = document.createElement("div");
-      if (note.children && note.children.length > 2) {
-        container.appendChild(note.children[0].cloneNode(true));
-        for (let i = 1; i < note.children.length; i++) {
-          const child = note.children[i];
-          if (child.tagName === "P" && child.innerText === "") {
-            continue;
-          } else {
-            container.appendChild(child.cloneNode(true));
-            break;
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
           }
         }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(container);
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
         }
-        return container.innerHTML
       } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
         if (window.Quarto?.typesetMath) {
           window.Quarto.typesetMath(note);
         }
-        return note.innerHTML;
-      }
-    } else {
-      // Remove any anchor links if they are present
-      const anchorLink = note.querySelector('a.anchorjs-link');
-      if (anchorLink) {
-        anchorLink.remove();
-      }
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(note);
-      }
-      // TODO in 1.5, we should make sure this works without a callout special case
-      if (note.classList.contains("callout")) {
-        return note.outerHTML;
-      } else {
-        return note.innerHTML;
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
       }
     }
-  }
-  for (var i=0; i<xrefs.length; i++) {
-    const xref = xrefs[i];
-    tippyHover(xref, undefined, function(instance) {
-      instance.disable();
-      let url = xref.getAttribute('href');
-      let hash = undefined; 
-      if (url.startsWith('#')) {
-        hash = url;
-      } else {
-        try { hash = new URL(url).hash; } catch {}
-      }
-      if (hash) {
-        const id = hash.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note !== null) {
-          try {
-            const html = processXRef(id, note.cloneNode(true));
-            instance.setContent(html);
-          } finally {
-            instance.enable();
-            instance.show();
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
           }
         } else {
-          // See if we can fetch this
-          fetch(url.split('#')[0])
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
           .then(res => res.text())
           .then(html => {
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.getElementById(id);
+            const note = htmlDoc.querySelector('main.content');
             if (note !== null) {
-              const html = processXRef(id, note);
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
               instance.setContent(html);
             } 
           }).finally(() => {
@@ -1509,185 +1521,161 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             instance.show();
           });
         }
-      } else {
-        // See if we can fetch a full url (with no hash to target)
-        // This is a special case and we should probably do some content thinning / targeting
-        fetch(url)
-        .then(res => res.text())
-        .then(html => {
-          const parser = new DOMParser();
-          const htmlDoc = parser.parseFromString(html, "text/html");
-          const note = htmlDoc.querySelector('main.content');
-          if (note !== null) {
-            // This should only happen for chapter cross references
-            // (since there is no id in the URL)
-            // remove the first header
-            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-              note.children[0].remove();
-            }
-            const html = processXRef(null, note);
-            instance.setContent(html);
-          } 
-        }).finally(() => {
-          instance.enable();
-          instance.show();
-        });
-      }
-    }, function(instance) {
-    });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
-            const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
-            }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            div.style.left = 0;
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
-            }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
-          }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-        // Handle positioning of the toggle
-    window.addEventListener(
-      "resize",
-      throttle(() => {
-        elRect = undefined;
-        if (selectedAnnoteEl) {
-          selectCodeLines(selectedAnnoteEl);
-        }
-      }, 10)
-    );
-    function throttle(fn, ms) {
-    let throttle = false;
-    let timer;
-      return (...args) => {
-        if(!throttle) { // first call gets through
-            fn.apply(this, args);
-            throttle = true;
-        } else { // all the others get throttled
-            if(timer) clearTimeout(timer); // cancel #2
-            timer = setTimeout(() => {
-              fn.apply(this, args);
-              timer = throttle = false;
-            }, ms);
-        }
-      };
-    }
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
-        };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
-    }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
-          }
-          popup.appendChild(citeDiv);
-        });
-        return popup.innerHTML;
+      }, function(instance) {
       });
     }
-  }
-});
-</script>
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">

@@ -2,20 +2,26 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.6.33">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2025-11-17">
+<meta name="dcterms.date" content="2026-11-24">
 
 <title>Documentation: the French database</title>
 <style>
-code{white-space: pre-wrap;}
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: min(4vw, 1.5em);}
-div.column{flex: auto; overflow-x: auto;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -24,8 +30,9 @@ ul.task-list li input[type="checkbox"] {
   vertical-align: middle;
 }
 /* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -36,7 +43,7 @@ div.sourceCode { overflow: auto; }
 }
 @media print {
 pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
 }
 pre.numberSource code
   { counter-reset: source-line 0; }
@@ -61,7 +68,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 div.csl-bib-body { }
 div.csl-entry {
   clear: both;
-  margin-bottom: 0em;
 }
 .hanging-indent div.csl-entry {
   margin-left:2em;
@@ -86,15 +92,16 @@ div.csl-indent {
 <script src="../../site_libs/quarto-search/fuse.min.js"></script>
 <script src="../../site_libs/quarto-search/quarto-search.js"></script>
 <meta name="quarto:offset" content="../../">
-<script src="../../site_libs/quarto-html/quarto.js"></script>
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
 <script src="../../site_libs/quarto-html/popper.min.js"></script>
 <script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-07ba0ad10f5680c660e360ac31d2f3b6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../../site_libs/bootstrap/bootstrap-b6147bbcef4e0fa8c7294a1d63769448.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-8002caadc379b619e75709c27c2b05bb.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script src="../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
 <link href="../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
 <link href="../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
@@ -125,37 +132,24 @@ div.csl-indent {
     "search-label": "Search"
   }
 }</script>
-<link href="../../site_libs/htmltools-fill-0.5.8.1/fill.css" rel="stylesheet">
-
+<link href="../../site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet">
 <script src="../../site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
-
 <link href="../../site_libs/datatables-css-0.0.0/datatables-crosstalk.css" rel="stylesheet">
-
-<script src="../../site_libs/datatables-binding-0.33/datatables.js"></script>
-
+<script src="../../site_libs/datatables-binding-0.34.0/datatables.js"></script>
 <script src="../../site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
-
 <link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.min.css" rel="stylesheet">
-
 <link href="../../site_libs/dt-core-1.13.6/css/jquery.dataTables.extra.css" rel="stylesheet">
-
 <script src="../../site_libs/dt-core-1.13.6/js/jquery.dataTables.min.js"></script>
-
-<link href="../../site_libs/crosstalk-1.2.1/css/crosstalk.min.css" rel="stylesheet">
-
-<script src="../../site_libs/crosstalk-1.2.1/js/crosstalk.min.js"></script>
-
+<link href="../../site_libs/crosstalk-1.2.2/css/crosstalk.min.css" rel="stylesheet">
+<script src="../../site_libs/crosstalk-1.2.2/js/crosstalk.min.js"></script>
 <script src="../../site_libs/viz-1.8.2/viz.js"></script>
-
 <link href="../../site_libs/DiagrammeR-styles-0.2/styles.css" rel="stylesheet">
-
-<script src="../../site_libs/grViz-binding-1.0.11/grViz.js"></script>
-
+<script src="../../site_libs/grViz-binding-1.0.12/grViz.js"></script>
 
 
 </head>
 
-<body class="nav-sidebar floating slimcontent">
+<body class="nav-sidebar floating slimcontent quarto-light">
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
@@ -179,7 +173,8 @@ div.csl-indent {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation floating overflow-auto">
     <div class="pt-lg-2 mt-2 text-center sidebar-header">
       <a href="../../index.html" class="sidebar-logo-link">
-      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo py-0 d-lg-inline d-none">
+      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="../../assets/website_logo.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
       </a>
       <div class="sidebar-tools-main">
     <div class="dropdown">
@@ -319,7 +314,7 @@ div.csl-indent {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 17, 2025</p>
+      <p class="date">November 24, 2026</p>
     </div>
   </div>
   
@@ -334,7 +329,7 @@ div.csl-indent {
 
 <div class="no-row-height column-margin column-container"><div class="">
 <p><a href="../../assets/french_logo.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1"><img src="../../assets/french_logo.png" class="img-fluid"></a></p>
-</div></div><p><a href="https://doi.org/10.5281/zenodo.14541427" data-fig-align="center"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.14541427.svg" class="img-fluid"></a></p>
+</div></div><p><a href="https://doi.org/10.5281/zenodo.14541426" data-fig-align="center"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.14541426.svg" class="img-fluid"></a></p>
 <section id="introduction" class="level1">
 <h1>Introduction</h1>
 <p>This database compiles information on Ph.D.&nbsp;dissertations in economics defended in France since 1900.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
@@ -367,16 +362,16 @@ div.csl-indent {
 </section>
 <section id="usage-and-access" class="level2">
 <h2 class="anchored" data-anchor-id="usage-and-access">Usage and Access</h2>
-<p>Our database is released under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0 licence</a>. allowing free access and use by anyone. The data is hosted in a <a href="https://doi.org/10.5281/zenodo.14541427">Zenodo repository</a>. While the database focuses on Ph.D.&nbsp;dissertations in economics and queries sources based on the field of the thesis, the scripts have been designed with flexibility. They can be adapted for other queries involving notably different disciplines.</p>
-<p>If you use our data or scripts, please cite the following reference: “Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541427”</p>
+<p>Our database is released under the <a href="https://creativecommons.org/licenses/by/4.0/">CC-BY-4.0 licence</a>. allowing free access and use by anyone. The data is hosted in a <a href="https://doi.org/10.5281/zenodo.14541426">Zenodo repository</a>. While the database focuses on Ph.D.&nbsp;dissertations in economics and queries sources based on the field of the thesis, the scripts have been designed with flexibility. They can be adapted for other queries involving notably different disciplines.</p>
+<p>If you use our data or scripts, please cite the following reference: “Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541426”</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode bibtex code-with-copy"><code class="sourceCode bibtex"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="va">@article</span>{</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">title</span>={<span class="ot">Becoming</span> <span class="ot">an</span> <span class="ot">Economist:</span> <span class="ot">A</span> <span class="ot">Database</span> <span class="ot">of</span> <span class="ot">French</span> <span class="ot">Economics</span> <span class="ot">PhDs</span>}<span class="co">,</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">  author={Delcey, Thomas and Goutsmedt, Aurélien},</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">  journal={Zenodo},</span></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  year={2024},</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  doi={https://doi.org/10.5281/zenodo.14541427}</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  doi={https://doi.org/10.5281/zenodo.14541426}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -384,7 +379,7 @@ div.csl-indent {
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Code usages
+<span class="screen-reader-only">Warning</span>Code usages
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -426,11 +421,11 @@ Code usages
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Temporary identifiers
+<span class="screen-reader-only">Note</span>Temporary identifiers
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>When we were unable to provide an ABES identifiers for a thesis or entity, we created our own unique “temporary identifiers” coded as follows <code>temp_X_Y</code>, X representing the source of the original information (either “sudoc” or “thesesfr”) and Y being a randomly generated unique number. We refer to these identifiers as temporary because they may be replaced in future updates by ABES identifiers, either as ABES updates its sources or as we improve our cleaning process.</p>
+<p>When we were unable to provide an ABES identifiers for a thesis or entity, we created our own unique “temporary identifiers” coded as follows <code>temp_X_Y</code>, X representing the source of the original information (either “sudoc” or “thesesfr”), Y the type of record (“thesis”, “individual” or “institution”), followed by a hash of the record (for a thesis, its Sudoc url; for an entity, the thesis identifier, its role, name and first name). The same record thus keeps the same identifier from one version of the database to the next (before November 2026, these identifiers were random numbers regenerated at each update). We refer to these identifiers as temporary because they may be replaced in future updates by ABES identifiers, either as ABES updates its sources or as we improve our cleaning process.</p>
 </div>
 </div>
 <div id="warning-language" class="callout callout-style-default callout-warning callout-titled">
@@ -439,7 +434,7 @@ Temporary identifiers
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<code>Language</code>
+<span class="screen-reader-only">Warning</span><code>Language</code>
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -455,15 +450,15 @@ Table&nbsp;1: Sample of the metadata table
 </figcaption>
 <div aria-describedby="tbl-metadata-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-17f25ab47413d2730777" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-17f25ab47413d2730777">{"x":{"filter":"none","vertical":false,"data":[["temp_sudoc_thesis_962870","2013REN1G001","2016PA020026","2001MULH0680","2010POIT4002","2010PA010021","temp_sudoc_thesis_318006","1953REN0G007","temp_sudoc_thesis_503001","temp_sudoc_thesis_973517","1997LIL12001","1997MON10021","1986PA010007","1976CLF1D002","2004AIX24004","1981PA090088","1996TOU10025","temp_sudoc_thesis_199484","1983PA100178","temp_sudoc_thesis_398090","1980STR10001","2015USPCC315","1984PA100150","1996TOU10013","temp_sudoc_thesis_368379","1983PA100176","2019LYSE2123","temp_sudoc_thesis_659433","1991MON10040","temp_sudoc_thesis_639044","1988AIX24004","1997PA010036","2004POIT4001","temp_sudoc_thesis_735814","2016AIXM2018","1971NICE0002","temp_sudoc_thesis_953250","2015EPXX0105","2011LIL2S029","2015ANGE0069","1980PA090056","1983MON10014","2013STRAB002","1981MON10035","2017GREAE006","2007PA010030","2000PA100136","1999LIL12019","2019NORMR054","temp_sudoc_thesis_768355"],[1980,2013,2016,2001,2010,2010,1982,1952,1975,1982,1997,1997,1986,1976,2004,1981,1996,1982,1983,1979,1980,2015,1984,1996,1969,1983,2019,1980,1991,1939,1988,1997,2004,1980,2016,1971,1978,2015,2011,2015,1980,1983,2013,1981,2017,2007,2000,1999,2019,1984],["Carmelo, Sastre","Hamidou Issoufa, Mohamed Cheik","Aguibou Bougobaly, Tall","Claude, Levy","Khadidja, Sall","Sonia, Ben Kheder","Antonio Carlos, Da Ressurreiçao Xavier","Joseph-Henri, Maujoüan Du Gasset","Michel, Aglietta","Kanvaly, Diomande","Yannick, Bineau","Véronique Lédy, Chevalier Muluala","Gérard, Ealet","Mostapha, Emadzadeh","Daniel, Ventosa Santaulària","Michel, Renard","Jean-Michel, Paguet","Patient, Bebe Manga Bell","Françoise, Joneau-Bourgeois","Ratoljub Ignjat, Stefanovich","Vololona, Rafamatanantsoa","Trinh Hoang Anh, Nguyen","Pascal, Le Deunff","Mohamed, Kriaa","Carlos, Barrera","Soufi, Kabil","Pierre, Leviaux","Abdellaziz, Chahed","Brahim, Brahamia","Camille, Auphelle","Marc, Bassoni","Olivier, Basdevant","Talal, Suleiman","Juan, Basco","Simon, Ray","Roland, Torrel","Abdelkader, Al Alami","Thomas, André","Geoffroy Kokou, Apete","Catherine O., Gbedolo","André, Galliano","Achille, Tsoukas","Hamet, Sarr","Marie D., Randriamamonjy","Layal, Bou Antoun","Gautier, Duflos","Cécile, Besombes Du Pontavice","Sabine, Kazmierczak-Cousin","Romain, Gibert","Antoinette, Dzondo Dinga"],["temp_sudoc_individual_703390","168906309","195393112","063870975","153650370","076011593","temp_sudoc_individual_806578","10255692X","026678799","17815265X","120162865","091623960","200314009","170410579","086196103","232773270","090078683","temp_sudoc_individual_476051","187229260","090158261","temp_sudoc_individual_801765","270939644","185715958","083218238","259756881","112914837","243369603","090163427","178211346","109205553","029797721","112698166","081903073","265555949","20176055X","027165965","264377044","201774348","15806237X","236407856","19673780X","135275105","175023824","117825549","219922594","080009395","076471292","119165392","240861868","temp_sudoc_individual_126061"],["Les procédures internes dans l'hôtellerie","Excès de liquidité monétaire, objectif d'inflat...","Intéressement, actionnariat et conflits dans l'...","Dynamiques institutionnelles : la coordination ...","Institutionnalisme et développement : à la rech...",null,"Distribution des salaires et segmentation du ma...","Le Muscadet\nétude statistique de la production ...","Les Vicissitudes de la politique monétaire des ...","Contribution à l'étude de la répartition intra-...","Equilibre des paiements extérieurs, intégration...","La recherche de l'efficience sur le marché gazi...","La dynamique des innovations : étude des mutati...","Le fondement du taux d'intérêt dans la pensée é...",null,"Stratégie de développement du succursalisme ali...","Du contrat à la règle, les formes institutionne...","Les strategies optimales dans le commerce inter...","Famille\nobjet économique\nsujet social","La structure du pouvoir de la grande entreprise...","Coefficient de capital et promotion du développ...","Une électricité soutenable pour le Vietnam : un...","Taux d'intérêt et équilibre monétaire\nessai sur...","Mobilité géographique et insertion professionne...","Un essai d'analyse théorique du blocage économi...","Le transfert fiscal","Trois essais sur l'hypothèse biologique en clio...","Industrialisation et commerce exterieur\nInfluen...","La dynamique du système de santé algérien : bil...","Le Crédit agricole mutuel indigène en Indochine...","Éléments pour une macroéconomie néo-wicksellien...","Des inégalités et de l'éducation dans la croiss...","L' émergence et le développement des marchés fi...","Développement d'une industrie orientée vers l'e...","La composante immobilière dans le processus de ...","Sensibilisation différentielle à l'impôt sur le...","Pétrochimie et après-pétrole au Koweit",null,"Optimisation médico-économique et organisation ...","Économie de la gratuité","L'informatique et le contrôle de gestion\nune mé...","L'économie viti-vinicole grecque et l'élargisse...","Efficacité et acceptabilité de la régulation de...","LA Femme africaine face aux changements et aux ...","L'activité vitivinicole comme base d'une dynami...","Innovation et stratégies d'acquisitions dans l'...","Pluralité d'acteurs et incertitude sur la quali...","L'évaluation des fonctions d'enchères (immobili...","Coopération en R&amp;D et politiques publiques de s...","L'union douaniere et economique des etats d'afr..."],[null,"Global excess liquidity, inflation targeting an...","Profit Sharing, Employee Ownership and Conflict...","Institutional dynamics : the actors'coordinatio...","Institutionalism and development : looking for ...","Régulation environnementale, investissement dir...",null,null,null,null,"Equilibrium of external payments, integration o...","Search for efficiency on the european gas marke...",null,null,"Modèles d'hétéroscédasticité conditionnelle : q...",null,"From the contract to the rule, institutional fo...",null,null,null,null,"Sustainable development in electricity sector :...",null,"Geographical mobility and professional insertio...",null,null,"Three Essays on the Biological Hypothesis in Ev...",null,"The dynamic of the algerien health system : eva...",null,"Introduction to a neo-wicksellian macroeconomic...","About inequality education and growth","The emergence and the development of the financ...",null,"The real-estate component in the production pro...",null,null,"Base of the pyramid and corporate social respon...","Medico-economic optmimizing and organisation of...","Economics of gratuitousness",null,null,"Efficiency and acceptability in the regulation ...",null,"The wine industry as a basis for territorial dy...","Innovation and acquisitions strategies in pharm...",null,"The estimation of households bid rent : the cas...","R&amp;D cooperation and public policies of innovati...",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],[null,"Les évolutions récentes des prix des actifs (ac...","L'idée de base des contrats incitatifs est cell...","Cette thèse s'inscrit dans la ligne des travaux...","Contrairement à la plupart des analyses en écon...","A partir des années 1990, une relation étroite ...",null,null,null,null,"La contrainte exterieure, objet principal de ce...","La première partie de la thèse est consacrée à ...","Le système capitaliste occidental souffre d'un ...",null,"Le travail présenté dans cette thèse concerne l...",null,"L'objet de cette thèse repose sur une analyse d...",null,null,null,null,"Cette thèse propose des moyens pour la transiti...",null,"L'objet de cette recherche consiste à présenter...",null,null,"Historiquement, les échanges entre biologie et ...",null,"Le systeme de sante algerien pose une serie d'i...",null,"Prenant acte du passage brutal de l'économie am...","Cette thèse étudie les relations entre les inég...","Cette thèse présente les conditions nécessaires...",null,"Cette thèse étudie différents mécanismes par le...",null,null,null,"La Tarification à l’Activité (T2A) contraint le...","Cette thèse répond au défi lancé par Benoît XVI...",null,null,"L’objectif du travail de thèse a été de tester ...",null,"Depuis environ un demi-siècle nous assistons à ...","Le chapitre introductif présente les évolutions...","Les coordinations entre acteurs analysées ici s...","Le fonctionnement du marche immobilier est un p...","Partant d’un manque de consensus académique qua...",null],[null,"Recent developments in asset prices (stocks, re...","The basic idea of incentive contracts is that o...",null,"In opposition to most of the analysises in deve...",null,null,null,null,null,null,null,null,null,"This work is mainly concerned with the heterosk...",null,"The purpose of this thesis is to analyze coordi...",null,null,null,null,"This dissertation proposes ways for transitioni...",null,"The object of this research is to present a sta...",null,null,"Historically, exchanges between biology and eco...",null,"There are many issues related to the efficiency...",null,"In this study, we try to explain two salient fa...","This thesis studies the relation between inequa...",null,null,"This thesis studies channels through which corp...",null,null,null,"The activity-based payment, which is known in F...","Benedict XVI (2009) has called upon all persons...",null,null,"The purpose of this thesis was to test in labor...",null,"For about half a century we have witnessed an i...",null,null,null,"Observing a lack of academic consensus about R&amp;...",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["fr","fr","fr","fr","fr","en","fr","fr","fr","fr","fr","fr","fr","fr","en","fr","fr","fr","fr","fr","fr","en","fr","fr","fr","fr","en","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","en","fr","fr","fr","fr","en","fr","fr","fr","fr","fr","fr","fr"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"en",null,null,null,null,null,null,null,"fr",null,null,null,null,null,null,null],["Université Paul Cézanne (1973-2011)",null,null,null,null,null,"Université de Bourgogne (1970-....)","Université de Rennes. Faculté de droit et des sciences économiques (1896-1969)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Toulouse 1 Capitole (1970-2022)",null,null,null,"Université de Clermont I (Clermont-Ferrand ; 1976-2016)",null,"Université Paris Dauphine-PSL (1968-....)",null,"Université Panthéon-Assas (Paris ; 1970-2021)","Université Paris Nanterre","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Louis Pasteur (Strasbourg) (1971-2008)",null,"Université Paris Nanterre",null,"Université de Grenoble (1339-1970). Faculté de droit et des sciences économiques (1896-1970)","Université Paris Nanterre",null,"Université Paris 1 Panthéon-Sorbonne (1971-....)",null,"Université de Paris (1896-1968). Faculté de droit et des sciences économiques",null,null,null,"Université des sciences sociales (Grenoble ; 1970-1990)",null,"Université de Nice (1965-2019)","Université des sciences sociales (Grenoble ; 1970-1990)",null,null,null,"Université Paris Dauphine-PSL (1968-....)","Université de Montpellier I (1970-2014)",null,"Université de Montpellier I. Faculté de droit et des sciences économiques (1969-1985)",null,null,null,null,null,"Université Lille 1 - Sciences et technologies (Villeneuve-d'Ascq ; 1970-2017)"],["026403153",null,null,null,null,null,"02819005X","035647191","027361802","026404354",null,null,null,"028032829",null,"027787109",null,"026403145","026403587","027361802","026404540",null,"026403587",null,"029884942","026403587",null,"027361802",null,"034925732",null,null,null,"103961852",null,"026403498","103961852",null,null,null,"027787109","028032837",null,"026403382",null,null,null,null,null,"026404184"],["France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France"],["Droit et économie du tourisme","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Economie des ressources humaines","Sciences économiques","Économie","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques. Economie d'énergie","Sciences économiques","Sciences économiques","Économie du développement","Sciences économiques","Sciences Economiques","Sciences économiques","Sciences économiques","Droit (Sciences économiques)","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Economie de la santé","Sciences économiques","Sciences économiques","Economie rurale et agro-alimentaire","Economie de l'agriculture, de l'environnement et de l'énergie","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques"],["Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse","Thèse d'État","Thèse d'État","Thèse","Thèse d'État","Thèse","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle"],[null,"oui","non","non","non","non",null,null,null,null,"non","non","non",null,"non",null,"non",null,null,null,null,"non",null,"non",null,null,"oui",null,"non",null,"non","non","non",null,"non",null,null,"non","oui","oui",null,null,"oui",null,"non","non","non","non","oui",null],["https://www.sudoc.fr/011620374","https://theses.fr/2013REN1G001","https://theses.fr/2016PA020026","https://theses.fr/2001MULH0680","https://theses.fr/2010POIT4002","https://theses.fr/2010PA010021","https://www.sudoc.fr/041236009","https://www.sudoc.fr/084792078","https://www.sudoc.fr/065088395","https://www.sudoc.fr/041210727","https://theses.fr/1997LIL12001","https://theses.fr/1997MON10021","https://theses.fr/1986PA010007","https://www.sudoc.fr/040919110","https://theses.fr/2004AIX24004","https://www.sudoc.fr/041109201","https://theses.fr/1996TOU10025","https://www.sudoc.fr/041137701","https://www.sudoc.fr/041404297","https://www.sudoc.fr/041062426","https://www.sudoc.fr/063813823","https://theses.fr/2015USPCC315","https://www.sudoc.fr/041228936","https://theses.fr/1996TOU10013","https://www.sudoc.fr/118292773","https://www.sudoc.fr/041167821","https://theses.fr/2019LYSE2123","https://www.sudoc.fr/041062078","https://theses.fr/1991MON10040","https://www.sudoc.fr/067574637","https://theses.fr/1988AIX24004","https://theses.fr/1997PA010036","https://theses.fr/2004POIT4001","https://www.sudoc.fr/041097440","https://theses.fr/2016AIXM2018","https://www.sudoc.fr/084424605","https://www.sudoc.fr/041041763","https://theses.fr/2015EPXX0105","https://theses.fr/2011LIL2S029","https://theses.fr/2015ANGE0069","https://www.sudoc.fr/041141024","https://www.sudoc.fr/041171950","https://theses.fr/2013STRAB002","https://www.sudoc.fr/04141263X","https://theses.fr/2017GREAE006","https://theses.fr/2007PA010030","https://theses.fr/2000PA100136","https://theses.fr/1999LIL12019","https://theses.fr/2019NORMR054","https://www.sudoc.fr/04142204X"],[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>year_defence<\/th>\n      <th>author<\/th>\n      <th>author_id<\/th>\n      <th>title_fr<\/th>\n      <th>title_en<\/th>\n      <th>title_other<\/th>\n      <th>abstract_fr<\/th>\n      <th>abstract_en<\/th>\n      <th>abstract_other<\/th>\n      <th>language<\/th>\n      <th>language_2<\/th>\n      <th>institution_thesis_name<\/th>\n      <th>institution_thesis_id<\/th>\n      <th>country<\/th>\n      <th>field<\/th>\n      <th>type<\/th>\n      <th>accessible<\/th>\n      <th>url<\/th>\n      <th>duplicates<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"className":"dt-right","targets":1},{"name":"thesis_id","targets":0},{"name":"year_defence","targets":1},{"name":"author","targets":2},{"name":"author_id","targets":3},{"name":"title_fr","targets":4},{"name":"title_en","targets":5},{"name":"title_other","targets":6},{"name":"abstract_fr","targets":7},{"name":"abstract_en","targets":8},{"name":"abstract_other","targets":9},{"name":"language","targets":10},{"name":"language_2","targets":11},{"name":"institution_thesis_name","targets":12},{"name":"institution_thesis_id","targets":13},{"name":"country","targets":14},{"name":"field","targets":15},{"name":"type","targets":16},{"name":"accessible","targets":17},{"name":"url","targets":18},{"name":"duplicates","targets":19}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100],"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-bd587015f23c9603e542" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-bd587015f23c9603e542">{"x":{"filter":"none","vertical":false,"data":[["2011EHES0025","2018PSLEH043","2016ORLE0501","temp_sudoc_thesis_a14ebd76be337df5","2022ULILA007","temp_sudoc_thesis_80e0496ab832b78d","1988IEPP0001","2000STR1EC06","2017AZUR0001","1976BOR1D303","2003BOR40007","temp_sudoc_thesis_03dd8c9f792b791f","temp_sudoc_thesis_5f2e79979d6e4699","2019PSLED017","temp_sudoc_thesis_a8d76fc0588799a9","temp_sudoc_thesis_92b94ae301a21c1e","2002TOU10063","1988PA100108","2004NICE0010","temp_sudoc_thesis_f0c7b1f07f6fa27b","1989PA100045","2021PAUU2098","temp_sudoc_thesis_29dbe7e751e1cd67","2012PA010026","2012PA070019","temp_sudoc_thesis_9ed74c0879bddc16","temp_sudoc_thesis_c0b602d79fbd4c4c","1992PA010018","2016PA01E013","2012GRENA036","temp_sudoc_thesis_35f12cf74f85c2bb","1986PA010035","2011EHES0050","1977MON10040","temp_sudoc_thesis_03d994b8bce9bbbe","temp_sudoc_thesis_6cda2eb9fcb525b3","2010AIX32001","temp_sudoc_thesis_155fdaceb11376cc","2017UBFCG002","1911BORUD549","temp_sudoc_thesis_bac7325e332d41e3","2008CERG0376","1982MON10005","1982REN1G015","1994DIJOE020","2001NICE0047","2023NORMR044","1963PA020109","2018PSLEH097","1979PA100058"],[2011,2018,2016,1976,2022,1923,1988,2000,2017,1976,2003,1973,1957,2019,1979,1985,2002,1988,2004,1973,1989,2021,1983,2012,2012,1978,1982,1992,2016,2012,1902,1986,2011,1977,1926,1981,2010,1979,2017,1911,1975,2008,1982,1982,1994,2001,2023,1963,2018,1979],["Maëlys De, La Rupelle","Iva, Trako","Syed Muhammad Noaman, Shah","Jean, Devillers","Jean-Baptiste, Anténord","Fernand, Braün","Chang Le, Yang","Guillaume, Haeringer","Jean Sébastien, Kouassi","Guy, Darlan","Pierre, Taïx","Youssef, Nasri","Adrien, Friedmann","Charlotte, Scouflaire","Carlos, Bivero Garcia","Renaud, Vignes","Jordi, Campàs Velasco","Giovanni, Zenteno Mijangos","Alexandre, Gervais","Gilles, Joly","François, Rocherieux","S.m, S.m Nabeel Ul Haq ","Majed, Bader","Farhan, Akbar","Yann, Guy","Pierre, Picard","Christian, Mille","Nathalie, Ricoeur-Nicolaï","Anna, Zagrajczuk-Ray","Jérémy, Tanguy","L., Boyer-Banse","Pia, Imbs","Malin, Arve","Manuel, Arnal Monreal","Pierre, Larigaldie","Mamadou Al, Barry","Mounir, Rahmani","Carlos, Escobar Toledo","Camille, Regnier","G., Sécrestat-Escande","Dorothée, Rivaud-Danset","Jaewon, Jung","Khadiga, Abdel-Fattah","Imam Mohamed, Mustafa","Anastase Jean Robert, Tchicaya","Thierry, Mamadou Asngar","Mustapha, Hilali","Jean-Michel, Collette","Fanny, Landaud","Slaheddine, Chabbi"],["095191712","234736569","196451264","077288378","265545439","034913459","034242201","temp_thesefr_individual_0f0636117015a093","199171998","240872320","071553134","174793448","033430500","24267366X","temp_sudoc_individual_854c974b656a646b","203967259","069892938","034260323","07863752X","112464351","032216556","256736413","116799757","166017744","164953442","027071677","temp_sudoc_individual_99909be4bbe8d519","032298846","227770161","166500658","176294082","083632298","157247783","113568517","temp_sudoc_individual_2cac1aa47e88f718","temp_sudoc_individual_23b25786757ce0c1","14287230X","059224312","224354698","166283827","029500869","131262289","093601662","192885626","177855819","06103035X","273725041","086809075","234765690","219880875"],["Institutions financières, migrations et inégali...","Essais sur l'Économie du Développement","Analyse des effets d'interdépendance des secteu...","Analyse des tableaux statistiques d'activite de...","Pauvreté, risques et inégalités : trois essais ...","Des sociétés de capitaux aux Etats-Unis et leur...","La population et le développement de l'économie...","Heterogeneite des agents et formation des coali...","Criteres de soutenabilité de la dette publique ...","Le processus d'une industrialisation forcée\nl'e...","Des cours des matières premières aux prix à la ...","Développement agricole et planification","Recherches sur les origines et l'évolution des ...","Mécanismes de rémunération de la capacité : éva...","La logique du secteur agricole dans l'economie ...","Choix des agents et réseaux urbains\nanalyse env...","Vers une approche institutionnaliste des proces...","Politique monétaire : croissance et crise (le c...","Normalisation et développement technologique : ...","La notion de détour de financement","Recherches sur la dynamique de l'emploi et les ...","Trois essais sur la provision et utilisation du...","Rôle de la formation professionnelle dans la cr...","Essais sur \"application des méthodes VaR sur le...","L' impact de la finance de marché sur le compor...","Procedures et modeles de planification decentra...","Evolution de la branche verre plat en france et...","Les taux de change du rouble : un parcours acci...","L'économie de multinationales : les essais sur ...","Grèves, conflits du travail et performances des...","La propriété indigène dans l'arrondissement d'O...","Inflation et comportements de groupes : le cas ...","Essais en théorie des contrats","Structures et typologies agricoles dans le dépa...","La politique économique interalliée\nles organis...","L'utilisation de l'analyse interindustrielle da...","Impact de la norme ISO 14001 sur les performanc...","Modèles de décentralisation\nprix de transfert e...","Développement urbain et services écosystèmiques...","Les idées économiques de Vincent de Gournay\nthè...","Formation, limites, nature du capitalisme au pe...",null,"Dépendance et modes de consommation en Egypte\nE...","L'adéquation formation-emploi\napplication au So...","Financement et efficacité des soins de santé pr...","Mobilisation de l'épargne financière et réforme...","Choix économiques individuels pro-environnement...","Politique des investissements et calcul économi...","Essais sur les déterminants contextuels des tra...","Auto-psy d'une société\nla Tunisie"],["Land institutions, migrations and inequality in...","Essays on Development Economics","Analyzing spillover effects between sovereign, ...",null,"Poverty, risks and inequalities : three essays ...",null,"Population and agricultural development : a cas...",null,"Public debt sustainability criteria and level o...",null,"From raw materials to retails prices : identifi...",null,null,"Capacity Remuneration Mechanisms : An Assessmen...",null,null,"Towards an institutional approach of industrial...","Monetary policy : growth and crisis of Mexico","Technological development and standardization :...",null,null,"Essays on healthcare provision and utilization ...",null,"Essays on application of value at risk, methodo...","Market finance and firms'investment behavior : ...",null,null,"The exchange rates of the rouble protection, ad...","The economy of multinationals : essays on inter...","Strikes, labor conflicts and firms' performance...",null,null,"Dynamic issus in procurment and contract theory",null,null,null,"Impact of ISO 14001 standard on companies's env...",null,"Urban development and ecosysteme services : ana...",null,null,"Essais sur la globalisation et les délocalisati...",null,null,"Financing and efficiency of primary health care...","Financial savings mobilization and financial sy...","Pro-environmental individual economic choices :...",null,"Essays on Contextual Determinants of Educationa...",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["Cette thèse a pour thème principal le lien entr...","Le chapitre 1 évalue l'impact d'une politique p...","Alors que le début de la crise de l'euro a rela...",null,"La thèse est composée de trois essais.Le premie...",null,"Cette thèse est une étude des sources de la cro...","Dans cette these nous etudions l'impact de l'he...","L’objectif de cette thèse est d’étudier la sout...",null,"L'objet de cette thèse est de déterminer empiri...",null,null,"Les mécanismes de capacité (CRM) sont instaurés...",null,null,"Les difficultés, voire les échecs des processus...","L'évolution récente de l'économie mexicaine se ...",null,null,null,"Ce travail de recherche est une collection de t...",null,"Du fait de la fragilité des conditions économiq...","La recherche porte sur les liens entre la strat...",null,null,"Ce travail analyse l'évolution des taux de chan...","Cette thèse analyse les stratégies des firmes m...","Cette thèse propose trois essais empiriques con...",null,"Ce travail part de l'hypothèse selon laquelle l...","Cette thèse comporte quatre chapitres. Le premi...",null,null,null,"Cette thèse a pour objectif d’étudier dans quel...",null,"Depuis la fin de la révolution industrielle, la...",null,null,"Une révolution technologique dans les secteurs ...",null,null,"Depuis une quinzaine d'années, la situation éco...","Depuis la crise de l'endettement du début des a...","Les enjeux environnementaux actuels nous pousse...",null,"Cette thèse se compose de trois essais indépend...",null],["This PhD focuses on the relationship between in...","Chapter 1 evaluates the impact of a policy inte...","The onset of euro crisis has rekindled the poli...",null,"The thesis consists of three essays. The first ...",null,"This thesis is a study of sources of agricultur...",null,"The purpose of this thesis is to analyse public...",null,null,null,null,"Capacity remuneration mechanisms (CRMs) are wid...",null,null,"Difficulties and failures among defence firms c...","The recent evolution of the Mexican economy has...",null,null,null,"This research work is a collection of three ess...",null,null,"The research focuses on links between the growt...",null,null,"This research analyses the evolution of the exc...","This thesis examines both theoretically and emp...","This thesis consists of three essays on the ana...",null,null,"This thesis consists of four chapters. The firs...",null,null,null,"This thesis aims to explore how ISO 14001 (EMS)...",null,"Since the end of the industrial revolution, sci...",null,null,"A technological revolution in the transport and...",null,null,"Over the last fifteen years, the economic and h...",null,"Today's environmental challenges are prompting ...",null,"This thesis is composed of three independent es...",null],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],["fr","en","en","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","fr","en","fr","en","fr","fr","fr","fr","en","en","fr","fr","en","fr","fr","fr","fr","fr","fr","fr","fr","en","fr","fr","fr","fr","fr","fr","en","fr"],[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,"fr",null,null,null,null,null,"fr",null,null,null,null,null,null,null,null,"en",null,null,null,null,null,null,null,null,null,null,null],["École des hautes études en sciences sociales (Paris ; 1975-....)","Université de Recherche Paris Sciences et Lettres (2015-2019)","Université d'Orléans (1966-....)","Université Lille 1 - Sciences et technologies (Villeneuve-d'Ascq ; 1970-2017)","Université Quisqueya (Port-au-Prince, Haïti)","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Institut d'études politiques (Paris ; 1945-....)","Université Louis Pasteur (Strasbourg) (1971-2008)","Université Côte d'Azur (2015-2019)","Université Bordeaux-I (1971-2013)","Université Bordeaux-IV (1995-2013)","Université de Nancy II (1970-2012)","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université de Recherche Paris Sciences et Lettres (2015-2019)","Université Panthéon-Assas (Paris ; 1970-2021)","Université Paul Cézanne (1973-2011)","Université Toulouse 1 Capitole (1970-2022)","Université Paris Nanterre","Université de Nice (1965-2019)","Université Lumière (Lyon ; 1969-....)","Université Paris Nanterre","Université de Pau et des Pays de l'Adour (1970-....)","Université des sciences sociales (Grenoble ; 1970-1990)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Paris Diderot - Paris 7 (1970-2019)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université de Grenoble (2009-2014)","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université Paris 1 Panthéon-Sorbonne (1971-....)","École des hautes études en sciences sociales (Paris ; 1975-....)","Université de Montpellier I (1970-2014)","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université Paris 1 Panthéon-Sorbonne (1971-....)","Université Paul Cézanne (1973-2011)","Université Paul Cézanne (1973-2011)","Université Bourgogne Franche-Comté (2015-....)","Université de Bordeaux (1441-1970)","Université Paris Dauphine-PSL (1968-....)","Université de Cergy-Pontoise (1991-2019)","Université de Montpellier I (1970-2014)","Université de Rennes 1 (1969-2022)","Université de Bourgogne (1970-....)","Université de Nice (1965-2019)","Normandie Université (2015-....)","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université de Recherche Paris Sciences et Lettres (2015-2019)","Université Paris Nanterre"],["026374889","182292592","026402971","026404184","070290512","034925732","027918459","026404540","185433669","027548341","034137823","026403412","034925732","182292592","026403145","026403153","026404354","026403587","026403498","02640334X","026403587","026403668","103961852","027361802","027542084","027361802","027361802","027361802","027361802","030327202","034925732","027361802","026374889","028032837","034925732","027361802","026403153","026403153","200716271","030142199","027787109","03463486X","028032837","02778715X","02819005X","026403498","190906332","034925732","182292592","026403587"],["France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France","France"],["Économie des institutions","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Droit","Sciences économiques","Sciences économiques","Sciences économiques","Économie du développement","Sciences économiques. Économie internationale","Économie et statistique","Droit","Sciences Economiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques","Sciences économiques : changement social et mutations économiques","Sciences économiques","Sciences économiques","Sciences économiques","Économie","Sciences économiques","Droit","Sciences économiques","Économie mathématique et économétrie","Sciences économiques","Droit","Sciences économiques","Sciences économiques","Calcul économique","Sciences économiques","Droit","Sciences économiques","Sciences économiques","Sciences économiques. Économie régionale","Sciences économiques","Sciences économiques","Sciences économiques","Sciences economiques","Science économique","Analyse et politique économiques","Sciences économiques"],["Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse de 3e cycle","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle","Thèse","Thèse de 3e cycle","Thèse","Thèse","Thèse d'État","Thèse","Thèse de 3e cycle","Thèse de 3e cycle","Thèse","Thèse","Thèse","Thèse","Thèse","Thèse de 3e cycle"],["non","oui","non",null,"non",null,"non","non","oui",null,"non",null,null,"oui",null,null,"non","non","non",null,"non","oui",null,"non","non",null,null,"non","oui","oui",null,"non","non",null,null,null,"non",null,"oui",null,null,"non",null,null,"non","non","oui",null,"oui",null],["https://theses.fr/2011EHES0025","https://theses.fr/2018PSLEH043","https://theses.fr/2016ORLE0501","https://www.sudoc.fr/040926362","https://theses.fr/2022ULILA007","https://www.sudoc.fr/047300124","https://theses.fr/1988IEPP0001","https://theses.fr/2000STR1EC06","https://theses.fr/2017AZUR0001","https://www.sudoc.fr/040919285","https://theses.fr/2003BOR40007","https://www.sudoc.fr/17479326X","https://www.sudoc.fr/012698911","https://theses.fr/2019PSLED017","https://www.sudoc.fr/041001788","https://www.sudoc.fr/013245465","https://theses.fr/2002TOU10063","https://theses.fr/1988PA100108","https://theses.fr/2004NICE0010","https://www.sudoc.fr/084400331","https://theses.fr/1989PA100045","https://theses.fr/2021PAUU2098","https://www.sudoc.fr/041219783","https://theses.fr/2012PA010026","https://theses.fr/2012PA070019","https://www.sudoc.fr/041038789","https://www.sudoc.fr/041154819","https://theses.fr/1992PA010018","https://theses.fr/2016PA01E013","https://theses.fr/2012GRENA036","https://www.sudoc.fr/006390293","https://theses.fr/1986PA010035","https://theses.fr/2011EHES0050","https://www.sudoc.fr/041036425","https://www.sudoc.fr/056649932","https://www.sudoc.fr/041060806","https://theses.fr/2010AIX32001","https://www.sudoc.fr/011783605","https://theses.fr/2017UBFCG002","https://www.sudoc.fr/062537105","https://www.sudoc.fr/040907910","https://theses.fr/2008CERG0376","https://www.sudoc.fr/041403770","https://www.sudoc.fr/192878948","https://theses.fr/1994DIJOE020","https://theses.fr/2001NICE0047","https://theses.fr/2023NORMR044","https://www.sudoc.fr/191717754","https://theses.fr/2018PSLEH097","https://www.sudoc.fr/041040007"],[[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],[null],["temp_sudoc_thesis_29dbe7e751e1cd67","temp_sudoc_thesis_955592ce9bc717ff"],[null],[null],["temp_sudoc_thesis_143981497998a7dd","temp_sudoc_thesis_9ed74c0879bddc16"],[null],[null],[null],[null],[null],[null],["2011EHES0050","2011TOU10026"],[null],[null],[null],[null],[null],[null],[null],["1974PA090111","temp_sudoc_thesis_bac7325e332d41e3"],[null],["1982MON10005","1983MON10026"],[null],[null],[null],[null],[null],[null],[null]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>year_defence<\/th>\n      <th>author<\/th>\n      <th>author_id<\/th>\n      <th>title_fr<\/th>\n      <th>title_en<\/th>\n      <th>title_other<\/th>\n      <th>abstract_fr<\/th>\n      <th>abstract_en<\/th>\n      <th>abstract_other<\/th>\n      <th>language<\/th>\n      <th>language_2<\/th>\n      <th>institution_thesis_name<\/th>\n      <th>institution_thesis_id<\/th>\n      <th>country<\/th>\n      <th>field<\/th>\n      <th>type<\/th>\n      <th>accessible<\/th>\n      <th>url<\/th>\n      <th>duplicates<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"className":"dt-right","targets":1},{"name":"thesis_id","targets":0},{"name":"year_defence","targets":1},{"name":"author","targets":2},{"name":"author_id","targets":3},{"name":"title_fr","targets":4},{"name":"title_en","targets":5},{"name":"title_other","targets":6},{"name":"abstract_fr","targets":7},{"name":"abstract_en","targets":8},{"name":"abstract_other","targets":9},{"name":"language","targets":10},{"name":"language_2","targets":11},{"name":"institution_thesis_name","targets":12},{"name":"institution_thesis_id","targets":13},{"name":"country","targets":14},{"name":"field","targets":15},{"name":"type","targets":16},{"name":"accessible","targets":17},{"name":"url","targets":18},{"name":"duplicates","targets":19}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100],"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
 </div>
 </div>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true">Distribution of theses</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false">Distribution of theses by type</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false">Availability of abstracts</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-1-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-1" role="tab" aria-controls="tabset-1-1" aria-selected="true" href="" aria-current="page">Distribution of theses</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-2" role="tab" aria-controls="tabset-1-2" aria-selected="false" href="">Distribution of theses by type</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-1-3-tab" data-bs-toggle="tab" data-bs-target="#tabset-1-3" role="tab" aria-controls="tabset-1-3" aria-selected="false" href="">Availability of abstracts</a></li></ul>
 <div class="tab-content">
 <div id="tabset-1-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-1-1-tab">
 <div class="cell">
@@ -521,7 +516,7 @@ Figure&nbsp;3: Distribution of theses by the availability of abstracts
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-The variable <code>type</code>
+<span class="screen-reader-only">Note</span>The variable <code>type</code>
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -534,7 +529,7 @@ The variable <code>type</code>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Availability of <code>abstracts</code>
+<span class="screen-reader-only">Warning</span>Availability of <code>abstracts</code>
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -560,14 +555,14 @@ Availability of <code>abstracts</code>
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Entity identifiers
+<span class="screen-reader-only">Note</span>Entity identifiers
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <p>Through the <a href="https://www.idref.fr/">https://www.idref.fr/</a> platform, the ABES assigns unique identifiers to institutions and individuals involved in research in France. This system provides valuable information about entities, such as their dates of existence and the various names used to refer to entities. For example, see the entry for the former <a href="https://www.idref.fr/034526110">University of Paris</a> that split after 1968. We scrapped those information to enrich our institution and individual tables (see <a href="#sec-idref" class="quarto-xref">Section&nbsp;3.1.3</a>).</p>
 </div>
 </div>
-<p><a href="#tbl-edges" class="quarto-xref">Table&nbsp;2</a> shows a sample of the thesis edge table. We identify 100814 edges in total. <a href="#fig-individual-role" class="quarto-xref">Figure&nbsp;4</a> shows the distribution of individuals by role. <a href="#fig-individual-institution" class="quarto-xref">Figure&nbsp;5</a> shows the distribution of individuals for the top institutions.</p>
+<p><a href="#tbl-edges" class="quarto-xref">Table&nbsp;2</a> shows a sample of the thesis edge table. We identify 100813 edges in total. <a href="#fig-individual-role" class="quarto-xref">Figure&nbsp;4</a> shows the distribution of individuals by role. <a href="#fig-individual-institution" class="quarto-xref">Figure&nbsp;5</a> shows the distribution of individuals for the top institutions.</p>
 <div class="cell">
 <div id="tbl-edges" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -576,15 +571,15 @@ Table&nbsp;2: Sample of the edges table
 </figcaption>
 <div aria-describedby="tbl-edges-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-2faa126fbb90620164a8" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-2faa126fbb90620164a8">{"x":{"filter":"none","vertical":false,"data":[["1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1985MON10001","1985MON10001","1985MON10001","2010NICE0003","2010NICE0003","2010NICE0003","2012PAUU2021","2012PAUU2021","2012PAUU2021","2012PAUU2021","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","temp_sudoc_thesis_138087","temp_sudoc_thesis_138087","temp_sudoc_thesis_138087","temp_sudoc_thesis_203224","temp_sudoc_thesis_203224","temp_sudoc_thesis_203224","temp_sudoc_thesis_439313","temp_sudoc_thesis_439313","temp_sudoc_thesis_439313"],["153480777","030142199","028949145","030415705","060856076","060856076","129104000","034750703","027548341","026820641","026957620","026967804","031858961","02674628X","034466924","02674628X","250742438","028032837","028978900","14270783X","026403498","034113851","172500494","156729849","026403668","081536828","196669863","145585387","15863621X","050221027","050322184","059907479","117820903","131591436","117820903","034789731","050221027","050322184","059907479","200879022","158989694","241597595","032173938","035210710","086000594","139157581","175955751","176007121","032173938","027787109","164977147","086000594","176007121","035210710","178127280","026404354","026829592","temp_sudoc_individual_281265","034925732","034526110","temp_sudoc_individual_191080","027361802","059092408"],["author","institution_defence","member","member","member","president","research_partner","author","institution_defence","member","member","member","member","president","research_partner","supervisor","author","institution_defence","supervisor","author","institution_defense","supervisor","author","doctoral_schools","institution_defense","supervisor","author","doctoral_schools","institution_defense","member","member","member","member","member","president","research_partner","reviewer","reviewer","supervisor","author","doctoral_schools","institution_defense","member","member","member","member","member","member","president","research_partner","research_partner","reviewer","reviewer","supervisor","author","institution_defence","supervisor","author","institution_defence","institution_defence_from_info","author","institution_defence","supervisor"],["Gachitch","Université de Bordeaux (1441-1970)","Pirou","Palmade","Benzacar","Benzacar","Université de Bordeaux. Faculté de droit (1870-1970)","Goulvestre","Université Bordeaux-I (1971-2013)","Delfaud","Labourdette","Lassudrie-Duchêne","Lacour","Bourguinat","Université Bordeaux-I. Faculté de droit, des sciences sociales et politiques (1971-1995)","Bourguinat","Yaseri","Université de Montpellier I (1970-2014)","Ousset","Gordah","Université de Nice (1965-2019)","Ravix","Benaissa","École doctorale sciences sociales et humanités (Pau, Pyrénées Atlantiques)","Université de Pau et des Pays de l'Adour (1970-....)","Bouoiyour","Clain-Chamosset-Yvrard","Ecole doctorale Sciences Economiques et de Gestion d'Aix-Marseille (Aix-en-Provence ; 2000-....)","Aix-Marseille Université (2012-....)","Le Van","Wigniolle","Seegmuller","Nourry","Kamihigashi","Nourry","Groupe de recherche en économie quantitative d'Aix-Marseille","Le Van","Wigniolle","Seegmuller","Charruau","Ecole doctorale SDOSE (Paris)","Université Paris sciences et lettres (2020-....)","Mouhoud","Epaulard","Lafourcade","Fack","Dherbécourt","Bosquet","Mouhoud","Université Paris Dauphine-PSL (1968-....)","Laboratoire d’Economie de Dauphine (Paris)","Lafourcade","Bosquet","Epaulard","Bourlier","Université Toulouse 1 Capitole (1970-2022)","Devillebichot","Gniazdowski","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université de Paris (1896-1968)","Yansane","Université Paris 1 Panthéon-Sorbonne (1971-....)","Buquet"],["Yovan",null,"Gaëtan","Maurice","Joseph","Joseph",null,"Jean-Paul",null,"Pierre","André","Bernard","Claude","Henri",null,"Henri","Hassan Al",null,"Jean","Ahmed Maher",null,"Joël Thomas","Mohamed Anouar",null,null,"Jamal","Lise",null,null,"Cuong","Bertrand","Thomas","Carine","Takashi","Carine",null,"Cuong","Bertrand","Thomas","Paul",null,null,"El Mouhoub","Anne","Miren","Gabrielle","Clément","Clément","El Mouhoub",null,null,"Miren","Clément","Anne","Jacques",null,"Guy","Michel",null,null,"Nabi",null,"Léon"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>entity_id<\/th>\n      <th>entity_role<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"name":"thesis_id","targets":0},{"name":"entity_id","targets":1},{"name":"entity_role","targets":2},{"name":"entity_name","targets":3},{"name":"entity_firstname","targets":4}],"order":[],"autoWidth":false,"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-581aeeacc08254cf9270" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-581aeeacc08254cf9270">{"x":{"filter":"none","vertical":false,"data":[["1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1923BORUD005","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1974BOR1D015","1985MON10001","1985MON10001","1985MON10001","2010NICE0003","2010NICE0003","2010NICE0003","2012PAUU2021","2012PAUU2021","2012PAUU2021","2012PAUU2021","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2015AIXM2018","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","2022UPSLD011","temp_sudoc_thesis_0b6b4a4352e0c959","temp_sudoc_thesis_0b6b4a4352e0c959","temp_sudoc_thesis_0b6b4a4352e0c959","temp_sudoc_thesis_212f1abbfe38232c","temp_sudoc_thesis_212f1abbfe38232c","temp_sudoc_thesis_212f1abbfe38232c","temp_sudoc_thesis_64390b7a421c82f0","temp_sudoc_thesis_64390b7a421c82f0","temp_sudoc_thesis_64390b7a421c82f0"],["153480777","030142199","028949145","030415705","060856076","060856076","129104000","034750703","027548341","026820641","026957620","026967804","031858961","02674628X","034466924","02674628X","250742438","028032837","028978900","14270783X","026403498","034113851","172500494","156729849","026403668","081536828","196669863","145585387","15863621X","050221027","050322184","059907479","117820903","131591436","117820903","034789731","050221027","050322184","059907479","200879022","158989694","241597595","032173938","035210710","086000594","139157581","175955751","176007121","032173938","027787109","164977147","086000594","176007121","035210710","079124518","103961852","028030214","194569039","103961852","084987367","temp_sudoc_individual_0038b274a7770be5","026402882","086808737"],["author","institution_defence","member","member","member","president","research_partner","author","institution_defence","member","member","member","member","president","research_partner","supervisor","author","institution_defence","supervisor","author","institution_defence","supervisor","author","doctoral_school","institution_defence","supervisor","author","doctoral_school","institution_defence","member","member","member","member","member","president","research_partner","reviewer","reviewer","supervisor","author","doctoral_school","institution_defence","member","member","member","member","member","member","president","research_partner","research_partner","reviewer","reviewer","supervisor","author","institution_defence","supervisor","author","institution_defence","supervisor","author","institution_defence_from_info","supervisor"],["Gachitch","Université de Bordeaux (1441-1970)","Pirou","Palmade","Benzacar","Benzacar","Université de Bordeaux. Faculté de droit (1870-1970)","Goulvestre","Université Bordeaux-I (1971-2013)","Delfaud","Labourdette","Lassudrie-Duchêne","Lacour","Bourguinat","Université Bordeaux-I. Faculté de droit, des sciences sociales et politiques (1971-1995)","Bourguinat","Yaseri","Université de Montpellier I (1970-2014)","Ousset","Gordah","Université de Nice (1965-2019)","Ravix","Benaissa","École doctorale sciences sociales et humanités (Pau, Pyrénées Atlantiques)","Université de Pau et des Pays de l'Adour (1970-....)","Bouoiyour","Clain-Chamosset-Yvrard","Ecole doctorale Sciences Economiques et de Gestion d'Aix-Marseille (Aix-en-Provence ; 2000-....)","Aix-Marseille Université (2012-....)","Le Van","Wigniolle","Seegmuller","Nourry","Kamihigashi","Nourry","Groupe de recherche en économie quantitative d'Aix-Marseille","Le Van","Wigniolle","Seegmuller","Charruau","Ecole doctorale SDOSE (Paris)","Université Paris sciences et lettres (2020-....)","Mouhoud","Epaulard","Lafourcade","Fack","Dherbécourt","Bosquet","Mouhoud","Université Paris Dauphine-PSL (1968-....)","Laboratoire d’Economie de Dauphine (Paris)","Lafourcade","Bosquet","Epaulard","Babassana","Université des sciences sociales (Grenoble ; 1970-1990)","Dessau","Ou","Université des sciences sociales (Grenoble ; 1970-1990)","Pennec","Zographos","Université Aix-Marseille II (1969-2011)","L'huillier"],["Yovan",null,"Gaëtan","Maurice","Joseph","Joseph",null,"Jean-Paul",null,"Pierre","André","Bernard","Claude","Henri",null,"Henri","Hassan Al",null,"Jean","Ahmed Maher",null,"Joël Thomas","Mohamed Anouar",null,null,"Jamal","Lise",null,null,"Cuong","Bertrand","Thomas","Carine","Takashi","Carine",null,"Cuong","Bertrand","Thomas","Paul",null,null,"El Mouhoub","Anne","Miren","Gabrielle","Clément","Clément","El Mouhoub",null,null,"Miren","Clément","Anne","Hilaire",null,"Jean","Young Hwan",null,"Pierre","Michel",null,"Daniel"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>entity_id<\/th>\n      <th>entity_role<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"name":"thesis_id","targets":0},{"name":"entity_id","targets":1},{"name":"entity_role","targets":2},{"name":"entity_name","targets":3},{"name":"entity_firstname","targets":4}],"order":[],"autoWidth":false,"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
 </div>
 </div>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true">Top roles</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false">Top institutions</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="">Top roles</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">Top institutions</a></li></ul>
 <div class="tab-content">
 <div id="tabset-2-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-2-1-tab">
 <div class="cell">
@@ -639,8 +634,8 @@ Table&nbsp;3: Sample of the thesis institution table
 </figcaption>
 <div aria-describedby="tbl-edges-complete-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-595b96e54a4828f90054" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-595b96e54a4828f90054">{"x":{"filter":"none","vertical":false,"data":[["1987PA020090","1987PA020090","1987PA020090","temp_sudoc_thesis_687002","temp_sudoc_thesis_687002","temp_sudoc_thesis_695454","temp_sudoc_thesis_695454","temp_sudoc_thesis_695454"],["033228868","026403145","026861992","117323195","027412482","050118838","103961852","02792792X"],[null,"026403145",null,null,"027412482",null,"103961852","02792792X"],["author","institution_defense","supervisor","author","institution_defence","author","institution_defence","research_partner"],["Scannavino","Université Panthéon-Assas (Paris ; 1970-2021)","Fericelli","Berthoumeau","Université de Bourgogne. UFR de droit et  science politique","Binet","Université des sciences sociales (Grenoble ; 1970-1990)","Institut d'administration des entreprises (Grenoble)"],["Aimé",null,"Anne-Marie","Louis",null,"Patrick",null,null],["Scannavino","Paris 2","Fericelli","Berthoumeau","Université de Bourgogne","Binet","Université des sciences sociales","Institut d'administration des entreprises"],["Aimé",null,"Anne-Marie","Louis",null,"Patrick",null,null],["thesesfr","thesesfr","thesesfr","sudoc","sudoc","sudoc","sudoc","sudoc"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>entity_id<\/th>\n      <th>original_id<\/th>\n      <th>entity_role<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>original_entity_name<\/th>\n      <th>original_entity_firstname<\/th>\n      <th>source<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"name":"thesis_id","targets":0},{"name":"entity_id","targets":1},{"name":"original_id","targets":2},{"name":"entity_role","targets":3},{"name":"entity_name","targets":4},{"name":"entity_firstname","targets":5},{"name":"original_entity_name","targets":6},{"name":"original_entity_firstname","targets":7},{"name":"source","targets":8}],"order":[],"autoWidth":false,"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-d3b1cab46a6c1a22203c" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-d3b1cab46a6c1a22203c">{"x":{"filter":"none","vertical":false,"data":[["1987PA020090","1987PA020090","1987PA020090","temp_sudoc_thesis_a794edc4698e2d91","temp_sudoc_thesis_a794edc4698e2d91","temp_sudoc_thesis_a794edc4698e2d91","temp_sudoc_thesis_a96a2877bdf15d3e","temp_sudoc_thesis_a96a2877bdf15d3e","temp_sudoc_thesis_a96a2877bdf15d3e"],["033228868","026403145","026861992","temp_sudoc_individual_f450fc74cce9679c","027361802","058609172","temp_sudoc_individual_053214100672e9c1","034925732","034526110"],[null,"026403145",null,null,"027361802",null,null,"034925732","temp_sudoc_institution_62e5c67458ee0410"],["author","institution_defence","supervisor","author","institution_defence","supervisor","author","institution_defence","institution_defence_from_info"],["Scannavino","Université Panthéon-Assas (Paris ; 1970-2021)","Fericelli","Savel","Université Paris 1 Panthéon-Sorbonne (1971-....)","Parent","Goepfert","Université de Paris (1896-1968). Faculté de droit et des sciences économiques","Université de Paris (1896-1968)"],["Aimé",null,"Anne-Marie","Frederique",null,"Jean","René",null,null],["Scannavino","Paris 2","Fericelli","SAVEL","Université Paris 1 Panthéon-Sorbonne","Parent","Goepfert","Université de Paris","Paris"],["Aimé",null,"Anne-Marie","FREDERIQUE",null,"Jean","René",null,null],["thesesfr","thesesfr","thesesfr","sudoc","sudoc","sudoc","sudoc","sudoc","sudoc"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>entity_id<\/th>\n      <th>original_id<\/th>\n      <th>entity_role<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>original_entity_name<\/th>\n      <th>original_entity_firstname<\/th>\n      <th>source<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":10,"scrollX":true,"columnDefs":[{"name":"thesis_id","targets":0},{"name":"entity_id","targets":1},{"name":"original_id","targets":2},{"name":"entity_role","targets":3},{"name":"entity_name","targets":4},{"name":"entity_firstname","targets":5},{"name":"original_entity_name","targets":6},{"name":"original_entity_firstname","targets":7},{"name":"source","targets":8}],"order":[],"autoWidth":false,"orderClasses":false,"rowCallback":"function(row, data, displayNum, displayIndex, dataIndex) {\n}"}},"evals":["options.rowCallback"],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
@@ -650,7 +645,7 @@ Table&nbsp;3: Sample of the thesis institution table
 </section>
 <section id="institutions" class="level2">
 <h2 class="anchored" data-anchor-id="institutions">Institutions</h2>
-<p>In the <code>thesis_institution</code> table, each line represents a unique institution. Institutions are the universities, laboratories, doctoral schools, and other institutions associated with the theses. The table contains 1435 institutions and 19 variables. It consists of two core variables:</p>
+<p>In the <code>thesis_institution</code> table, each line represents a unique institution. Institutions are the universities, laboratories, doctoral schools, and other institutions associated with the theses. The table contains 1434 institutions and 19 variables. It consists of two core variables:</p>
 <ul>
 <li><code>entity_id</code>: the unique identifier of the entity (here the institution).</li>
 <li><code>entity_name</code>: the name of the entity. When an IdRef exists, the <code>entity_name</code> comes from the <code>pref_name</code> variable of the IdRef database.</li>
@@ -681,7 +676,7 @@ Table&nbsp;3: Sample of the thesis institution table
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Handling institutions without identifier
+<span class="screen-reader-only">Warning</span>Handling institutions without identifier
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -697,8 +692,8 @@ Table&nbsp;4: Sample of the thesis institution table
 </figcaption>
 <div aria-describedby="tbl-institution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-f31907187aa543e96407" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-f31907187aa543e96407">{"x":{"filter":"none","vertical":false,"data":[["026375273","temp_sudoc_institution_674823","183948173","074038567","195479270"],["Télécom Paris (Palaiseau, Essonne ; 1878-....)","Université de Caen","Centre d'économie et de management de l'océan Indien (Saint-Denis, Réunion)","Université de Bourgogne. URF des sciences et techniques","Centre d’études en sciences sociales sur les mondes africains, américains et asiatiques (Paris ; 2014-....)"],[[null],[null],[null],[null],[null]],["https://www.idref.fr/026375273.rdf",null,"https://www.idref.fr/183948173.rdf","https://www.idref.fr/074038567.rdf","https://www.idref.fr/195479270.rdf"],["c(\"ENST (Paris) -- (1942-2007)\", \"École nationale supérieure des télécommunic...",null,"c(\"CEMOI\", \"Équipe d'accueil (EA13)\", \"Université de la Réunion. Centre d'éco...","c(\"Université de Bourgogne. Faculté des sciences\", \"Université de Dijon. Facu...",["CESSMA","UMR 245","UMR_D 245"]],["1878",null,"2010-01-01",null,"2014"],[null,null,null,null,null],["c(\"Télécom Paris est un établissement public à caractère scientifique, cultur...",null,"CEMOI = Centre d'économie et de management de l'océan Indien","Adresse : Campus universitaire, bât. Mirande : 9 avenue Alain-Savary, BP 2787...","c(\"Bât. Olympe de Gouges - 8 Rue Albert Einstein 75013 Paris\", \"Unité mixte d..."],["186107218",null,[],[],[]],["École nationale supérieure des postes et télécommunications",null,[],[],[]],["026375265",null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[["Institut Mines-Télécom","Université Paris-Saclay","Institut polytechnique de Paris"],null,[],[],["Université Paris Diderot - Paris 7","Institut national des langues et civilisations orientales","Institut de recherche pour le développement","Université Paris Cité"]],[["192427156","188120777","238327159"],null,[],[],["027542084","026388715","050165224","236453505"]],[["https://data.hal.science/structure/1048346#foaf:Organization","https://ror.org/01naq7912#foaf:Organization","http://isni.org/isni/0000000121096951","http://data.bnf.fr/ark:/12148/cb11863493k#foaf:Organization","http://viaf.org/viaf/130089636","https://fr.wikipedia.org/wiki/Télécom_Bretagne"],null,"http://viaf.org/viaf/314928916",["http://data.bnf.fr/ark:/12148/cb11999829t#foaf:Organization","http://viaf.org/viaf/123570251","https://fr.wikipedia.org/wiki/Bâtiment_de_la_faculté_des_sciences_de_Dijon"],["https://data.hal.science/structure/1005064#foaf:Organization","https://data.hal.science/structure/450540#foaf:Organization","http://viaf.org/viaf/6758156133216958430003"]],["France",null,null,"France","France"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>old_id<\/th>\n      <th>url<\/th>\n      <th>other_labels<\/th>\n      <th>date_of_birth<\/th>\n      <th>date_of_death<\/th>\n      <th>information<\/th>\n      <th>replaced_idref<\/th>\n      <th>predecessor<\/th>\n      <th>predecessor_idref<\/th>\n      <th>successor<\/th>\n      <th>successor_idref<\/th>\n      <th>subordinated<\/th>\n      <th>subordinated_idref<\/th>\n      <th>unit_of<\/th>\n      <th>unit_of_idref<\/th>\n      <th>other_link<\/th>\n      <th>country_name<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"old_id","targets":2},{"name":"url","targets":3},{"name":"other_labels","targets":4},{"name":"date_of_birth","targets":5},{"name":"date_of_death","targets":6},{"name":"information","targets":7},{"name":"replaced_idref","targets":8},{"name":"predecessor","targets":9},{"name":"predecessor_idref","targets":10},{"name":"successor","targets":11},{"name":"successor_idref","targets":12},{"name":"subordinated","targets":13},{"name":"subordinated_idref","targets":14},{"name":"unit_of","targets":15},{"name":"unit_of_idref","targets":16},{"name":"other_link","targets":17},{"name":"country_name","targets":18}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-e81ee69959f2d2cb43f9" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-e81ee69959f2d2cb43f9">{"x":{"filter":"none","vertical":false,"data":[["026375273","temp_sudoc_institution_c68abe419732ea3c","183948173","074038567","195479270"],["Télécom Paris (Palaiseau, Essonne ; 1878-....)","Lille","Centre d'économie et de management de l'océan Indien (Saint-Denis, Réunion)","Université de Bourgogne. URF des sciences et techniques","Centre d’études en sciences sociales sur les mondes africains, américains et asiatiques (Paris ; 2014-....)"],[[null],[null],[null],[null],[null]],["https://www.idref.fr/026375273.rdf",null,"https://www.idref.fr/183948173.rdf","https://www.idref.fr/074038567.rdf","https://www.idref.fr/195479270.rdf"],["c(\"ENST (Paris) -- (1942-2007)\", \"École nationale supérieure des télécommunic...",null,"c(\"CEMOI\", \"Équipe d'accueil (EA13)\", \"Université de la Réunion. Centre d'éco...","c(\"Université de Bourgogne. Faculté des sciences\", \"Université de Dijon. Facu...",["CESSMA","UMR 245","UMR_D 245"]],["1878",null,"2010-01-01",null,"2014"],[null,null,null,null,null],["c(\"Télécom Paris est un établissement public à caractère scientifique, cultur...",null,"CEMOI = Centre d'économie et de management de l'océan Indien","Adresse : Campus universitaire, bât. Mirande : 9 avenue Alain-Savary, BP 2787...","c(\"Bât. Olympe de Gouges - 8 Rue Albert Einstein 75013 Paris\", \"Unité mixte d..."],["186107218",null,[],[],[]],["École nationale supérieure des postes et télécommunications",null,[],[],[]],["026375265",null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[[],null,[],[],[]],[["Institut Mines-Télécom","Université Paris-Saclay","Institut polytechnique de Paris"],null,[],[],["Université Paris Diderot - Paris 7","Institut national des langues et civilisations orientales","Institut de recherche pour le développement","Université Paris Cité"]],[["192427156","188120777","238327159"],null,[],[],["027542084","026388715","050165224","236453505"]],[["https://data.hal.science/structure/1048346#foaf:Organization","https://ror.org/01naq7912#foaf:Organization","http://isni.org/isni/0000000121096951","http://data.bnf.fr/ark:/12148/cb11863493k#foaf:Organization","http://viaf.org/viaf/130089636","https://fr.wikipedia.org/wiki/Télécom_Bretagne"],null,"http://viaf.org/viaf/314928916",["http://data.bnf.fr/ark:/12148/cb11999829t#foaf:Organization","http://viaf.org/viaf/123570251","https://fr.wikipedia.org/wiki/Bâtiment_de_la_faculté_des_sciences_de_Dijon"],["https://data.hal.science/structure/1005064#foaf:Organization","https://data.hal.science/structure/450540#foaf:Organization","http://viaf.org/viaf/6758156133216958430003"]],["France",null,null,"France","France"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>old_id<\/th>\n      <th>url<\/th>\n      <th>other_labels<\/th>\n      <th>date_of_birth<\/th>\n      <th>date_of_death<\/th>\n      <th>information<\/th>\n      <th>replaced_idref<\/th>\n      <th>predecessor<\/th>\n      <th>predecessor_idref<\/th>\n      <th>successor<\/th>\n      <th>successor_idref<\/th>\n      <th>subordinated<\/th>\n      <th>subordinated_idref<\/th>\n      <th>unit_of<\/th>\n      <th>unit_of_idref<\/th>\n      <th>other_link<\/th>\n      <th>country_name<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"old_id","targets":2},{"name":"url","targets":3},{"name":"other_labels","targets":4},{"name":"date_of_birth","targets":5},{"name":"date_of_death","targets":6},{"name":"information","targets":7},{"name":"replaced_idref","targets":8},{"name":"predecessor","targets":9},{"name":"predecessor_idref","targets":10},{"name":"successor","targets":11},{"name":"successor_idref","targets":12},{"name":"subordinated","targets":13},{"name":"subordinated_idref","targets":14},{"name":"unit_of","targets":15},{"name":"unit_of_idref","targets":16},{"name":"other_link","targets":17},{"name":"country_name","targets":18}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
@@ -733,7 +728,7 @@ Table&nbsp;4: Sample of the thesis institution table
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Handling missing identifiers for individuals with <code>homonym_of</code>
+<span class="screen-reader-only">Warning</span>Handling missing identifiers for individuals with <code>homonym_of</code>
 </div>
 </div>
 <div class="callout-body-container callout-body">
@@ -749,15 +744,15 @@ Table&nbsp;5: Sample of the thesis individual table
 </figcaption>
 <div aria-describedby="tbl-individual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-8fb0378668b922c56f3b" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-8fb0378668b922c56f3b">{"x":{"filter":"none","vertical":false,"data":[["055241220","250011042","106933639","220475709","117689246"],["Dieng","Galle","Tefas","Jung","Pelletier"],["Seydi Ababacar","Marion","Georges","Jean-Luc","Julien"],["male","female",null,"male","male"],["male","female","male","male","male"],["19XX","19XX",null,"19XX","19XX"],[null,null,"France","France","France"],[null,"A soutenu une thèse en Sciences économiques à Paris 1 en 1990",null,"Biologiste marin. Maître de conférences à l'Université de Bretagne ...","En poste à l'Agence nationale pour l'amélioration des conditions de..."],[[],[],[],[],[]],[[],[],[],[],[]],[[],[],[],[],[]],[[],[],[],[],[]],[["https://orcid.org/0000-0003-1429-783X","http://isni.org/isni/0000000431765954","http://viaf.org/viaf/203817147","https://www.persee.fr/authority/230158"],["http://viaf.org/viaf/418160483936504992404"],["http://isni.org/isni/0000000439717033","http://viaf.org/viaf/211244855"],["https://data.hal.science/author/jean-luc-jung#foaf:Person","https://orcid.org/0000-0002-8795-8056","http://viaf.org/viaf/99151302985348662357"],["http://isni.org/isni/0000000356016063","http://data.bnf.fr/ark:/12148/cb15583747p#foaf:Person","http://viaf.org/viaf/175705423"]],[["055241220","temp_thesefr_individual_100950"],[null],[null],[null],[null]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender<\/th>\n      <th>gender_expanded<\/th>\n      <th>birth<\/th>\n      <th>country_name<\/th>\n      <th>information<\/th>\n      <th>organization<\/th>\n      <th>last_date_org<\/th>\n      <th>start_date_org<\/th>\n      <th>end_date_org<\/th>\n      <th>other_link<\/th>\n      <th>homonym_of<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"entity_firstname","targets":2},{"name":"gender","targets":3},{"name":"gender_expanded","targets":4},{"name":"birth","targets":5},{"name":"country_name","targets":6},{"name":"information","targets":7},{"name":"organization","targets":8},{"name":"last_date_org","targets":9},{"name":"start_date_org","targets":10},{"name":"end_date_org","targets":11},{"name":"other_link","targets":12},{"name":"homonym_of","targets":13}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-29ce572e6e6084639444" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-29ce572e6e6084639444">{"x":{"filter":"none","vertical":false,"data":[["055241220","250011042","106933639","220475709","117689246"],["Dieng","Galle","Tefas","Jung","Pelletier"],["Seydi Ababacar","Marion","Georges","Jean-Luc","Julien"],["male","female",null,"male","male"],["male","female","male","male","male"],["19XX","19XX",null,"19XX","19XX"],[null,null,"France","France","France"],[null,"A soutenu une thèse en Sciences économiques à Paris 1 en 1990",null,"Biologiste marin. Maître de conférences à l'Université de Bretagne ...","En poste à l'Agence nationale pour l'amélioration des conditions de..."],[[],[],[],[],[]],[[],[],[],[],[]],[[],[],[],[],[]],[[],[],[],[],[]],[["https://orcid.org/0000-0003-1429-783X","http://isni.org/isni/0000000431765954","http://viaf.org/viaf/203817147","https://www.persee.fr/authority/230158"],["http://viaf.org/viaf/418160483936504992404"],["http://isni.org/isni/0000000439717033","http://viaf.org/viaf/211244855"],["https://data.hal.science/author/jean-luc-jung#foaf:Person","https://orcid.org/0000-0002-8795-8056","http://viaf.org/viaf/99151302985348662357"],["http://isni.org/isni/0000000356016063","http://data.bnf.fr/ark:/12148/cb15583747p#foaf:Person","http://viaf.org/viaf/175705423"]],[["055241220","temp_thesefr_individual_33c9f174528a800e"],[null],[null],[null],[null]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender<\/th>\n      <th>gender_expanded<\/th>\n      <th>birth<\/th>\n      <th>country_name<\/th>\n      <th>information<\/th>\n      <th>organization<\/th>\n      <th>last_date_org<\/th>\n      <th>start_date_org<\/th>\n      <th>end_date_org<\/th>\n      <th>other_link<\/th>\n      <th>homonym_of<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"entity_firstname","targets":2},{"name":"gender","targets":3},{"name":"gender_expanded","targets":4},{"name":"birth","targets":5},{"name":"country_name","targets":6},{"name":"information","targets":7},{"name":"organization","targets":8},{"name":"last_date_org","targets":9},{"name":"start_date_org","targets":10},{"name":"end_date_org","targets":11},{"name":"other_link","targets":12},{"name":"homonym_of","targets":13}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
 </div>
 </div>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
-<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true">Gender</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false">Country</a></li></ul>
+<ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-3-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-1" role="tab" aria-controls="tabset-3-1" aria-selected="true" href="">Gender</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-3-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-3-2" role="tab" aria-controls="tabset-3-2" aria-selected="false" href="">Country</a></li></ul>
 <div class="tab-content">
 <div id="tabset-3-1" class="tab-pane active" role="tabpanel" aria-labelledby="tabset-3-1-tab">
 <div class="cell">
@@ -805,8 +800,8 @@ Figure&nbsp;7: Distribution of individuals by country (top 10 excluding France)
 <p>The <code>R</code> code is available in the following <a href="https://github.com/tdelcey/becoming_economists/tree/main/FR/R">GitHub repository</a>. The following diagram illustrates the relationships between each script. If you encounter any errors or have questions regarding the data or the codes, please submit an <a href="https://github.com/tdelcey/becoming_economists/issues">issue</a>.</p>
 <div class="cell">
 <div class="cell-output-display">
-<div class="grViz html-widget html-fill-item" id="htmlwidget-8a5905c974545ee42db1" style="width:100%;height:464px;"></div>
-<script type="application/json" data-for="htmlwidget-8a5905c974545ee42db1">{"x":{"diagram":"\ndigraph project_dag {\n graph [layout = dot, rankdir = TB]\n \n # Define nodes\n scraping_sudoc_id [label = \"scraping_sudoc_id.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_sudoc_id.R\"]\n scraping_sudoc_api [label = \"scraping_sudoc_api.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_sudoc_api.R\"]\n cleaning_sudoc [label = \"cleaning_sudoc.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_sudoc.R\"]\n downloading_theses_fr [label = \"downloading_theses_fr.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/downloading_theses_fr.R\"]\n cleaning_thesesfr [label = \"cleaning_thesesfr.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_thesesfr.R\"]\n merging_database [label = \"merging_sudoc_thesesfr.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/merging_sudoc_thesesfr.R\"]\n idref_institutions [label = \"scraping_idref_institution.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_idref_institution.R\"]\n idref_persons [label = \"scraping_idref_person.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_idref_person.R\"]\n cleaning_metadata [label = \"cleaning_metadata.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_metadata.R\"]\n cleaning_institutions [label = \"cleaning_institutions.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_institutions.R\"]\n cleaning_individuals [label = \"cleaning_individuals.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_individuals.R\"]\n cleaning_edges [label = \"cleaning_edges.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_edges.R\"]\n adding_columns [label = \"adding_columns_metadata.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/adding_columns_metadata.R\"]\n \n # Define edges\n scraping_sudoc_id -> scraping_sudoc_api\n scraping_sudoc_api -> cleaning_sudoc \n downloading_theses_fr -> cleaning_thesesfr\n cleaning_sudoc -> merging_database\n cleaning_thesesfr -> merging_database\n merging_database -> idref_institutions\n merging_database -> idref_persons\n merging_database -> cleaning_metadata\n idref_institutions -> cleaning_institutions\n idref_persons -> cleaning_individuals\n cleaning_metadata -> cleaning_edges\n cleaning_institutions -> cleaning_edges\n cleaning_individuals -> cleaning_edges\n cleaning_edges -> adding_columns\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
+<div class="grViz html-widget html-fill-item" id="htmlwidget-c67d3feb092b2a139910" style="width:100%;height:464px;"></div>
+<script type="application/json" data-for="htmlwidget-c67d3feb092b2a139910">{"x":{"diagram":"\ndigraph project_dag {\n graph [layout = dot, rankdir = TB]\n \n # Define nodes\n scraping_sudoc_id [label = \"scraping_sudoc_id.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_sudoc_id.R\"]\n scraping_sudoc_api [label = \"scraping_sudoc_api.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_sudoc_api.R\"]\n cleaning_sudoc [label = \"cleaning_sudoc.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_sudoc.R\"]\n downloading_theses_fr [label = \"downloading_theses_fr.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/downloading_theses_fr.R\"]\n cleaning_thesesfr [label = \"cleaning_thesesfr.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_thesesfr.R\"]\n merging_database [label = \"merging_sudoc_thesesfr.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/merging_sudoc_thesesfr.R\"]\n idref_institutions [label = \"scraping_idref_institution.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_idref_institution.R\"]\n idref_persons [label = \"scraping_idref_person.R\", shape = box, style = filled, fillcolor = lightblue, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/scraping_idref_person.R\"]\n cleaning_metadata [label = \"cleaning_metadata.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_metadata.R\"]\n cleaning_institutions [label = \"cleaning_institutions.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_institutions.R\"]\n cleaning_individuals [label = \"cleaning_individuals.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_individuals.R\"]\n cleaning_edges [label = \"cleaning_edges.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/cleaning_edges.R\"]\n adding_columns [label = \"adding_columns_metadata.R\", shape = box, style = filled, fillcolor = lightyellow, URL = \"https://github.com/tdelcey/becoming_economists/blob/main/FR/R/adding_columns_metadata.R\"]\n \n # Define edges\n scraping_sudoc_id -> scraping_sudoc_api\n scraping_sudoc_api -> cleaning_sudoc \n downloading_theses_fr -> cleaning_thesesfr\n cleaning_sudoc -> merging_database\n cleaning_thesesfr -> merging_database\n merging_database -> idref_institutions\n merging_database -> idref_persons\n merging_database -> cleaning_metadata\n idref_institutions -> cleaning_institutions\n idref_persons -> cleaning_individuals\n cleaning_metadata -> cleaning_edges\n cleaning_institutions -> cleaning_edges\n cleaning_individuals -> cleaning_edges\n cleaning_edges -> adding_columns\n}\n","config":{"engine":"dot","options":null}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 <section id="scraping" class="level2">
@@ -882,7 +877,7 @@ Warning
 </div>
 </div>
 <p>Note that the value of <code>Language</code> are also standardized to align with ISO conventions, ensuring compatibility with theses.fr data.</p>
-<p>The final dataset is divided into four tables that constitute the relational database: metadata, edge, individual, and institution. For entities without official identifiers, temporary IDs are generated to enable future identification and disambiguation. Temporary identifiers are under the format <code>temp_X_Y</code>, X representing the source of the original information (either “sudoc” or “thesesfr”) and Y being a randomly generated unique number.</p>
+<p>The final dataset is divided into four tables that constitute the relational database: metadata, edge, individual, and institution. For entities without official identifiers, temporary IDs are generated to enable future identification and disambiguation. Temporary identifiers are under the format <code>temp_X_Y</code>, X representing the source of the original information (either “sudoc” or “thesesfr”) and Y the type of record, followed by a hash of the record that keeps the identifier stable across versions (see “Temporary identifiers” above).</p>
 </section>
 <section id="theses.fr-1" class="level3">
 <h3 class="anchored" data-anchor-id="theses.fr-1">Theses.fr</h3>
@@ -905,7 +900,7 @@ Warning
 <li>Titles and abstracts in full uppercase are converted to sentence case to enhance readability.</li>
 <li>Placeholder text, irrelevant symbols, and uninformative entries are removed, with such entries replaced by missing values (NA).</li>
 </ul></li>
-<li><strong>Duplicates:</strong> Duplicated thesis records are a common issue, arising from cross-database redundancy (the same thesis may appear in both Sudoc and theses.fr) and intra-database redundancy (a thesis may be registered multiple times by different institutions within a single database). To address this, we developed a duplicates detection algorithm. The core of the process involves grouping titles by authors and comparing all possible title pairs within each group. We use the <a href="https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance#Optimal_string_alignment_distance">Optimal String Alignment (OSA)</a> distance as the primary metric for these comparisons. OSA estimates the number of operations (insertions, deletions, substitutions, and adjacent character transpositions) needed to align two strings. This method is implemented using the <code>stringdist</code> <a href="https://CRAN.R-project.org/package=stringdist">package</a> <span class="citation" data-cites="stringdist2014">(<a href="#ref-stringdist2014" role="doc-biblioref">van der Loo 2014</a>)</span>. We adjust the distance measure by the number of character in the title. Each potential duplicate is manually reviewed. In alignment with the project’s overall approach, we do not remove duplicates but instead flag them in a new column, <code>duplicates</code>. <a href="#tbl-duplicates" class="quarto-xref">Table&nbsp;6</a> provides an example of distinct theses in the sources that we flagged as duplicates.</li>
+<li><strong>Duplicates:</strong> Duplicated thesis records are a common issue, arising from cross-database redundancy (the same thesis may appear in both Sudoc and theses.fr) and intra-database redundancy (a thesis may be registered multiple times by different institutions within a single database). To address this, we developed a duplicates detection algorithm. The core of the process involves grouping titles by authors and comparing all possible title pairs within each group. We use the <a href="https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance#Optimal_string_alignment_distance">Optimal String Alignment (OSA)</a> distance as the primary metric for these comparisons. OSA estimates the number of operations (insertions, deletions, substitutions, and adjacent character transpositions) needed to align two strings. This method is implemented using the <code>stringdist</code> <a href="https://CRAN.R-project.org/package=stringdist">package</a> <span class="citation" data-cites="stringdist2014">(<a href="#ref-stringdist2014" role="doc-biblioref"><span class="nocase">van der Loo</span> 2014</a>)</span>. We adjust the distance measure by the number of character in the title. Each potential duplicate is manually reviewed. In alignment with the project’s overall approach, we do not remove duplicates but instead flag them in a new column, <code>duplicates</code>. <a href="#tbl-duplicates" class="quarto-xref">Table&nbsp;6</a> provides an example of distinct theses in the sources that we flagged as duplicates.</li>
 </ol>
 <div class="cell">
 <div id="tbl-duplicates" class="cell quarto-float quarto-figure quarto-figure-center anchored">
@@ -915,8 +910,8 @@ Table&nbsp;6: Example of theses identified as duplicates
 </figcaption>
 <div aria-describedby="tbl-duplicates-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-fa7a2b26655d083004b3" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-fa7a2b26655d083004b3">{"x":{"filter":"none","vertical":false,"data":[["1962REN0G002","temp_sudoc_thesis_333514","temp_sudoc_thesis_932007"],[1962,1962,1962],["Michel, Pierre","Michel, Pierre","Michel, Pierre"],["164479848","164479848","164479848"],["L'Industrie du granit en Bretagne","L'industrie du granit en Bretagne\nAnnexe","L'industrie du granit en Bretagne"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["fr","fr","fr"],[null,null,null],["Université de Rennes. Faculté de droit et des sciences économiques (1896-1969)","Université de Rennes (1896-1969)","Université de Rennes (1896-1969)"],["035647191","074314807","074314807"],["France","France","France"],["Sciences économiques","Sciences économiques","Sciences économiques"],["Thèse","Thèse","Thèse"],[null,null,null],["https://www.sudoc.fr/064184188","https://www.sudoc.fr/072911263","https://www.sudoc.fr/072911255"],[["1962REN0G002","temp_sudoc_thesis_333514","temp_sudoc_thesis_932007"],["1962REN0G002","temp_sudoc_thesis_333514","temp_sudoc_thesis_932007"],["1962REN0G002","temp_sudoc_thesis_333514","temp_sudoc_thesis_932007"]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>year_defence<\/th>\n      <th>author<\/th>\n      <th>author_id<\/th>\n      <th>title_fr<\/th>\n      <th>title_en<\/th>\n      <th>title_other<\/th>\n      <th>abstract_fr<\/th>\n      <th>abstract_en<\/th>\n      <th>abstract_other<\/th>\n      <th>language<\/th>\n      <th>language_2<\/th>\n      <th>institution_thesis_name<\/th>\n      <th>institution_thesis_id<\/th>\n      <th>country<\/th>\n      <th>field<\/th>\n      <th>type<\/th>\n      <th>accessible<\/th>\n      <th>url<\/th>\n      <th>duplicates<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"className":"dt-right","targets":1},{"name":"thesis_id","targets":0},{"name":"year_defence","targets":1},{"name":"author","targets":2},{"name":"author_id","targets":3},{"name":"title_fr","targets":4},{"name":"title_en","targets":5},{"name":"title_other","targets":6},{"name":"abstract_fr","targets":7},{"name":"abstract_en","targets":8},{"name":"abstract_other","targets":9},{"name":"language","targets":10},{"name":"language_2","targets":11},{"name":"institution_thesis_name","targets":12},{"name":"institution_thesis_id","targets":13},{"name":"country","targets":14},{"name":"field","targets":15},{"name":"type","targets":16},{"name":"accessible","targets":17},{"name":"url","targets":18},{"name":"duplicates","targets":19}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-16107b29b423fee34e09" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-16107b29b423fee34e09">{"x":{"filter":"none","vertical":false,"data":[["1962REN0G002","temp_sudoc_thesis_6bd8c60326796d90","temp_sudoc_thesis_e9f3344929c6d473"],[1962,1962,1962],["Michel, Pierre","Michel, Pierre","Michel, Pierre"],["164479848","164479848","164479848"],["L'Industrie du granit en Bretagne","L'industrie du granit en Bretagne","L'industrie du granit en Bretagne\nAnnexe"],[null,null,null],[null,null,null],[null,null,null],[null,null,null],[null,null,null],["fr","fr","fr"],[null,null,null],["Université de Rennes. Faculté de droit et des sciences économiques (1896-1969)","Université de Rennes (1896-1969)","Université de Rennes (1896-1969)"],["035647191","074314807","074314807"],["France","France","France"],["Sciences économiques","Sciences économiques","Sciences économiques"],["Thèse","Thèse","Thèse"],[null,null,null],["https://www.sudoc.fr/064184188","https://www.sudoc.fr/072911255","https://www.sudoc.fr/072911263"],[["1962REN0G002","temp_sudoc_thesis_6bd8c60326796d90","temp_sudoc_thesis_e9f3344929c6d473"],["1962REN0G002","temp_sudoc_thesis_6bd8c60326796d90","temp_sudoc_thesis_e9f3344929c6d473"],["1962REN0G002","temp_sudoc_thesis_6bd8c60326796d90","temp_sudoc_thesis_e9f3344929c6d473"]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>thesis_id<\/th>\n      <th>year_defence<\/th>\n      <th>author<\/th>\n      <th>author_id<\/th>\n      <th>title_fr<\/th>\n      <th>title_en<\/th>\n      <th>title_other<\/th>\n      <th>abstract_fr<\/th>\n      <th>abstract_en<\/th>\n      <th>abstract_other<\/th>\n      <th>language<\/th>\n      <th>language_2<\/th>\n      <th>institution_thesis_name<\/th>\n      <th>institution_thesis_id<\/th>\n      <th>country<\/th>\n      <th>field<\/th>\n      <th>type<\/th>\n      <th>accessible<\/th>\n      <th>url<\/th>\n      <th>duplicates<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"className":"dt-right","targets":1},{"name":"thesis_id","targets":0},{"name":"year_defence","targets":1},{"name":"author","targets":2},{"name":"author_id","targets":3},{"name":"title_fr","targets":4},{"name":"title_en","targets":5},{"name":"title_other","targets":6},{"name":"abstract_fr","targets":7},{"name":"abstract_en","targets":8},{"name":"abstract_other","targets":9},{"name":"language","targets":10},{"name":"language_2","targets":11},{"name":"institution_thesis_name","targets":12},{"name":"institution_thesis_id","targets":13},{"name":"country","targets":14},{"name":"field","targets":15},{"name":"type","targets":16},{"name":"accessible","targets":17},{"name":"url","targets":18},{"name":"duplicates","targets":19}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
@@ -965,8 +960,8 @@ Table&nbsp;7: Example of individuals identified as homonym
 </figcaption>
 <div aria-describedby="tbl-duplicates_individual-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-221bb99d776f9a46b6e8" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-221bb99d776f9a46b6e8">{"x":{"filter":"none","vertical":false,"data":[["057545863","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_101172","temp_thesefr_individual_101176","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100967"],["Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon"],["Valérie","Valerie","Valerie","Valerie","Valerie","Valérie","Valérie","Valérie","Valérie","Valérie"],["female",null,null,null,null,null,null,null,null,null],["female","female","female","female","female","female","female","female","female","female"],["1970",null,null,null,null,null,null,null,null,null],["France",null,null,null,null,null,null,null,null,null],["Professeure d'économie à l'Université Paris Nanterre (en 2023)",null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[["https://orcid.org/0000-0002-5578-1241","http://isni.org/isni/0000000117607245","http://data.bnf.fr/ark:/12148/cb13204778r#foaf:Person","http://viaf.org/viaf/44442640","https://fr.wikipedia.org/wiki/Valérie_Mignon","https://www.persee.fr/authority/213220"],null,null,null,null,null,null,null,null,null],[["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"],["057545863","temp_thesefr_individual_100625","temp_thesefr_individual_100629","temp_thesefr_individual_100677","temp_thesefr_individual_100680","temp_thesefr_individual_100882","temp_thesefr_individual_100887","temp_thesefr_individual_100967","temp_thesefr_individual_101172","temp_thesefr_individual_101176"]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender<\/th>\n      <th>gender_expanded<\/th>\n      <th>birth<\/th>\n      <th>country_name<\/th>\n      <th>information<\/th>\n      <th>organization<\/th>\n      <th>last_date_org<\/th>\n      <th>start_date_org<\/th>\n      <th>end_date_org<\/th>\n      <th>other_link<\/th>\n      <th>homonym_of<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"entity_firstname","targets":2},{"name":"gender","targets":3},{"name":"gender_expanded","targets":4},{"name":"birth","targets":5},{"name":"country_name","targets":6},{"name":"information","targets":7},{"name":"organization","targets":8},{"name":"last_date_org","targets":9},{"name":"start_date_org","targets":10},{"name":"end_date_org","targets":11},{"name":"other_link","targets":12},{"name":"homonym_of","targets":13}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f3effbabe0752447788a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f3effbabe0752447788a">{"x":{"filter":"none","vertical":false,"data":[["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173"],["Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon","Mignon"],["Valérie","Valerie","Valerie","Valerie","Valerie","Valérie","Valérie","Valérie","Valérie","Valérie"],["female",null,null,null,null,null,null,null,null,null],["female","female","female","female","female","female","female","female","female","female"],["1970",null,null,null,null,null,null,null,null,null],["France",null,null,null,null,null,null,null,null,null],["Professeure d'économie à l'Université Paris Nanterre (en 2023)",null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[[],null,null,null,null,null,null,null,null,null],[["https://orcid.org/0000-0002-5578-1241","http://isni.org/isni/0000000117607245","http://data.bnf.fr/ark:/12148/cb13204778r#foaf:Person","http://viaf.org/viaf/44442640","https://fr.wikipedia.org/wiki/Valérie_Mignon","https://www.persee.fr/authority/213220"],null,null,null,null,null,null,null,null,null],[["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"],["057545863","temp_thesefr_individual_05de3433ae861998","temp_thesefr_individual_167b9aa4572ebfe7","temp_thesefr_individual_1be2086d9d9b1ebc","temp_thesefr_individual_2a7b678393e74123","temp_thesefr_individual_7ef56770e3bbf89d","temp_thesefr_individual_a5503fd62ab262fa","temp_thesefr_individual_b09c39e4ef750173","temp_thesefr_individual_bad833f61869c87a","temp_thesefr_individual_e9c9356815e8c5a3"]]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender<\/th>\n      <th>gender_expanded<\/th>\n      <th>birth<\/th>\n      <th>country_name<\/th>\n      <th>information<\/th>\n      <th>organization<\/th>\n      <th>last_date_org<\/th>\n      <th>start_date_org<\/th>\n      <th>end_date_org<\/th>\n      <th>other_link<\/th>\n      <th>homonym_of<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"scrollX":true,"columnDefs":[{"name":"entity_id","targets":0},{"name":"entity_name","targets":1},{"name":"entity_firstname","targets":2},{"name":"gender","targets":3},{"name":"gender_expanded","targets":4},{"name":"birth","targets":5},{"name":"country_name","targets":6},{"name":"information","targets":7},{"name":"organization","targets":8},{"name":"last_date_org","targets":9},{"name":"start_date_org","targets":10},{"name":"end_date_org","targets":11},{"name":"other_link","targets":12},{"name":"homonym_of","targets":13}],"order":[],"autoWidth":false,"orderClasses":false,"lengthMenu":[5,10,25,50,100]}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </figure>
@@ -982,7 +977,7 @@ Table&nbsp;7: Example of individuals identified as homonym
 </section>
 
 
-<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" data-entry-spacing="0" role="list">
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
 <div id="ref-fastText2016b" class="csl-entry" role="listitem">
 Bojanowski, Piotr, Edouard Grave, Armand Joulin, Tomas Mikolov, Matthijs Douze, and Herve Jegou. 2016. <span>“FastText.zip: Compressing Text Classification Models.”</span> <em>arXiv Preprint arXiv:1612.03651</em>.
 </div>
@@ -990,7 +985,7 @@ Bojanowski, Piotr, Edouard Grave, Armand Joulin, Tomas Mikolov, Matthijs Douze, 
 Ooms, Jeroen. 2024. <em>Cld3: Google’s Compact Language Detector 3</em>. <a href="https://docs.ropensci.org/cld3/">https://docs.ropensci.org/cld3/</a>.
 </div>
 <div id="ref-stringdist2014" class="csl-entry" role="listitem">
-van der Loo, M. P. J. 2014. <span>“The Stringdist Package for Approximate String Matching.”</span> <em>The <span>R</span> <span>J</span>ournal</em> 6: 111–22. <a href="https://CRAN.R-project.org/package=stringdist">https://CRAN.R-project.org/package=stringdist</a>.
+<span class="nocase">van der Loo, M. P. J.</span> 2014. <span>“The Stringdist Package for Approximate String Matching.”</span> <em>The <span>R</span> <span>J</span>ournal</em> 6: 111–22. <a href="https://CRAN.R-project.org/package=stringdist">https://CRAN.R-project.org/package=stringdist</a>.
 </div>
 </div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
 
@@ -1005,239 +1000,243 @@ van der Loo, M. P. J. 2014. <span>“The Stringdist Package for Approximate Stri
 </ol>
 </section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
-window.document.addEventListener("DOMContentLoaded", function (event) {
-  const toggleBodyColorMode = (bsSheetEl) => {
-    const mode = bsSheetEl.getAttribute("data-mode");
-    const bodyEl = window.document.querySelector("body");
-    if (mode === "dark") {
-      bodyEl.classList.add("quarto-dark");
-      bodyEl.classList.remove("quarto-light");
-    } else {
-      bodyEl.classList.add("quarto-light");
-      bodyEl.classList.remove("quarto-dark");
-    }
-  }
-  const toggleBodyColorPrimary = () => {
-    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
-    if (bsSheetEl) {
-      toggleBodyColorMode(bsSheetEl);
-    }
-  }
-  toggleBodyColorPrimary();  
-  const icon = "";
-  const anchorJS = new window.AnchorJS();
-  anchorJS.options = {
-    placement: 'right',
-    icon: icon
-  };
-  anchorJS.add('.anchored');
-  const isCodeAnnotation = (el) => {
-    for (const clz of el.classList) {
-      if (clz.startsWith('code-annotation-')) {                     
-        return true;
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
       }
+      return false;
     }
-    return false;
-  }
-  const onCopySuccess = function(e) {
-    // button target
-    const button = e.trigger;
-    // don't keep focus
-    button.blur();
-    // flash "checked"
-    button.classList.add('code-copy-button-checked');
-    var currentTitle = button.getAttribute("title");
-    button.setAttribute("title", "Copied!");
-    let tooltip;
-    if (window.bootstrap) {
-      button.setAttribute("data-bs-toggle", "tooltip");
-      button.setAttribute("data-bs-placement", "left");
-      button.setAttribute("data-bs-title", "Copied!");
-      tooltip = new bootstrap.Tooltip(button, 
-        { trigger: "manual", 
-          customClass: "code-copy-button-tooltip",
-          offset: [0, -8]});
-      tooltip.show();    
-    }
-    setTimeout(function() {
-      if (tooltip) {
-        tooltip.hide();
-        button.removeAttribute("data-bs-title");
-        button.removeAttribute("data-bs-toggle");
-        button.removeAttribute("data-bs-placement");
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
       }
-      button.setAttribute("title", currentTitle);
-      button.classList.remove('code-copy-button-checked');
-    }, 1000);
-    // clear code selection
-    e.clearSelection();
-  }
-  const getTextToCopy = function(trigger) {
-      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
       for (const childEl of codeEl.children) {
         if (isCodeAnnotation(childEl)) {
           childEl.remove();
         }
       }
       return codeEl.innerText;
-  }
-  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
-    text: getTextToCopy
-  });
-  clipboard.on('success', onCopySuccess);
-  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
-    // For code content inside modals, clipBoardJS needs to be initialized with a container option
-    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
-    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
-      text: getTextToCopy,
-      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
     });
-    clipboardModal.on('success', onCopySuccess);
-  }
-    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
-    var mailtoRegex = new RegExp(/^mailto:/);
-      var filterRegex = new RegExp("https:\/\/tdelcey\.github\.io\/becoming_economists_page\/");
-    var isInternal = (href) => {
-        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
     }
-    // Inspect non-navigation links and adorn them if external
- 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
-    for (var i=0; i<links.length; i++) {
-      const link = links[i];
-      if (!isInternal(link.href)) {
-        // undo the damage that might have been done by quarto-nav.js in the case of
-        // links that we want to consider external
-        if (link.dataset.originalHref !== undefined) {
-          link.href = link.dataset.originalHref;
-        }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/tdelcey\.github\.io\/becoming_economists_page\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
-    }
-  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
-    const config = {
-      allowHTML: true,
-      maxWidth: 500,
-      delay: 100,
-      arrow: false,
-      appendTo: function(el) {
-          return el.parentElement;
-      },
-      interactive: true,
-      interactiveBorder: 10,
-      theme: 'quarto',
-      placement: 'bottom-start',
-    };
-    if (contentFn) {
-      config.content = contentFn;
-    }
-    if (onTriggerFn) {
-      config.onTrigger = onTriggerFn;
-    }
-    if (onUntriggerFn) {
-      config.onUntrigger = onUntriggerFn;
-    }
-    window.tippy(el, config); 
-  }
-  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
-  for (var i=0; i<noterefs.length; i++) {
-    const ref = noterefs[i];
-    tippyHover(ref, function() {
-      // use id or data attribute instead here
-      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
-      try { href = new URL(href).hash; } catch {}
-      const id = href.replace(/^#\/?/, "");
-      const note = window.document.getElementById(id);
-      if (note) {
-        return note.innerHTML;
-      } else {
-        return "";
-      }
-    });
-  }
-  const xrefs = window.document.querySelectorAll('a.quarto-xref');
-  const processXRef = (id, note) => {
-    // Strip column container classes
-    const stripColumnClz = (el) => {
-      el.classList.remove("page-full", "page-columns");
-      if (el.children) {
-        for (const child of el.children) {
-          stripColumnClz(child);
-        }
-      }
-    }
-    stripColumnClz(note)
-    if (id === null || id.startsWith('sec-')) {
-      // Special case sections, only their first couple elements
-      const container = document.createElement("div");
-      if (note.children && note.children.length > 2) {
-        container.appendChild(note.children[0].cloneNode(true));
-        for (let i = 1; i < note.children.length; i++) {
-          const child = note.children[i];
-          if (child.tagName === "P" && child.innerText === "") {
-            continue;
-          } else {
-            container.appendChild(child.cloneNode(true));
-            break;
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
           }
         }
-        if (window.Quarto?.typesetMath) {
-          window.Quarto.typesetMath(container);
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
         }
-        return container.innerHTML
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
       } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
         if (window.Quarto?.typesetMath) {
           window.Quarto.typesetMath(note);
         }
-        return note.innerHTML;
-      }
-    } else {
-      // Remove any anchor links if they are present
-      const anchorLink = note.querySelector('a.anchorjs-link');
-      if (anchorLink) {
-        anchorLink.remove();
-      }
-      if (window.Quarto?.typesetMath) {
-        window.Quarto.typesetMath(note);
-      }
-      // TODO in 1.5, we should make sure this works without a callout special case
-      if (note.classList.contains("callout")) {
-        return note.outerHTML;
-      } else {
-        return note.innerHTML;
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
       }
     }
-  }
-  for (var i=0; i<xrefs.length; i++) {
-    const xref = xrefs[i];
-    tippyHover(xref, undefined, function(instance) {
-      instance.disable();
-      let url = xref.getAttribute('href');
-      let hash = undefined; 
-      if (url.startsWith('#')) {
-        hash = url;
-      } else {
-        try { hash = new URL(url).hash; } catch {}
-      }
-      if (hash) {
-        const id = hash.replace(/^#\/?/, "");
-        const note = window.document.getElementById(id);
-        if (note !== null) {
-          try {
-            const html = processXRef(id, note.cloneNode(true));
-            instance.setContent(html);
-          } finally {
-            instance.enable();
-            instance.show();
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
           }
         } else {
-          // See if we can fetch this
-          fetch(url.split('#')[0])
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
           .then(res => res.text())
           .then(html => {
             const parser = new DOMParser();
             const htmlDoc = parser.parseFromString(html, "text/html");
-            const note = htmlDoc.getElementById(id);
+            const note = htmlDoc.querySelector('main.content');
             if (note !== null) {
-              const html = processXRef(id, note);
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
               instance.setContent(html);
             } 
           }).finally(() => {
@@ -1245,185 +1244,161 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
             instance.show();
           });
         }
-      } else {
-        // See if we can fetch a full url (with no hash to target)
-        // This is a special case and we should probably do some content thinning / targeting
-        fetch(url)
-        .then(res => res.text())
-        .then(html => {
-          const parser = new DOMParser();
-          const htmlDoc = parser.parseFromString(html, "text/html");
-          const note = htmlDoc.querySelector('main.content');
-          if (note !== null) {
-            // This should only happen for chapter cross references
-            // (since there is no id in the URL)
-            // remove the first header
-            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
-              note.children[0].remove();
-            }
-            const html = processXRef(null, note);
-            instance.setContent(html);
-          } 
-        }).finally(() => {
-          instance.enable();
-          instance.show();
-        });
-      }
-    }, function(instance) {
-    });
-  }
-      let selectedAnnoteEl;
-      const selectorForAnnotation = ( cell, annotation) => {
-        let cellAttr = 'data-code-cell="' + cell + '"';
-        let lineAttr = 'data-code-annotation="' +  annotation + '"';
-        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
-        return selector;
-      }
-      const selectCodeLines = (annoteEl) => {
-        const doc = window.document;
-        const targetCell = annoteEl.getAttribute("data-target-cell");
-        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
-        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
-        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
-        const lineIds = lines.map((line) => {
-          return targetCell + "-" + line;
-        })
-        let top = null;
-        let height = null;
-        let parent = null;
-        if (lineIds.length > 0) {
-            //compute the position of the single el (top and bottom and make a div)
-            const el = window.document.getElementById(lineIds[0]);
-            top = el.offsetTop;
-            height = el.offsetHeight;
-            parent = el.parentElement.parentElement;
-          if (lineIds.length > 1) {
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-            height = bottom - top;
-          }
-          if (top !== null && height !== null && parent !== null) {
-            // cook up a div (if necessary) and position it 
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
-            }
-            div.style.top = top - 2 + "px";
-            div.style.height = height + 4 + "px";
-            div.style.left = 0;
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
-            }
-            gutterDiv.style.top = top - 2 + "px";
-            gutterDiv.style.height = height + 4 + "px";
-          }
-          selectedAnnoteEl = annoteEl;
-        }
-      };
-      const unselectCodeLines = () => {
-        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
-        elementsIds.forEach((elId) => {
-          const div = window.document.getElementById(elId);
-          if (div) {
-            div.remove();
-          }
-        });
-        selectedAnnoteEl = undefined;
-      };
-        // Handle positioning of the toggle
-    window.addEventListener(
-      "resize",
-      throttle(() => {
-        elRect = undefined;
-        if (selectedAnnoteEl) {
-          selectCodeLines(selectedAnnoteEl);
-        }
-      }, 10)
-    );
-    function throttle(fn, ms) {
-    let throttle = false;
-    let timer;
-      return (...args) => {
-        if(!throttle) { // first call gets through
-            fn.apply(this, args);
-            throttle = true;
-        } else { // all the others get throttled
-            if(timer) clearTimeout(timer); // cancel #2
-            timer = setTimeout(() => {
-              fn.apply(this, args);
-              timer = throttle = false;
-            }, ms);
-        }
-      };
-    }
-      // Attach click handler to the DT
-      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
-      for (const annoteDlNode of annoteDls) {
-        annoteDlNode.addEventListener('click', (event) => {
-          const clickedEl = event.target;
-          if (clickedEl !== selectedAnnoteEl) {
-            unselectCodeLines();
-            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
-            if (activeEl) {
-              activeEl.classList.remove('code-annotation-active');
-            }
-            selectCodeLines(clickedEl);
-            clickedEl.classList.add('code-annotation-active');
-          } else {
-            // Unselect the line
-            unselectCodeLines();
-            clickedEl.classList.remove('code-annotation-active');
-          }
-        });
-      }
-  const findCites = (el) => {
-    const parentEl = el.parentElement;
-    if (parentEl) {
-      const cites = parentEl.dataset.cites;
-      if (cites) {
-        return {
-          el,
-          cites: cites.split(' ')
-        };
-      } else {
-        return findCites(el.parentElement)
-      }
-    } else {
-      return undefined;
-    }
-  };
-  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
-  for (var i=0; i<bibliorefs.length; i++) {
-    const ref = bibliorefs[i];
-    const citeInfo = findCites(ref);
-    if (citeInfo) {
-      tippyHover(citeInfo.el, function() {
-        var popup = window.document.createElement('div');
-        citeInfo.cites.forEach(function(cite) {
-          var citeDiv = window.document.createElement('div');
-          citeDiv.classList.add('hanging-indent');
-          citeDiv.classList.add('csl-entry');
-          var biblioDiv = window.document.getElementById('ref-' + cite);
-          if (biblioDiv) {
-            citeDiv.innerHTML = biblioDiv.innerHTML;
-          }
-          popup.appendChild(citeDiv);
-        });
-        return popup.innerHTML;
+      }, function(instance) {
       });
     }
-  }
-});
-</script>
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
 </div> <!-- /content -->
 <footer class="footer">
   <div class="nav-footer">
