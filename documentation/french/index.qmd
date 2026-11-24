@@ -15,6 +15,7 @@ date: last-modified
 date-format: long
 image: "/assets/french_logo.png"
 image-width: "10%"
+bibliography: bibliography.bib
 execute:
  echo: false
  warning: false
@@ -31,65 +32,11 @@ execute:
 #| warning: FALSE
 #| message: FALSE
 #| error: FALSE
-
-package_list <- c("pacman", #loading packages
-                  "here", # building clearer paths
-                  "tidyverse",
-                  "cli", # for managing alerts and messages
-                  "glue", # for string interpolation
-                  "data.table",
-                  "janitor", # cleaning column names of import csv
-                #  "arrow", # compressing large data base
-                # "humaniformat", # finding first name and surname for cleaning names,
-                  "stringi" 
-                #  "stringdist" 
-              )
-
-for (p in package_list) {
-  if (p %in% installed.packages() == FALSE) {
-    install.packages(p, dependencies = TRUE)
-  }
-  library(p, character.only = TRUE)
-}
-
-#### PATH ####
-
-#original text path stored in google drive 
-if(str_detect(getwd(), "tunex")){
-  data_path <- file.path(path.expand("~"), "google_drive/Mon Drive/Phd_Project/data")
-} else {
-  if(str_detect(getwd(), "Admin")) {
-    data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-  } else {
-    if(str_detect(getwd(), "thomd")) {
-      data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-    } else {
-      if(str_detect(getwd(), "agoutsmedt")) {
-        data_path <- "/home/agoutsmedt/google_drive/Phd_Project/data"
-      } else {
-        data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-      }}}
-    print(paste("The path for data is", data_path))
-  }
-
-# data type
-raw_data_path <- here(data_path, "raw_data")
-intermediate_data_path <- here(data_path, "intermediate_data")
-
-# country
-FR_raw_data_path <- here(raw_data_path, "FR")
-FR_intermediate_data_path <- here(intermediate_data_path, "FR")
-
-# database
-FR_thesefr_raw_data_path <- here(FR_raw_data_path, "these_fr")
-FR_thesefr_intermediate_data_path <- here(FR_intermediate_data_path, "these_fr")
-FR_sudoc_raw_data_path <- here(FR_raw_data_path, "sudoc")
-FR_sudoc_intermediate_data_path <- here(FR_intermediate_data_path, "sudoc")
-FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
-
+ 
+source(here::here("paths_and_packages.R"))
 ```
 
-[![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541427.svg)](https://doi.org/10.5281/zenodo.14541427){fig-align=center}
+[![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541426.svg)](https://doi.org/10.5281/zenodo.14541426){fig-align=center}
 
 # Introduction
 
@@ -127,9 +74,9 @@ Our data-building approach focuses on ensuring consistency and quality while pre
 
 ## Usage and Access
 
-Our database is released under the  [CC-BY-4.0 licence](https://creativecommons.org/licenses/by/4.0/). allowing free access and use by anyone. The data is hosted in a [Zenodo repository](https://doi.org/10.5281/zenodo.14541427). While the database focuses on Ph.D. dissertations in economics and queries sources based on the field of the thesis, the scripts have been designed with flexibility. They can be adapted for other queries involving notably different disciplines.
+Our database is released under the  [CC-BY-4.0 licence](https://creativecommons.org/licenses/by/4.0/). allowing free access and use by anyone. The data is hosted in a [Zenodo repository](https://doi.org/10.5281/zenodo.14541426). While the database focuses on Ph.D. dissertations in economics and queries sources based on the field of the thesis, the scripts have been designed with flexibility. They can be adapted for other queries involving notably different disciplines.
 
-If you use our data or scripts, please cite the following reference:  "Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541427"
+If you use our data or scripts, please cite the following reference:  "Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541426"
 
 ```{bibtex}
 #| echo: true
@@ -139,7 +86,7 @@ If you use our data or scripts, please cite the following reference:  "Delcey Th
   author={Delcey, Thomas and Goutsmedt, Aurélien},
   journal={Zenodo},
   year={2024},
-  doi={https://doi.org/10.5281/zenodo.14541427}
+  doi={https://doi.org/10.5281/zenodo.14541426}
 }
 ```
 
@@ -193,7 +140,7 @@ The `thesis_metadata` table contains `r ncol(thesis_metadata)` variables:
 
 ### Temporary identifiers {#sec-temp-identifiers}
 
-When we were unable to provide an ABES identifiers for a thesis or entity, we created our own unique "temporary identifiers" coded as follows `temp_X_Y`, X representing the source of the original information (either "sudoc" or "thesesfr") and Y being a randomly generated unique number. We refer to these identifiers as temporary because they may be replaced in future updates by ABES identifiers, either as ABES updates its sources or as we improve our cleaning process.
+When we were unable to provide an ABES identifiers for a thesis or entity, we created our own unique "temporary identifiers" coded as follows `temp_X_Y`, X representing the source of the original information (either "sudoc" or "thesesfr"), Y the type of record ("thesis", "individual" or "institution"), followed by a hash of the record (for a thesis, its Sudoc url; for an entity, the thesis identifier, its role, name and first name). The same record thus keeps the same identifier from one version of the database to the next (before November 2026, these identifiers were random numbers regenerated at each update). We refer to these identifiers as temporary because they may be replaced in future updates by ABES identifiers, either as ABES updates its sources or as we improve our cleaning process.
 ::: 
 
 ::: {.callout-warning #warning-language}
@@ -296,6 +243,8 @@ p <- thesis_metadata %>%
   theme_minimal()
 
 print(p)
+
+
 ```
 :::
 
@@ -597,6 +546,7 @@ p <- thesis_individual %>%
 print(p)
   
   
+  
 ```
 
 ### Country
@@ -688,8 +638,8 @@ Theses records are registered in [theses.fr](https://theses.fr/) since 1985. The
 ### Sudoc 
 
 ```{r}
-urls_econ <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_economics_1900-1985.RDS")))
-urls_law <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_law_1900-1968.RDS")))
+urls_econ <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_economics_1900-1985.rds")))
+urls_law <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_law_1900-1968.rds")))
 ```
 
 We systematically collect metadata on French theses archived in the [Sudoc](https://www.sudoc.fr/) database, focusing on theses in economics. To identify theses in economics, we employ a dual-query approach:
@@ -743,7 +693,7 @@ The value "Thèse" of the `Type` variable is default value when we cannot identi
 
 Note that the value of `Language` are also standardized to align with ISO conventions, ensuring compatibility with theses.fr data. 
 
-The final dataset is divided into four tables that constitute the relational database: metadata, edge, individual, and institution. For entities without official identifiers, temporary IDs are generated to enable future identification and disambiguation. Temporary identifiers are under the format `temp_X_Y`, X representing the source of the original information (either "sudoc" or "thesesfr") and Y being a randomly generated unique number.
+The final dataset is divided into four tables that constitute the relational database: metadata, edge, individual, and institution. For entities without official identifiers, temporary IDs are generated to enable future identification and disambiguation. Temporary identifiers are under the format `temp_X_Y`, X representing the source of the original information (either "sudoc" or "thesesfr") and Y the type of record, followed by a hash of the record that keeps the identifier stable across versions (see @sec-temp-identifiers).
 
 ### Theses.fr 
 
@@ -833,3 +783,4 @@ thesis_individual %>%
 Finally, the script enhances the gender column using data from the IdRef source. For individuals with missing gender values, we leverage French census data to predict gender. If a first name is associated with a single gender in more than 95% of cases, we assign that gender to the individual.
 
 This approach has the advantage of simplicity but presents obvious limitations for handling some important cases (e.g., unisex names or cultural variations). The threshold of 95% is also arbitrary. To clarify the origin of the information, whether from IdRef or census data, we did not modify the `gender` column, and we created a new column, `gender_expanded.`
+
