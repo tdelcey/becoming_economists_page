@@ -6,17 +6,17 @@ project:
   #  - "!application/stm_abstract/index.qmd" # To avoid running the topic model that was not working for me
 
 website:
-  repo-url: https://github.com/tdelcey/becoming_economists
-  repo-actions: [source, issue]
+  repo-url: https://codeberg.org/tdelcey/becoming_economists
+  repo-actions: [issue]
   site-url: https://tdelcey.github.io/becoming_economists_page/
   # navbar:
   #   tools:
-  #     - icon: github
+  #     - icon: git
   #       menu:
   #         - text: Source Code
-  #           url:  https://github.com/tdelcey/becoming_economists
+  #           url:  https://codeberg.org/tdelcey/becoming_economists
   #         - text: Report a Bug
-  #           url:  https://github.com/tdelcey/becoming_economists/issues
+  #           url:  https://codeberg.org/tdelcey/becoming_economists/issues
   #   background: primary
   #   pinned: true 
   #   left:
@@ -39,12 +39,12 @@ website:
       pinned: true
       align: center
       tools: 
-      - icon: github
+      - icon: git
         menu:
           - text: Source Code
-            url:  https://github.com/tdelcey/becoming_economists
+            url:  https://codeberg.org/tdelcey/becoming_economists
           - text: Report a Bug
-            url:  https://github.com/tdelcey/becoming_economists/issues
+            url:  https://codeberg.org/tdelcey/becoming_economists/issues
       style: "floating"
       search: true
       collapse-level: 1
