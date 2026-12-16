@@ -1,0 +1,63 @@
+---
+title: "The French Ph.D. database: version 2.0"
+description: "More theses, a better selection of the theses defended in the faculties of law, cleaner institutions and a simpler structure"
+date: 2026-12-16
+draft: false
+---
+
+::: {.column-margin}
+![](../../assets/french_logo.png)
+:::
+
+[![](https://zenodo.org/badge/DOI/10.5281/zenodo.25288135.svg)](https://doi.org/10.5281/zenodo.25288135){fig-align=center}
+
+We are happy to release version 2.0 of the French database of Ph.D. theses in economics, two years after its first version. It contains 23,817 doctoral theses in economics defended in France since 1899 (24,535 records, duplicates included), with their authors, supervisors, jury members and institutions. This version is the largest step since the first release: we went back to the sources, collected the theses of the faculties of law, and reread many of the choices we had made.
+
+## The project in a few words
+
+[Becoming Economists](../../) collects data on the Ph.D. theses in economics of the 20th and 21st centuries, country by country, to study who became an economist, where, with whom and on what subjects. France is the first country covered; the [United States](../../documentation/US/) and the [United Kingdom](../../documentation/UK) are in progress. The French data come from [theses.fr](https://theses.fr/), [Sudoc](https://www.sudoc.fr/) and [IdRef](https://www.idref.fr/), the catalogues of French university libraries. Everything is open:
+
+- the data, as `.csv` files and a DuckDB file, on [Zenodo](https://doi.org/10.5281/zenodo.25288135) (licence CC BY 4.0);
+- the [documentation](../../documentation/french/), which explains every choice;
+- the [scripts](https://codeberg.org/tdelcey/becoming_economists) that collect and clean the data;
+- a [preview of the theses](../../data/french_data.html), and two articles that use the database, on the [titles](../../application/stm_title/) and the [abstracts](../../application/stm_abstract/).
+
+## How to use the database
+
+The easiest way is to download `FR.duckdb` from [Zenodo](https://doi.org/10.5281/zenodo.25288135), a single file with all the tables, and to query it with [DuckDB](https://duckdb.org/) from R, Python or the command line. In R, for instance:
+
+```r
+con <- DBI::dbConnect(duckdb::duckdb(), "FR.duckdb", read_only = TRUE)
+theses <- DBI::dbGetQuery(con, "SELECT * FROM thesis_metadata WHERE preferred_record") # one record per thesis
+```
+
+If you prefer, download the `.csv` files you need: they are the same tables, which you can join with `thesis_id` (the thesis) and `entity_id` (a person or an institution). The file `codebook.csv` describes every column.
+
+## What is new?
+
+- **A better selection of the theses defended in the faculties of law.** Until the 1960s, economics was taught in the faculties of law, and most theses in economics of that period are registered as law theses. Version 1.1 only caught those with a word like "économie" in their title or their discipline. We now collect all the theses in law of 1900--1968, about 36,000 records, and select those in economics: first with the words of the title, then by having each remaining title read by a language model with written instructions, and finally with checks by one of us. The database now contains 4,625 theses defended up to 1968, instead of 2,771 in version 1.1, and about 530 theses of version 1.1, in law or in another discipline, are removed.
+- **Cleaner institutions.** The same university or faculty often appears under several names in the sources, or without identifier. Many more names are now linked to their identifier in IdRef, the authority file of French libraries: the institutions without identifier fall from 493 to 211 in the table of institutions, and wrong links are corrected. When a thesis was defended in a faculty, the database now also gives its university. Counting theses by university, or following an institution over time, becomes much more reliable.
+- **The most recent theses.** We use the release of theses.fr of November 2026, which adds about 1,140 theses, most of them defended since 2023.
+- **Duplicates grouped.** The same thesis is sometimes registered several times (in Sudoc and theses.fr, or in two editions). The records of one thesis now share a `duplicate_group`, and `preferred_record` gives one record per thesis.
+- **More information on persons and institutions.** Two new tables give their identifiers in other databases such as ORCID, VIAF or Wikidata (`entity_link`), and their affiliations, predecessors and successors (`entity_relation`).
+- **One table for the titles and abstracts.** `thesis_metadata` now has one title and one abstract per thesis, with their language; all the others are in the new table `thesis_text`.
+- **Every decision taken by hand is published**, with the question asked and the date (`manual_decisions.csv`).
+
+## Be careful with the years before 1969
+
+What is a thesis in economics before economics had its own faculties? There is no clear border. Economics grew inside the faculties of law, and many theses of the time combine both: a thesis on the extraordinary levy on capital "in legislation and economics", or on the intervention of the State in an industrial crisis, "an economic and legal study". Any selection is a trade-off: a broad one includes theses in law, a strict one misses theses in economics.
+
+We chose to be cautious: when a title is doubtful, the thesis is left out. Theses whose main subject is the legal framework of an economic activity, tax law or labour law are left out too. Two consequences for users:
+
+- **The number of theses before 1969 is still underestimated.** A thesis in economics with a vague title, or with a title that mentions a law, may be missing. Keep it in mind when you compare the number of theses before and after 1969.
+- **The boundary can be moved.** We publish the label given to each of the 5,591 titles read, with the reason and the written instructions (`law_theses_labels.csv` and `law_theses_rubric.md`). You can check our choices, and make the selection wider or narrower for your own question.
+
+After 1968, the discipline registered for the thesis decides: a thesis in a branch of law ("Droit économique") is left out, even when its subject is close to economics. The method is described in the [documentation](../../documentation/french/#sec-law-theses).
+
+## If you used a previous version
+
+The columns `title_fr`, `title_en`, `title_other`, `abstract_fr`, `abstract_en` and `abstract_other` no longer exist. The [documentation](../../documentation/french/#note-former-columns) shows how to obtain them again from `thesis_text`. All the changes are in the [changelog](../changelog/).
+
+The two articles of this website on the [titles](../../application/stm_title/) and the [abstracts](../../application/stm_abstract/) are updated with this version.
+
+If you use the data, please cite: **Delcey Thomas, and Aurélien Goutsmedt. (2026). Becoming an Economist: A Database of French Economics PhDs. Zenodo. <https://doi.org/10.5281/zenodo.14541426>**. If you find a mistake, please [tell us](https://codeberg.org/tdelcey/becoming_economists/issues): it helps the next version.

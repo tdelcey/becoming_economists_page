@@ -27,6 +27,9 @@ setDTthreads(percent = 70)
 # folder (a warning is raised below until then).
 if (str_detect(getwd(), "agoutsmedt")) {
   data_path <- file.path(path.expand("~"), "Nextcloud/Research/data/phd_data")
+} else if (str_detect(getwd(), "tdelcey")) {
+  # Thomas, Linux machines: Nextcloud synced in ~/cloud
+  data_path <- file.path(path.expand("~"), "cloud/data/phd_data")
 } else if (str_detect(getwd(), "tunex")) {
   data_path <- file.path(path.expand("~"), "google_drive/Mon Drive/Phd_Project/data")
 } else {
@@ -68,11 +71,34 @@ UK_intermediate_data_path <- here(intermediate_data_path, "UK")
 FR_raw_data_path <- here(raw_data_path, "FR")
 FR_intermediate_data_path <- here(intermediate_data_path, "FR")
 
+BE_raw_data_path <- here(raw_data_path, "BE")
+BE_intermediate_data_path <- here(intermediate_data_path, "BE")
+
 # database
 US_txt_raw_data_path <- here(US_raw_data_path, "AEA_JEL", "txt")
 US_txt_intermediate_data_path <- here(US_intermediate_data_path, "txt")
 
 US_pq_raw_data_path <- here(US_raw_data_path, "proquest")
+
+# AEA/JEL lists of dissertations (1905-2026): the PDFs, and what Claude reads
+# on each page (US/R/aea_pdf/1_pdf_to_json.R, one JSON file per page)
+US_aea_pdf_path <- here(US_raw_data_path, "AEA_JEL", "pdf_original")
+US_aea_json_path <- here(US_intermediate_data_path, "pages_json")
+# Tidy US tables: CSV in cleaned_data/US (the national DuckDB, US_duckdb_path,
+# is defined below with databases_path; see notes/database_design.qmd)
+US_cleaned_data_path <- here(data_path, "cleaned_data/US") # published files (.csv) only
+# Final US tables as .rds (typed), as for France: read these in R
+US_cleaned_tables_path <- here(US_intermediate_data_path, "cleaned_tables")
+
+# Dissertation records of the university libraries and repositories listed in
+# US/sources/sources.csv (US/R/library_records/): pages as harvested (one
+# folder per source), and the tables made from them
+US_library_raw_path <- here(US_raw_data_path, "library_records")
+US_library_intermediate_path <- here(US_intermediate_data_path, "library_records")
+
+# API keys: one text file per service (anthropic.txt...), outside the
+# repository and the data folder; set API_KEYS_PATH if yours are elsewhere
+api_keys_path <- Sys.getenv("API_KEYS_PATH", file.path(path.expand("~"), "cloud", "data", "api_keys"))
 
 UK_ethos_raw_data_path <- here(UK_raw_data_path, "ethos")
 UK_ethos_intermediate_data_path <- here(UK_intermediate_data_path, "ethos")
@@ -83,4 +109,41 @@ FR_thesefr_intermediate_data_path <- here(FR_intermediate_data_path, "these_fr")
 FR_sudoc_raw_data_path <- here(FR_raw_data_path, "sudoc")
 FR_sudoc_intermediate_data_path <- here(FR_intermediate_data_path, "sudoc")
 
-FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
+FR_cleaned_data_path <- here(data_path, "cleaned_data/FR") # published files (.csv) only
+# Final French tables as .rds (typed), from which the .csv and the .duckdb are written
+FR_cleaned_tables_path <- here(FR_intermediate_data_path, "cleaned_tables")
+
+# National DuckDB databases (one file per country)
+databases_path <- here(data_path, "databases")
+FR_duckdb_path <- here(databases_path, "FR.duckdb")
+US_duckdb_path <- here(databases_path, "US.duckdb")
+
+# Belgium (French-speaking universities): Periscops (FNRS aggregator) is the
+# census of doctoral theses; each university repository gives the detailed
+# metadata (DIAL for UCLouvain, DI-fusion for ULB, ORBi for ULiège, ORBi UMONS,
+# the UNamur research portal).
+BE_periscops_raw_data_path <- here(BE_raw_data_path, "periscops")
+BE_periscops_intermediate_data_path <- here(BE_intermediate_data_path, "periscops")
+# One folder per university repository (dial, difusion, orbi, orbi_umons, unamur)
+BE_dial_raw_data_path <- here(BE_raw_data_path, "dial")
+BE_dial_intermediate_data_path <- here(BE_intermediate_data_path, "dial")
+BE_orbi_raw_data_path <- here(BE_raw_data_path, "orbi")
+BE_orbi_intermediate_data_path <- here(BE_intermediate_data_path, "orbi")
+BE_orbi_umons_raw_data_path <- here(BE_raw_data_path, "orbi_umons")
+BE_orbi_umons_intermediate_data_path <- here(BE_intermediate_data_path, "orbi_umons")
+BE_difusion_raw_data_path <- here(BE_raw_data_path, "difusion")
+BE_difusion_intermediate_data_path <- here(BE_intermediate_data_path, "difusion")
+BE_unamur_raw_data_path <- here(BE_raw_data_path, "unamur")
+BE_unamur_intermediate_data_path <- here(BE_intermediate_data_path, "unamur")
+# Dutch-speaking universities (no census like Periscops): one folder per
+# repository (ugent = UGent Biblio, lirias = KU Leuven Lirias, irua = UAntwerpen)
+BE_ugent_raw_data_path <- here(BE_raw_data_path, "ugent")
+BE_ugent_intermediate_data_path <- here(BE_intermediate_data_path, "ugent")
+BE_lirias_raw_data_path <- here(BE_raw_data_path, "lirias")
+BE_lirias_intermediate_data_path <- here(BE_intermediate_data_path, "lirias")
+BE_irua_raw_data_path <- here(BE_raw_data_path, "irua")
+BE_irua_intermediate_data_path <- here(BE_intermediate_data_path, "irua")
+BE_vub_raw_data_path <- here(BE_raw_data_path, "vub")
+BE_vub_intermediate_data_path <- here(BE_intermediate_data_path, "vub")
+
+BE_cleaned_data_path <- here(data_path, "cleaned_data/BE")

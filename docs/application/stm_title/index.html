@@ -8,9 +8,9 @@
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2026-11-08">
+<meta name="dcterms.date" content="2026-12-15">
 
-<title>Exploring trendy topics in French Ph.D.&nbsp;(1900-2023)</title>
+<title>Exploring trendy topics in French Ph.D.&nbsp;(1900-2026)</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -174,7 +174,7 @@ window.Quarto = {
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Exploring trendy topics in French Ph.D.&nbsp;(1900-2023)</li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Exploring trendy topics in French Ph.D.&nbsp;(1900-2026)</li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
       <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
@@ -261,14 +261,14 @@ window.Quarto = {
   <li><a href="#running-the-structural-topic-model" id="toc-running-the-structural-topic-model" class="nav-link" data-scroll-target="#running-the-structural-topic-model">Running the structural topic model</a></li>
   <li><a href="#analysis" id="toc-analysis" class="nav-link" data-scroll-target="#analysis">Analysis</a></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content column-body" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Exploring trendy topics in French Ph.D.&nbsp;(1900-2023)</h1>
+<h1 class="title">Exploring trendy topics in French Ph.D.&nbsp;(1900-2026)</h1>
   <div class="quarto-categories">
     <div class="quarto-category">French data</div>
   </div>
@@ -303,7 +303,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 8, 2026</p>
+      <p class="date">December 15, 2026</p>
     </div>
   </div>
   
@@ -315,30 +315,50 @@ window.Quarto = {
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated in December 2026: version 2.0 of the database
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post was first written with version 1.0 of the French database. The text, the code and the results have been updated with version 2.0:</p>
+<ul>
+<li><strong>New data.</strong> The database includes the new release of theses.fr: the theses now go up to 2026 (the last years are still incomplete), and the topic model has been estimated again on these data. The numbers of the topics and some of the results are therefore different from the first version of the post.</li>
+<li><strong>New organisation of the titles and abstracts.</strong> The columns <code>title_fr</code>, <code>title_en</code>, <code>abstract_fr</code> and <code>abstract_en</code> no longer exist in <code>thesis_metadata</code>. All the titles and abstracts are in the table <code>thesis_text</code>, with one line per text and its language. See the <a href="../../documentation/french/index.html#note-former-columns">documentation</a>.</li>
+</ul>
+</div>
+</div>
 <p>In this first blog article, we explore the evolution of topics of French theses over the 20th and early 21st centuries.</p>
 <section id="exploring-data" class="level3">
 <h3 class="anchored" data-anchor-id="exploring-data">Exploring data</h3>
-<p>Note that the French sources used to create our database contained duplicate theses. It is necessary to address these duplicates appropriately before conducting any analysis. Duplicates can be easily identified using the <code>duplicates</code> column in the <code>thesis_metadata</code> table. In the example script below, we identify duplicate entries and retain the record with the most recent <code>year_defence</code>, assuming that the most recent version of the thesis is the most relevant.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<p>Note that the French sources used to create our database contained duplicate theses. It is necessary to address these duplicates appropriately before conducting any analysis. The records of the same thesis share the same value in the column <code>duplicate_group</code> of the <code>thesis_metadata</code> table, and the column <code>preferred_record</code> indicates the most complete record of each group. In the script below, we keep only these preferred records.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_metadata.rds"</span>))</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_metadata.rds"</span>))</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># PRE-CLEANING </span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># manage duplicate</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>duplicates <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>   <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(duplicates)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>   <span class="fu">group_by</span>(duplicates) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>   <span class="co"># when the line has a duplicate, group and keep the older value</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>   <span class="fu">slice_min</span>(year_defence, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(duplicates)) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(duplicates)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># keep one record per thesis</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(preferred_record)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># The titles and abstracts in each language are in the table `thesis_text`:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># add the French ones, as two columns</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>french_texts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_text.rds"</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(language <span class="sc">==</span> <span class="st">"fr"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, text_type, text) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> text_type, <span class="at">values_from =</span> text, <span class="at">names_glue =</span> <span class="st">"{text_type}_fr"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(french_texts, <span class="at">by =</span> <span class="st">"thesis_id"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>The primary textual data providing information on thesis topics are the titles (<code>title_fr</code> and <code>title_en</code>) and the abstracts (<code>abstract_fr</code> and <code>abstract_en</code>). The first question to consider is the choice of language. Historically, French PhD theses were predominantly written in French. Over time, however, they were increasingly translated into English or even primarily written in English.</p>
+<p>The primary textual data providing information on thesis topics are the titles and the abstracts. All of them are in the table <code>thesis_text</code>, with their language. In the script above, we add the French titles and abstracts to the metadata, in the columns <code>title_fr</code> and <code>abstract_fr</code>. The first question to consider is the choice of language. Historically, French PhD theses were predominantly written in French. Over time, however, they were increasingly translated into English or even primarily written in English.</p>
 <p>To determine the main language of a thesis, one can refer to the <code>language</code> variable. This variable is sourced directly from Sudoc and Theses.fr, and it reflects the primary language of the thesis. As shown in <a href="#fig-main_language" class="quarto-xref">Figure&nbsp;1</a>, English has become the predominant language for French PhD students, but this shift has occurred only recently. Additionally, theses in English are often accompanied by a French translation of the title and abstract. Therefore, to analyze the evolution of topics over an extended period, the French textual data are more relevant.</p>
 <div class="cell">
 <details class="code-fold">
@@ -360,7 +380,7 @@ window.Quarto = {
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">span =</span> <span class="fl">0.5</span>) <span class="sc">+</span></span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_wsj</span>(<span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"English"</span>, <span class="st">"French"</span>)) <span class="sc">+</span></span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">labels =</span> <span class="fu">percent_format</span>()) <span class="sc">+</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fu">seq</span>(<span class="dv">1995</span>, <span class="dv">2020</span>, <span class="dv">5</span>), <span class="dv">2023</span>), <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.5</span>)) <span class="sc">+</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">breaks =</span> <span class="fu">c</span>(<span class="fu">seq</span>(<span class="dv">1995</span>, <span class="dv">2025</span>, <span class="dv">5</span>)), <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="fl">0.5</span>)) <span class="sc">+</span></span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_hc</span>() <span class="sc">+</span> </span>
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>,</span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Proportion of theses"</span>,</span>
@@ -382,7 +402,7 @@ Figure&nbsp;1: In which language are the theses written?
 </div>
 </div>
 </div>
-<p>While abstracts are undoubtedly a richer source of textual data, they are less rarely available. As shown in <a href="#fig-textual_data" class="quarto-xref">Figure&nbsp;2</a>, writing an abstract only became common practice starting from the 1970s. In this blog article, we will thus exploit only the <code>title_fr</code> column to understand the evolution of topics from 1900.</p>
+<p>While abstracts are undoubtedly a richer source of textual data, they are less rarely available. As shown in <a href="#fig-textual_data" class="quarto-xref">Figure&nbsp;2</a>, writing an abstract only became common practice starting from the 1970s. In this blog article, we will thus exploit only the French titles (<code>title_fr</code>) to understand the evolution of topics from 1900.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -660,24 +680,24 @@ Figure&nbsp;3: Topics with highest average prevalence
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(top_terms_prob, <span class="at">by =</span> <span class="st">"topic"</span>) <span class="sc">%&gt;%</span> </span>
 <span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(metadata, <span class="at">by =</span> <span class="st">"document"</span>)</span>
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># calulate average mean by year for topic 63 </span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>theta_mean_63 <span class="ot">&lt;-</span> theta <span class="sc">%&gt;%</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(topic <span class="sc">==</span> <span class="dv">63</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="co"># calculate the average prevalence by year for one topic, as an example: agriculture and development</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>theta_mean_70 <span class="ot">&lt;-</span> theta <span class="sc">%&gt;%</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(topic <span class="sc">==</span> <span class="dv">70</span>) <span class="sc">%&gt;%</span> </span>
 <span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(topic, topic_label_prob, year_defence) <span class="sc">%&gt;%</span> </span>
 <span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">reframe</span>(<span class="at">theta_mean =</span> <span class="fu">mean</span>(gamma))</span>
 <span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="co">#plot </span></span>
 <span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>plot1 <span class="ot">&lt;-</span> theta_mean_63 <span class="sc">%&gt;%</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>plot1 <span class="ot">&lt;-</span> theta_mean_70 <span class="sc">%&gt;%</span></span>
 <span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> year_defence, <span class="at">y =</span> theta_mean)) <span class="sc">+</span></span>
 <span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> ggthemes_data<span class="sc">$</span>wsj<span class="sc">$</span>palettes<span class="sc">$</span>red_green<span class="sc">$</span>value[<span class="dv">2</span>]) <span class="sc">+</span></span>
 <span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y =</span> <span class="st">"Average prevalence"</span>, </span>
 <span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="cn">NULL</span>,</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Words:"</span>, <span class="fu">unique</span>(theta_mean_63<span class="sc">$</span>topic_label_prob))) <span class="sc">+</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>       <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Words:"</span>, <span class="fu">unique</span>(theta_mean_70<span class="sc">$</span>topic_label_prob))) <span class="sc">+</span></span>
 <span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">1900</span>, <span class="dv">2020</span>, <span class="dv">10</span>)) <span class="sc">+</span></span>
 <span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_light</span>()</span>
 <span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>ee_date_63 <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>ee_date_70 <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
 <span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>  estimate_effect,</span>
 <span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year_defence"</span>,</span>
 <span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>  stm,</span>
@@ -687,9 +707,9 @@ Figure&nbsp;3: Topics with highest average prevalence
 <span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>  <span class="co"># moderator.value = c("male", "female")</span></span>
 <span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
 <span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(top_terms_prob, <span class="at">by =</span> <span class="st">"topic"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(topic <span class="sc">==</span> <span class="dv">63</span>) </span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(topic <span class="sc">==</span> <span class="dv">70</span>) </span>
 <span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>plot2 <span class="ot">&lt;-</span> ee_date_63 <span class="sc">%&gt;%</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>plot2 <span class="ot">&lt;-</span> ee_date_70 <span class="sc">%&gt;%</span></span>
 <span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> covariate.value)) <span class="sc">+</span></span>
 <span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> estimate), <span class="at">color =</span> ggthemes_data<span class="sc">$</span>wsj<span class="sc">$</span>palettes<span class="sc">$</span>red_green<span class="sc">$</span>value[<span class="dv">2</span>]) <span class="sc">+</span></span>
 <span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> ci.lower), <span class="at">linetype =</span> <span class="st">"dashed"</span>, <span class="at">color =</span> ggthemes_data<span class="sc">$</span>wsj<span class="sc">$</span>palettes<span class="sc">$</span>red_green<span class="sc">$</span>value[<span class="dv">2</span>]) <span class="sc">+</span></span>
@@ -699,7 +719,7 @@ Figure&nbsp;3: Topics with highest average prevalence
 <span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> <span class="st">"black"</span>) <span class="sc">+</span></span>
 <span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>,<span class="dv">0</span>), <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">1900</span>, <span class="dv">2020</span>, <span class="dv">10</span>)) <span class="sc">+</span></span>
 <span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Words:"</span>, <span class="fu">unique</span>(ee_date_63<span class="sc">$</span>topic_label)),</span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="fu">paste</span>(<span class="st">"Words:"</span>, <span class="fu">unique</span>(ee_date_70<span class="sc">$</span>topic_label)),</span>
 <span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">"Intervalle à 95%"</span>,</span>
 <span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="cn">NULL</span>,</span>
 <span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Expected prevalence"</span></span>
@@ -747,7 +767,7 @@ Figure&nbsp;4: Prevalence over time
 </div>
 <p>Note also that by applying a spline function to <code>year_defence</code>, this method is still able to capture the non-linear behavior of prevalence over time with greater precision. Check <a href="#nte-spline" class="quarto-xref">Note&nbsp;1</a> if you are interested in the methodology behind spline effect.</p>
 <div id="nte-spline" class="callout callout-style-default callout-note no-icon callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon no-icon"></i>
 </div>
@@ -756,7 +776,7 @@ Note&nbsp;1: The b-spline function
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In a linear model, the estimator <span class="math inline">\(\beta_1\)</span> for a time variable, such as years, measures the marginal effect of an additional year on the expected prevalence of the topic. This linearity does not allow for the identification of non-linear effects, such as a high prevalence during the 1990s followed by a decline. To address this, we apply a b-spline function to the year to capture potential non-linear effects. Formally, our estimator for the variable <span class="math inline">\(year_d\)</span> becomes a linear combination of <span class="math inline">\(n\)</span> estimators and polynomial functions <span class="math inline">\(B(x)\)</span>, also known in this context as basis functions.</p>
 <p><span class="math display">\[\beta_1 * year_d = \sum_1^n \alpha_1 \times B_{1}(year_d) + ... + \alpha_{n}\times B_{n}(year_d)\]</span> This B-spline transformation is performed in <code>R</code> using the function <code>stm::s(df = 10)</code>, a wrapper for the <code>splines::bs()</code> function.</p>
@@ -765,7 +785,7 @@ Note&nbsp;1: The b-spline function
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># compute basis function </span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>splines <span class="ot">&lt;-</span>  <span class="fu">cbind</span>(<span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1900</span><span class="sc">:</span><span class="dv">2023</span>), stm<span class="sc">::</span><span class="fu">s</span>(<span class="dv">1900</span><span class="sc">:</span><span class="dv">2023</span>, <span class="at">df =</span> <span class="dv">10</span>))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>splines <span class="ot">&lt;-</span>  <span class="fu">cbind</span>(<span class="fu">tibble</span>(<span class="at">year =</span> <span class="dv">1900</span><span class="sc">:</span><span class="dv">2026</span>), stm<span class="sc">::</span><span class="fu">s</span>(<span class="dv">1900</span><span class="sc">:</span><span class="dv">2026</span>, <span class="at">df =</span> <span class="dv">10</span>))</span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>splines <span class="ot">&lt;-</span>  reshape2<span class="sc">::</span><span class="fu">melt</span>(splines, <span class="at">id.var =</span> <span class="st">"year"</span>)</span>
 <span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>p <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(splines, <span class="fu">aes</span>(</span>
@@ -826,7 +846,7 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a><span class="co"># calculate the expected prevalence for values in year_defence </span></span>
 <span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"># simulate 25 prevalence using eta matrix and predict expected prevalence for 100 year_defence values in the range 1900:2023</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="co"># simulate 25 prevalence using eta matrix and predict expected prevalence for 100 year_defence values in the range 1900:2026</span></span>
 <span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"># see details in the internal stm::plotContinuous function </span></span>
 <span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>ee_year <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
@@ -838,8 +858,8 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(top_terms_prob, <span class="at">by =</span> <span class="st">"topic"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>We can now examine the evolution of topics in French theses since 1900. Figure <a href="#fig-top_max" class="quarto-xref">Figure&nbsp;6</a> illustrates the topics with the greatest increases and decreases in prevalence over this period, measured as the difference between 1900 and 2023. Even this preliminary topic modeling provides valuable insights into the transformation of French economics.</p>
-<p>For instance, the declining topics are characterized by terminology associated with legal vocabulary, reflecting the significant role of law faculties in shaping French academic disciplines during the first half of the 20th century. Conversely, the increasing topics predominantly feature terms related to applied and contemporary research questions, such as inequality and the environment.</p>
+<p>We can now examine the evolution of topics in French theses since 1900. Figure <a href="#fig-top_max" class="quarto-xref">Figure&nbsp;6</a> illustrates the topics with the greatest increases and decreases in prevalence over this period, measured as the difference between 1900 and 2026. Even this preliminary topic modeling provides valuable insights into the transformation of French economics.</p>
+<p>For instance, several of the declining topics are characterized by terminology associated with legal vocabulary (“juridique”, “régime”, “droit”), reflecting the significant role of law faculties in shaping French academic disciplines during the first half of the 20th century. Others gather the general words of the titles of that period (“étude”, “point de vue”, “critique”), or the economic questions of the time: France and the war, the Soviet regime, Morocco, banking and insurance. Conversely, the increasing topics predominantly feature terms related to applied and contemporary research questions, such as inequality, innovation, health and the environment.</p>
 <div class="tabset-margin-container"></div><div class="panel-tabset">
 <ul class="nav nav-tabs" role="tablist"><li class="nav-item" role="presentation"><a class="nav-link active" id="tabset-2-1-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-1" role="tab" aria-controls="tabset-2-1" aria-selected="true" href="" aria-current="page">Top</a></li><li class="nav-item" role="presentation"><a class="nav-link" id="tabset-2-2-tab" data-bs-toggle="tab" data-bs-target="#tabset-2-2" role="tab" aria-controls="tabset-2-2" aria-selected="false" href="">All topics</a></li></ul>
 <div class="tab-content">
@@ -913,10 +933,10 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <div id="fig-top_max-1" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-top_max-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-top_max-1.png" class="lightbox" data-gallery="fig-top_max" title="Figure&nbsp;6&nbsp;(a): Top 5 negative variation between 1900 and 2023"><img src="index_files/figure-html/fig-top_max-1.png" class="img-fluid figure-img" data-ref-parent="fig-top_max" width="672"></a>
+<a href="index_files/figure-html/fig-top_max-1.png" class="lightbox" data-gallery="fig-top_max" title="Figure&nbsp;6&nbsp;(a): Top 5 negative variation between 1900 and 2026"><img src="index_files/figure-html/fig-top_max-1.png" class="img-fluid figure-img" data-ref-parent="fig-top_max" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-top_max-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a) Top 5 negative variation between 1900 and 2023
+(a) Top 5 negative variation between 1900 and 2026
 </figcaption>
 </figure>
 </div>
@@ -925,10 +945,10 @@ Figure&nbsp;5: Les fonctions de base d’une transformation b-spline pour n = 10
 <div id="fig-top_max-2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-top_max-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-top_max-2.png" class="lightbox" data-gallery="fig-top_max" title="Figure&nbsp;6&nbsp;(b): Top 5 positive variation between 1900 and 2023"><img src="index_files/figure-html/fig-top_max-2.png" class="img-fluid figure-img" data-ref-parent="fig-top_max" width="672"></a>
+<a href="index_files/figure-html/fig-top_max-2.png" class="lightbox" data-gallery="fig-top_max" title="Figure&nbsp;6&nbsp;(b): Top 5 positive variation between 1900 and 2026"><img src="index_files/figure-html/fig-top_max-2.png" class="img-fluid figure-img" data-ref-parent="fig-top_max" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-top_max-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b) Top 5 positive variation between 1900 and 2023
+(b) Top 5 positive variation between 1900 and 2026
 </figcaption>
 </figure>
 </div>
@@ -1267,7 +1287,7 @@ Blei, David M. 2012. <span>“Probabilistic Topic Models.”</span> <em>Communic
 </div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
 
 <ol>
-<li id="fn1"><p>Actually some other considerations can lead the choice of the row to keep, such as selecting the row with more extensive information.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn1"><p>Other choices are possible, such as keeping the most recent record of each group, with <code>duplicate_group</code> and <code>year_defence</code>.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 <li id="fn2"><p>Of course the choice of <span class="math inline">\(K\)</span> should be determined with greater care; however, starting with <span class="math inline">\(K = 100\)</span> with 20,000 documents provides a reasonable basis for exploration.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section></div></main> <!-- /main -->
@@ -1684,7 +1704,7 @@ Blei, David M. 2012. <span>“Probabilistic Topic Models.”</span> <em>Communic
     </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

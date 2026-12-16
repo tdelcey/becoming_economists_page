@@ -1,43 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/news/french_release/index.html</loc>
-    <lastmod>2026-11-08T17:40:48.879Z</lastmod>
+    <loc>https://tdelcey.github.io/becoming_economists_page/news/french_release_2/index.html</loc>
+    <lastmod>2026-12-16T12:33:20.792Z</lastmod>
   </url>
   <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/news.html</loc>
-    <lastmod>2026-11-08T17:40:48.878Z</lastmod>
+    <loc>https://tdelcey.github.io/becoming_economists_page/news/changelog/index.html</loc>
+    <lastmod>2026-12-16T11:50:09.931Z</lastmod>
   </url>
   <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/documentation/french/index.html</loc>
-    <lastmod>2026-11-24T10:26:43.456Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/documentation/UK/index.html</loc>
-    <lastmod>2026-11-08T17:40:48.878Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/data/french_data.html</loc>
-    <lastmod>2026-11-08T17:40:48.813Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/application/stm_title/index.html</loc>
-    <lastmod>2026-11-08T17:40:48.808Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/application.html</loc>
-    <lastmod>2026-11-08T17:40:48.808Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/application/stm_abstract/index.html</loc>
-    <lastmod>2026-11-08T17:40:48.808Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/data.html</loc>
-    <lastmod>2026-11-08T17:40:48.813Z</lastmod>
-  </url>
-  <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/documentation.html</loc>
+    <loc>https://tdelcey.github.io/becoming_economists_page/index.html</loc>
     <lastmod>2026-11-08T17:40:48.878Z</lastmod>
   </url>
   <url>
@@ -45,11 +17,43 @@
     <lastmod>2026-11-08T17:40:48.878Z</lastmod>
   </url>
   <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/index.html</loc>
+    <loc>https://tdelcey.github.io/becoming_economists_page/documentation.html</loc>
     <lastmod>2026-11-08T17:40:48.878Z</lastmod>
   </url>
   <url>
-    <loc>https://tdelcey.github.io/becoming_economists_page/news/changelog/index.html</loc>
-    <lastmod>2026-11-24T10:26:43.477Z</lastmod>
+    <loc>https://tdelcey.github.io/becoming_economists_page/data.html</loc>
+    <lastmod>2026-11-08T17:40:48.813Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/application/stm_abstract/index.html</loc>
+    <lastmod>2026-12-15T16:54:58.623Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/application.html</loc>
+    <lastmod>2026-11-08T17:40:48.808Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/application/stm_title/index.html</loc>
+    <lastmod>2026-12-15T16:55:32.785Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/data/french_data.html</loc>
+    <lastmod>2026-12-16T12:13:19.827Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/documentation/UK/index.html</loc>
+    <lastmod>2026-11-08T17:40:48.878Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/documentation/french/index.html</loc>
+    <lastmod>2026-12-16T11:50:09.901Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/news.html</loc>
+    <lastmod>2026-11-08T17:40:48.878Z</lastmod>
+  </url>
+  <url>
+    <loc>https://tdelcey.github.io/becoming_economists_page/news/french_release/index.html</loc>
+    <lastmod>2026-11-08T17:40:48.879Z</lastmod>
   </url>
 </urlset>

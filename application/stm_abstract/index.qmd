@@ -26,27 +26,21 @@ pacman::p_load(
 
 #### PATH ####
 
-#original text path stored in google drive 
-if(str_detect(getwd(), "tunex")){
-  data_path <- file.path(path.expand("~"), "google_drive/Mon Drive/Phd_Project/data")
-} else {
-  if(str_detect(getwd(), "Admin")) {
-    data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-  } else {
-    if(str_detect(getwd(), "thomd")) {
-      data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-    } else {
-      if(str_detect(getwd(), "agoutsmedt")) {
-        data_path <- "/home/agoutsmedt/google_drive/Phd_Project/data"
-      } else {
-        data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-      }}}
-}
-
-FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
+# Data paths are defined in a single file, shared by all the pages
+source(here::here("paths_and_packages.R"))
 website_data_path <- here(data_path, "website_data", "stm_gender")
 
 ```
+
+::: {.callout-note}
+
+### Updated in December 2026: version 2.0 of the database
+
+This post was first written with version 1.0 of the French database. The text, the code and the results have been updated with version 2.0:
+
+- **New data.** The database includes the new release of theses.fr and the theses in economics registered as law before 1969. The topic model has been estimated again on the French abstracts of these data: the numbers of the topics are therefore different from the first version of the post (the topic on women and labour, for instance, was topic 35 and is now topic 87), and some values have changed. The main conclusions are the same.
+- **New organisation of the titles and abstracts.** The columns `abstract_fr` and `abstract_en` no longer exist in `thesis_metadata`. All the titles and abstracts are in the table `thesis_text`, with one line per text and its language. See the [documentation](/documentation/french/index.qmd#note-former-columns).
+:::
 
 In this blog, we use the Structural Topic Model (STM) to analyze the effect of gender on Ph.D. students' choice of research topics in economics in France. STM integrates probabilistic topic modeling with regression analysis to examine how document metadata influences two key aspects of the topic model: topic content and topic prevalence. If you are not familiar with probabilistic topic models, we recommend reviewing the first [blog post](/application/stm_title/) and the related references for background information before proceeding. 
 
@@ -58,7 +52,7 @@ Let's explore this issue!
 
 # Exploring the data
 
-To run our topic model, we use the abstracts (`abstract_fr`) as the main textual input. As previously explained [here](/application/stm_title#fig-textual_data), abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.
+To run our topic model, we use the French abstracts as the main textual input. They come from the table `thesis_text`, and we add them to the metadata in the column `abstract_fr`. As previously explained [here](/application/stm_title#fig-textual_data), abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.
 
 Let’s explore the data to analyze the gender distribution in the French Ph.D. dataset. The individuals table includes two distinct variables, `gender` and `gender_expanded`, which provide information about the gender of individuals (e.g., authors, supervisors). 
 
@@ -67,7 +61,7 @@ Let’s explore the data to analyze the gender distribution in the French Ph.D. 
 
 More information on these variables can be found in the [documentation](/documentation/french#sec-cleaning-individuals) of the French database available on this website. For this analysis, we will use the `gender_expanded` variable. 
 
-The `gender_expanded` variable is derived from the `thesis_individual` table, whereas our textual data come from the `thesis_metadata` table. To link these variables, we must use the `thesis_edge` table, which associates each thesis identifier (`thesis_id`) with the corresponding entities (`entity_id`), and so to the author of the thesis.  
+The `gender_expanded` variable is derived from the `thesis_individual` table, whereas the year of defence comes from the `thesis_metadata` table. To link these variables, we must use the `thesis_edge` table, which associates each thesis identifier (`thesis_id`) with the corresponding entities (`entity_id`), and so to the author of the thesis.  
 
 ```{r}
 #| echo: TRUE
@@ -75,8 +69,17 @@ The `gender_expanded` variable is derived from the `thesis_individual` table, wh
 #| label: tbl-data
 #| tbl-cap: Sample of metadata and individual tables 
 
-thesis_metadata <- readRDS(here(FR_cleaned_data_path, "thesis_metadata.rds"))
-thesis_individual <- readRDS(here(FR_cleaned_data_path, "thesis_individual.rds")) 
+thesis_metadata <- readRDS(here(FR_cleaned_tables_path, "thesis_metadata.rds"))
+
+# The abstracts in each language are in the table `thesis_text`: add the French ones
+french_abstracts <- readRDS(here(FR_cleaned_tables_path, "thesis_text.rds")) %>% 
+  filter(text_type == "abstract", language == "fr") %>% 
+  select(thesis_id, abstract_fr = text)
+
+thesis_metadata <- thesis_metadata %>% 
+  left_join(french_abstracts, by = "thesis_id")
+
+thesis_individual <- readRDS(here(FR_cleaned_tables_path, "thesis_individual.rds")) 
 
 # Show sample of each tables for illustration 
 
@@ -118,7 +121,7 @@ htmltools::browsable(
 
 
 # Join them with edge table
-thesis_edge <- readRDS(here(FR_cleaned_data_path, "thesis_edge.rds"))
+thesis_edge <- readRDS(here(FR_cleaned_tables_path, "thesis_edge.rds"))
 
 authors_doc_id <- thesis_edge %>%
   filter(entity_role == "author") %>% 
@@ -128,16 +131,9 @@ authors_doc_id <- thesis_edge %>%
 authors_gender <- thesis_individual %>% 
   select(entity_id, entity_name, entity_firstname, gender_expanded)
 
-# manage duplicate
-duplicates <- thesis_metadata %>%
-   filter(!is.na(duplicates)) %>%
-   group_by(duplicates) %>% 
-   # when the line has a duplicate, group and keep the older value
-   slice_max(year_defence, n = 1, with_ties = FALSE)
-
+# keep one record per thesis: the most complete one of each group of duplicates
 thesis_metadata_no_duplicate <- thesis_metadata %>% 
-  filter(is.na(duplicates)) %>% 
-  bind_rows(duplicates)
+  filter(preferred_record)
 
 # We can now select the relevant variables for our stm
 data <- thesis_metadata_no_duplicate %>% 
@@ -535,7 +531,7 @@ estimate_effect <- estimateEffect(formula_obj,
 saveRDS(estimate_effect, here(website_data_path, "estimate_effect.rds"))
 ```
 
-@fig-gender_effect presents the significant estimates for the covariate gender_expanded (with a p-value < 0.1). The y-axis represents the topics, while the x-axis shows the effect of being female on the expected topic prevalence. For instance, being a woman increases the prevalence of topic 35 in a document by 0.0077. Given that the average prevalence of topic 35 is around 0.012, this effect accounts for a significant proportion of the topic's overall prevalence.
+@fig-gender_effect presents the significant estimates for the covariate gender_expanded (with a p-value < 0.1). The y-axis represents the topics, while the x-axis shows the effect of being female on the expected topic prevalence. For instance, being a woman increases the prevalence of topic 87 in a document by 0.0086. Given that the average prevalence of topic 87 is around 0.012, this effect accounts for a significant proportion of the topic's overall prevalence.
 
 
 ```{r}
@@ -611,7 +607,7 @@ ggsave(here("application", "stm_abstract", "preview.png"), width = 8, height = 8
 
 The first obvious conclusion from this analysis is the presence of a strong gender element in the choice of thesis topics. Male authors are more likely to work on theoretical topics, particularly in macroeconomics, whereas female authors are more associated with applied topics, especially in the fields of health, labor, and education. 
 
-Note also that while women tends to work on more applied and empirical issue, the topic 58 about *theoretical econometrics* is strongly associated to men. This is one of the strength of topic model that is able to differentiate between applied econometric topics and theoretical econometric topics.
+Note also that while women tends to work on more applied and empirical issue, the topic 39 about *theoretical econometrics* is strongly associated to men. This is one of the strength of topic model that is able to differentiate between applied econometric topics and theoretical econometric topics.
 
 ## Interactions between year and gender
 
@@ -621,7 +617,7 @@ $$ \theta_{d,k} = \beta_0 + \beta_1 * gender_d * year_d + \epsilon_{d,k} $$
 
 For instance, certain topics may have been strongly associated with one gender in the early 1980s before becoming neutral or even dominated by the other gender. Here, the estimate gives, for each value of `year_defence`, the effect of being female on the expected prevalence of a given topic.
 
-@fig-regression_interaction presents the results of such an analysis. For each `year_defence` and `gender_expanded`, we compute the expected topic prevalence of topics 35, 53 and 92. Topics 35 and 53 are examples of topic prevalence strongly associated with women and men, respectively. Topic 92 provides a different pattern: while this topic is generally associated with male authors, it was mostly prevalent in women's theses until the mid-1990s. 
+@fig-regression_interaction presents the results of such an analysis. For each `year_defence` and `gender_expanded`, we compute the expected topic prevalence of topics 87, 44 and 75. Topics 87 and 44 are examples of topic prevalence strongly associated with women and men, respectively. Topic 75 provides a different pattern: while this topic has been more frequent in men's theses since the mid-1990s, it was mostly prevalent in women's theses before. 
 
 ```{r}
 #| echo: TRUE 
@@ -630,9 +626,9 @@ For instance, certain topics may have been strongly associated with one gender i
 #| label: fig-regression_interaction
 #| fig.cap: "Regression of prevalence with interaction"
 #| fig-subcap: 
-#|   - "Topic 35"
-#|   - "Topic 53"
-#|   - "Topic 92"
+#|   - "Topic 87"
+#|   - "Topic 44"
+#|   - "Topic 75"
 #| layout-ncol: 1
 
 
@@ -646,8 +642,8 @@ metadata <- corpus_in_stm$meta %>%
     gender_expanded = relevel(gender_expanded, ref = "male")
   )
 
-estimate_effect_35 <- estimateEffect(
-  c(35) ~ gender_expanded * s(year_defence),
+estimate_effect_87 <- estimateEffect(
+  c(87) ~ gender_expanded * s(year_defence),
   stm,
   metadata = metadata,
   uncertainty = "None",
@@ -655,7 +651,7 @@ estimate_effect_35 <- estimateEffect(
 )
 
 data_summary <- tidystm::extract.estimateEffect(
-  estimate_effect_35,
+  estimate_effect_87,
   "year_defence",
   stm,
   method = "continuous",
@@ -695,8 +691,8 @@ gg1 <- data_summary %>%
   theme_minimal() +
   theme(strip.text = element_text(size = 3))
 
-estimate_effect_53 <- estimateEffect(
-  c(53) ~ gender_expanded * s(year_defence),
+estimate_effect_44 <- estimateEffect(
+  c(44) ~ gender_expanded * s(year_defence),
   stm,
   metadata = metadata,
   uncertainty = "None",
@@ -704,7 +700,7 @@ estimate_effect_53 <- estimateEffect(
 )
 
 data_summary <- tidystm::extract.estimateEffect(
-  estimate_effect_53,
+  estimate_effect_44,
   "year_defence",
   stm,
   method = "continuous",
@@ -743,8 +739,8 @@ gg2 <- data_summary %>%
   theme(strip.text = element_text(size = 3))
 
 
-estimate_effect_92 <- estimateEffect(
-  c(92) ~ gender_expanded * s(year_defence),
+estimate_effect_75 <- estimateEffect(
+  c(75) ~ gender_expanded * s(year_defence),
   stm,
   metadata = metadata,
   uncertainty = "None",
@@ -752,7 +748,7 @@ estimate_effect_92 <- estimateEffect(
 )
 
 data_summary <- tidystm::extract.estimateEffect(
-  estimate_effect_92,
+  estimate_effect_75,
   "year_defence",
   stm,
   method = "continuous",
@@ -794,9 +790,9 @@ print(gg1)
 print(gg2)
 print(gg3)
 
-``` 
+```
 
-Interactions are particularly interesting for at least two reasons. First, as shown by topics 35 and 53 in @fig-regression_interaction, gender segregation in the choice of research topics is a very current phenomenon. Second, in the case of Topic 92, interactions allow historical analysis for capturing *changes* in the gender effect across time. A research area dominated by men today may have been initiated by women in the past, and vice versa.
+Interactions are particularly interesting for at least two reasons. First, as shown by topics 87 and 44 in @fig-regression_interaction, gender segregation in the choice of research topics is a very current phenomenon. Second, in the case of Topic 75, interactions allow historical analysis for capturing *changes* in the gender effect across time. A research area dominated by men today may have been initiated by women in the past, and vice versa.
 
 To conclude, while the regression shows clear gender segregation across fields, it does not answer the question of why this segregation occurs. This phenomenon could be explained by various interdependent factors [@sierminska2022gender; @iariaGenderGapsAcademia2022]. The decision to enter a particular field is "the culmination of a series of earlier decisions" [@strober1976sex: 304] that depend on students' socialization, preferences, and the existing opportunities or barriers. Fully addressing this question would require more detailed prosopographical data on Ph.D. students, which is beyond the scope of this blog post.
 

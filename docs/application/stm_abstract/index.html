@@ -8,7 +8,7 @@
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2026-11-08">
+<meta name="dcterms.date" content="2026-12-15">
 
 <title>Exploring gender effects in French Ph.D.&nbsp;topics</title>
 <style>
@@ -284,7 +284,7 @@ window.Quarto = {
   <li><a href="#interactions-between-year-and-gender" id="toc-interactions-between-year-and-gender" class="nav-link" data-scroll-target="#interactions-between-year-and-gender">Interactions between year and gender</a></li>
   </ul></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content column-body" id="quarto-document-content">
@@ -326,7 +326,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 8, 2026</p>
+      <p class="date">December 15, 2026</p>
     </div>
   </div>
   
@@ -338,92 +338,111 @@ window.Quarto = {
 </header>
 
 
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Updated in December 2026: version 2.0 of the database
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>This post was first written with version 1.0 of the French database. The text, the code and the results have been updated with version 2.0:</p>
+<ul>
+<li><strong>New data.</strong> The database includes the new release of theses.fr and the theses in economics registered as law before 1969. The topic model has been estimated again on the French abstracts of these data: the numbers of the topics are therefore different from the first version of the post (the topic on women and labour, for instance, was topic 35 and is now topic 87), and some values have changed. The main conclusions are the same.</li>
+<li><strong>New organisation of the titles and abstracts.</strong> The columns <code>abstract_fr</code> and <code>abstract_en</code> no longer exist in <code>thesis_metadata</code>. All the titles and abstracts are in the table <code>thesis_text</code>, with one line per text and its language. See the <a href="../../documentation/french/index.html#note-former-columns">documentation</a>.</li>
+</ul>
+</div>
+</div>
 <p>In this blog, we use the Structural Topic Model (STM) to analyze the effect of gender on Ph.D.&nbsp;students’ choice of research topics in economics in France. STM integrates probabilistic topic modeling with regression analysis to examine how document metadata influences two key aspects of the topic model: topic content and topic prevalence. If you are not familiar with probabilistic topic models, we recommend reviewing the first <a href="../../application/stm_title/">blog post</a> and the related references for background information before proceeding.</p>
 <p>In this <a href="../../application/stm_title/">blog post</a>, we examined how the year of defence influences the prevalence of a topic, i.e.&nbsp;the probability that this topic is used during this year. The underlying intuition is that thesis topics are strongly shaped by the period in which they are written; what is considered a contribution evolves alongside the social and academic context of a given time.</p>
 <p>However, this approach can be refined further. When predicting topic prevalence using the year of defence, we acknowledge this “evolving social context” but do not specify the mechanisms driving these changes. Additional variables could provide a clearer explanation of authors’ topic choices. For instance, one of the most significant transformations in the French Ph.D.&nbsp;landscape is the increasing proportion of women pursuing doctoral degrees in economics. Are there research topics that male Ph.D.&nbsp;students are more likely to explore, while female Ph.D.&nbsp;students tend to focus on others?</p>
 <p>Let’s explore this issue!</p>
 <section id="exploring-the-data" class="level1">
 <h1>Exploring the data</h1>
-<p>To run our topic model, we use the abstracts (<code>abstract_fr</code>) as the main textual input. As previously explained <a href="../../application/stm_title#fig-textual_data">here</a>, abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.</p>
+<p>To run our topic model, we use the French abstracts as the main textual input. They come from the table <code>thesis_text</code>, and we add them to the metadata in the column <code>abstract_fr</code>. As previously explained <a href="../../application/stm_title#fig-textual_data">here</a>, abstracts provide significantly better data than titles for training a topic model; however, they are only available from the early 1980s. Consequently, we limit our analysis to the past four decades. This period also marks a sharp increase in the proportion of female authors, making it particularly relevant for examining gender dynamics in academic publishing.</p>
 <p>Let’s explore the data to analyze the gender distribution in the French Ph.D.&nbsp;dataset. The individuals table includes two distinct variables, <code>gender</code> and <code>gender_expanded</code>, which provide information about the gender of individuals (e.g., authors, supervisors).</p>
 <ul>
 <li>The <code>gender</code> variable contains raw information obtained from the <a href="https://www.idref.fr/">IdRef</a> database.</li>
 <li>The <code>gender_expanded</code> variable is our enhanced version, which imputes missing gender values using French census data.</li>
 </ul>
 <p>More information on these variables can be found in the <a href="../../documentation/french#sec-cleaning-individuals">documentation</a> of the French database available on this website. For this analysis, we will use the <code>gender_expanded</code> variable.</p>
-<p>The <code>gender_expanded</code> variable is derived from the <code>thesis_individual</code> table, whereas our textual data come from the <code>thesis_metadata</code> table. To link these variables, we must use the <code>thesis_edge</code> table, which associates each thesis identifier (<code>thesis_id</code>) with the corresponding entities (<code>entity_id</code>), and so to the author of the thesis.</p>
+<p>The <code>gender_expanded</code> variable is derived from the <code>thesis_individual</code> table, whereas the year of defence comes from the <code>thesis_metadata</code> table. To link these variables, we must use the <code>thesis_edge</code> table, which associates each thesis identifier (<code>thesis_id</code>) with the corresponding entities (<code>entity_id</code>), and so to the author of the thesis.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_metadata.rds"</span>))</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>thesis_individual <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_individual.rds"</span>)) </span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Show sample of each tables for illustration </span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co"># set seed </span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample data from thesis_metadata</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_metadata.rds"</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># The abstracts in each language are in the table `thesis_text`: add the French ones</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>french_abstracts <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_text.rds"</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(text_type <span class="sc">==</span> <span class="st">"abstract"</span>, language <span class="sc">==</span> <span class="st">"fr"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, <span class="at">abstract_fr =</span> text)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>thesis_metadata <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(french_abstracts, <span class="at">by =</span> <span class="st">"thesis_id"</span>)</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>metadata_sample <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, abstract_fr, year_defence) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(abstract_fr)) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">abstract_fr =</span> <span class="fu">str_trunc</span>(abstract_fr, <span class="dv">10</span>)) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>)</span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample data from thesis_individual</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>individual_sample <span class="ot">&lt;-</span> thesis_individual <span class="sc">%&gt;%</span> </span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, entity_name, entity_firstname, gender_expanded) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>)</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert samples to datatables</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>metadata_table <span class="ot">&lt;-</span> <span class="fu">datatable</span>(metadata_sample, <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pageLength =</span> <span class="dv">5</span>,</span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>                                                            <span class="at">searching =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>                                                            <span class="at">lengthChange =</span> <span class="cn">FALSE</span>), <span class="at">caption =</span> <span class="st">" Metadata"</span>)</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>individual_table <span class="ot">&lt;-</span> <span class="fu">datatable</span>(individual_sample, <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pageLength =</span> <span class="dv">5</span>,</span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>                                                        <span class="at">searching =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a>                                                        <span class="at">lengthChange =</span> <span class="cn">FALSE</span>), <span class="at">caption =</span> <span class="st">" Individuals"</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>thesis_individual <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_individual.rds"</span>)) </span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="co"># Show sample of each tables for illustration </span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co"># set seed </span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample data from thesis_metadata</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>metadata_sample <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, abstract_fr, year_defence) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(abstract_fr)) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">abstract_fr =</span> <span class="fu">str_trunc</span>(abstract_fr, <span class="dv">10</span>)) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>)</span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Sample data from thesis_individual</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>individual_sample <span class="ot">&lt;-</span> thesis_individual <span class="sc">%&gt;%</span> </span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, entity_name, entity_firstname, gender_expanded) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_sample</span>(<span class="at">n =</span> <span class="dv">5</span>)</span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Display tables side by side using HTML</span></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a>htmltools<span class="sc">::</span><span class="fu">browsable</span>(</span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>  htmltools<span class="sc">::</span><span class="fu">tagList</span>(</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>    htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"display: flex; gap: 20px;"</span>,</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>      htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"flex: 1;"</span>, metadata_table),</span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>      htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"flex: 1;"</span>, individual_table)</span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>    )</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Join them with edge table</span></span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>thesis_edge <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_data_path, <span class="st">"thesis_edge.rds"</span>))</span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>authors_doc_id <span class="ot">&lt;-</span> thesis_edge <span class="sc">%&gt;%</span></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entity_role <span class="sc">==</span> <span class="st">"author"</span>) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, thesis_id) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>  unique</span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>authors_gender <span class="ot">&lt;-</span> thesis_individual <span class="sc">%&gt;%</span> </span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, entity_name, entity_firstname, gender_expanded)</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a><span class="co"># manage duplicate</span></span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>duplicates <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>   <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(duplicates)) <span class="sc">%&gt;%</span></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>   <span class="fu">group_by</span>(duplicates) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>   <span class="co"># when the line has a duplicate, group and keep the older value</span></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>   <span class="fu">slice_max</span>(year_defence, <span class="at">n =</span> <span class="dv">1</span>, <span class="at">with_ties =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(duplicates)) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>(duplicates)</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="co"># We can now select the relevant variables for our stm</span></span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep relevant columns</span></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, abstract_fr, year_defence) <span class="sc">%&gt;%</span> </span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  <span class="co"># double join to add a gender to each document</span></span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(authors_doc_id, <span class="at">by =</span> <span class="st">"thesis_id"</span>) <span class="sc">%&gt;%</span></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(authors_gender, <span class="at">by =</span> <span class="st">"entity_id"</span>)  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="co"># Convert samples to datatables</span></span>
+<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a>metadata_table <span class="ot">&lt;-</span> <span class="fu">datatable</span>(metadata_sample, <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pageLength =</span> <span class="dv">5</span>,</span>
+<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a>                                                            <span class="at">searching =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a>                                                            <span class="at">lengthChange =</span> <span class="cn">FALSE</span>), <span class="at">caption =</span> <span class="st">" Metadata"</span>)</span>
+<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a>individual_table <span class="ot">&lt;-</span> <span class="fu">datatable</span>(individual_sample, <span class="at">options =</span> <span class="fu">list</span>(<span class="at">pageLength =</span> <span class="dv">5</span>,</span>
+<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a>                                                        <span class="at">searching =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>                                                        <span class="at">lengthChange =</span> <span class="cn">FALSE</span>), <span class="at">caption =</span> <span class="st">" Individuals"</span>)</span>
+<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a><span class="co"># Display tables side by side using HTML</span></span>
+<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a>htmltools<span class="sc">::</span><span class="fu">browsable</span>(</span>
+<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a>  htmltools<span class="sc">::</span><span class="fu">tagList</span>(</span>
+<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a>    htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"display: flex; gap: 20px;"</span>,</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a>      htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"flex: 1;"</span>, metadata_table),</span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a>      htmltools<span class="sc">::</span>tags<span class="sc">$</span><span class="fu">div</span>(<span class="at">style =</span> <span class="st">"flex: 1;"</span>, individual_table)</span>
+<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="co"># Join them with edge table</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>thesis_edge <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(FR_cleaned_tables_path, <span class="st">"thesis_edge.rds"</span>))</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>authors_doc_id <span class="ot">&lt;-</span> thesis_edge <span class="sc">%&gt;%</span></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(entity_role <span class="sc">==</span> <span class="st">"author"</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, thesis_id) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a>  unique</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>authors_gender <span class="ot">&lt;-</span> thesis_individual <span class="sc">%&gt;%</span> </span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(entity_id, entity_name, entity_firstname, gender_expanded)</span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="co"># keep one record per thesis: the most complete one of each group of duplicates</span></span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a>thesis_metadata_no_duplicate <span class="ot">&lt;-</span> thesis_metadata <span class="sc">%&gt;%</span> </span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(preferred_record)</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="co"># We can now select the relevant variables for our stm</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a>data <span class="ot">&lt;-</span> thesis_metadata_no_duplicate <span class="sc">%&gt;%</span> </span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a>  <span class="co"># keep relevant columns</span></span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(thesis_id, abstract_fr, year_defence) <span class="sc">%&gt;%</span> </span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a>  <span class="co"># double join to add a gender to each document</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(authors_doc_id, <span class="at">by =</span> <span class="st">"thesis_id"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(authors_gender, <span class="at">by =</span> <span class="st">"entity_id"</span>)  </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-data" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -434,12 +453,12 @@ Table&nbsp;1: Sample of metadata and individual tables
 <div class="cell-output-display">
 <div style="display: flex; gap: 20px;">
 <div style="flex: 1;">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-595affc4f25ab85bf888" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-595affc4f25ab85bf888">{"x":{"filter":"none","vertical":false,"caption":"<caption> Metadata<\/caption>","data":[["1","2","3","4","5"],["1996LYO22008","1996PA010029","2020LYSE2012","2015PA010028","1997TOU10035"],["Le traf...","Cette t...","Cette t...","Fonds d...","Cette t..."],[1996,1996,2020,2015,1997]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>thesis_id<\/th>\n      <th>abstract_fr<\/th>\n      <th>year_defence<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"searching":false,"lengthChange":false,"columnDefs":[{"className":"dt-right","targets":3},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"thesis_id","targets":1},{"name":"abstract_fr","targets":2},{"name":"year_defence","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-f30d7598595affc4f25a" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-f30d7598595affc4f25a">{"x":{"filter":"none","vertical":false,"caption":"<caption> Metadata<\/caption>","data":[["1","2","3","4","5"],["1996EHES0113","1996MON10039","2019SACLX058","2015CLF10480","2026EHEC0002"],["Le prop...","Le deve...","Les not...","L’agric...","Cette t..."],[1996,1996,2019,2015,2026]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>thesis_id<\/th>\n      <th>abstract_fr<\/th>\n      <th>year_defence<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"searching":false,"lengthChange":false,"columnDefs":[{"className":"dt-right","targets":3},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"thesis_id","targets":1},{"name":"abstract_fr","targets":2},{"name":"year_defence","targets":3}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
 </div>
 <div style="flex: 1;">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-dc62471906a988fdd2a3" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-dc62471906a988fdd2a3">{"x":{"filter":"none","vertical":false,"caption":"<caption> Individuals<\/caption>","data":[["1","2","3","4","5"],["034296530","temp_thesefr_individual_100323","061391654","16890439X","07658819X"],["Scaillet","Bikoumou","Soulage","Guidecoq","Dahrouge"],["Olivier","Philippe","François","Simon","Andraos"],["male","male","male","male","male"]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender_expanded<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"searching":false,"lengthChange":false,"columnDefs":[{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"entity_id","targets":1},{"name":"entity_name","targets":2},{"name":"entity_firstname","targets":3},{"name":"gender_expanded","targets":4}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-b85bf888dc62471906a9" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-b85bf888dc62471906a9">{"x":{"filter":"none","vertical":false,"caption":"<caption> Individuals<\/caption>","data":[["1","2","3","4","5"],["057726051","033423725","231303793","059855924","069323976"],["Pardo","Gresse","Kadom","Pech","Vichutripop"],["Catherine","Carole","Harith","Sophath","Poon"],["female","female","male","male",null]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>entity_id<\/th>\n      <th>entity_name<\/th>\n      <th>entity_firstname<\/th>\n      <th>gender_expanded<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"pageLength":5,"searching":false,"lengthChange":false,"columnDefs":[{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"entity_id","targets":1},{"name":"entity_name","targets":2},{"name":"entity_firstname","targets":3},{"name":"gender_expanded","targets":4}],"order":[],"autoWidth":false,"orderClasses":false}},"evals":[],"jsHooks":[]}</script>
 </div>
 </div>
 </div>
@@ -518,8 +537,8 @@ Table&nbsp;2
 </figcaption>
 <div aria-describedby="tbl-gender_distribution-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<div class="datatables html-widget html-fill-item" id="htmlwidget-4d502a66744b8e1fe96c" style="width:100%;height:auto;"></div>
-<script type="application/json" data-for="htmlwidget-4d502a66744b8e1fe96c">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td><\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"integer\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"1899\" data-max=\"2023\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"integer\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"1\" data-max=\"391\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n<\/tr>","extensions":["Buttons"],"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149","150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176","177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197","198","199","200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221","222","223","224"],["female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male"],[1906,1909,1910,1912,1918,1919,1921,1922,1924,1926,1927,1928,1929,1931,1932,1933,1935,1936,1937,1938,1939,1940,1942,1943,1945,1946,1948,1950,1951,1952,1953,1954,1956,1957,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023],[4,1,1,1,1,1,1,2,1,5,3,1,2,3,3,1,1,1,3,3,2,1,1,3,1,2,3,3,3,3,1,6,3,1,3,4,3,4,6,6,3,5,8,4,5,3,11,7,19,32,39,24,40,53,46,65,75,94,100,82,64,56,57,38,47,40,44,77,65,83,69,111,121,121,123,167,146,141,125,113,108,97,105,142,141,165,147,146,150,141,156,153,144,134,108,104,124,109,52,3,30,32,24,32,31,37,29,41,37,47,56,32,59,26,29,8,5,12,8,21,47,36,54,60,59,58,43,51,34,32,26,33,33,37,33,42,40,29,34,38,15,24,32,25,29,26,23,43,30,30,37,37,31,24,39,24,28,27,30,38,44,27,38,40,48,42,59,59,78,77,84,113,143,178,210,295,258,295,357,368,391,391,368,371,328,330,246,214,181,147,131,144,179,176,187,172,165,236,195,191,245,188,166,210,199,197,193,235,205,203,223,236,206,235,212,203,230,206,208,219,191,214,177,72]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>gender_expanded<\/th>\n      <th>year_defence<\/th>\n      <th>n<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"Blfrtip","buttons":["excel","csv"],"pageLength":10,"columnDefs":[{"className":"dt-right","targets":[2,3]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"gender_expanded","targets":1},{"name":"year_defence","targets":2},{"name":"n","targets":3}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":[],"jsHooks":[]}</script>
+<div class="datatables html-widget html-fill-item" id="htmlwidget-88fdd2a34d502a66744b" style="width:100%;height:auto;"></div>
+<script type="application/json" data-for="htmlwidget-88fdd2a34d502a66744b">{"x":{"filter":"top","vertical":false,"filterHTML":"<tr>\n  <td><\/td>\n  <td data-type=\"character\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"integer\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"1899\" data-max=\"2026\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n  <td data-type=\"integer\" style=\"vertical-align: top;\">\n    <div class=\"form-group has-feedback\" style=\"margin-bottom: auto;\">\n      <input type=\"search\" placeholder=\"All\" class=\"form-control\" style=\"width: 100%;\"/>\n      <span class=\"glyphicon glyphicon-remove-circle form-control-feedback\"><\/span>\n    <\/div>\n    <div style=\"display: none;position: absolute;width: 200px;opacity: 1\">\n      <div data-min=\"1\" data-max=\"397\"><\/div>\n      <span style=\"float: left;\"><\/span>\n      <span style=\"float: right;\"><\/span>\n    <\/div>\n  <\/td>\n<\/tr>","extensions":["Buttons"],"data":[["1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","47","48","49","50","51","52","53","54","55","56","57","58","59","60","61","62","63","64","65","66","67","68","69","70","71","72","73","74","75","76","77","78","79","80","81","82","83","84","85","86","87","88","89","90","91","92","93","94","95","96","97","98","99","100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139","140","141","142","143","144","145","146","147","148","149","150","151","152","153","154","155","156","157","158","159","160","161","162","163","164","165","166","167","168","169","170","171","172","173","174","175","176","177","178","179","180","181","182","183","184","185","186","187","188","189","190","191","192","193","194","195","196","197","198","199","200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221","222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239"],["female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","female","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male","male"],[1906,1908,1909,1910,1912,1918,1919,1921,1922,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,1899,1900,1901,1902,1903,1904,1905,1906,1907,1908,1909,1910,1911,1912,1913,1914,1915,1916,1917,1918,1919,1920,1921,1922,1923,1924,1925,1926,1927,1928,1929,1930,1931,1932,1933,1934,1935,1936,1937,1938,1939,1940,1941,1942,1943,1944,1945,1946,1947,1948,1949,1950,1951,1952,1953,1954,1955,1956,1957,1958,1959,1960,1961,1962,1963,1964,1965,1966,1967,1968,1969,1970,1971,1972,1973,1974,1975,1976,1977,1978,1979,1980,1981,1982,1983,1984,1985,1986,1987,1988,1989,1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026],[4,1,1,2,1,1,1,3,3,2,2,5,2,1,4,1,1,2,4,5,5,5,7,5,5,1,1,1,4,1,3,1,5,2,5,3,6,4,9,2,5,1,3,4,3,7,4,11,8,4,6,8,9,5,4,16,8,22,32,39,22,39,52,48,65,80,94,101,82,66,57,61,37,47,41,43,79,68,85,69,114,122,125,129,172,147,144,126,114,112,100,110,144,146,165,152,151,149,141,156,152,149,137,111,104,128,113,135,135,110,26,7,44,40,45,58,52,50,50,77,68,78,83,53,88,51,37,15,9,16,11,42,53,70,70,76,90,86,75,87,67,63,52,63,61,75,69,87,81,63,63,64,20,44,47,40,42,44,49,63,72,63,84,51,64,49,63,47,46,42,56,42,51,46,60,63,60,69,72,79,94,80,99,123,159,197,219,301,261,296,352,370,397,389,368,372,332,328,251,220,182,151,131,147,179,181,189,174,169,237,202,194,246,192,169,209,202,200,203,237,207,209,227,246,211,238,216,203,235,209,212,224,195,222,196,218,203,159,39]],"container":"<table class=\"display\">\n  <thead>\n    <tr>\n      <th> <\/th>\n      <th>gender_expanded<\/th>\n      <th>year_defence<\/th>\n      <th>n<\/th>\n    <\/tr>\n  <\/thead>\n<\/table>","options":{"dom":"Blfrtip","buttons":["excel","csv"],"pageLength":10,"columnDefs":[{"className":"dt-right","targets":[2,3]},{"orderable":false,"targets":0},{"name":" ","targets":0},{"name":"gender_expanded","targets":1},{"name":"year_defence","targets":2},{"name":"n","targets":3}],"order":[],"autoWidth":false,"orderClasses":false,"orderCellsTop":true}},"evals":[],"jsHooks":[]}</script>
 <p>Gender of theses’ authors per year</p>
 </div>
 </div>
@@ -851,7 +870,7 @@ Figure&nbsp;2: Top 30 topics by prevalence
 <span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="fu">saveRDS</span>(estimate_effect, <span class="fu">here</span>(website_data_path, <span class="st">"estimate_effect.rds"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p><a href="#fig-gender_effect" class="quarto-xref">Figure&nbsp;3</a> presents the significant estimates for the covariate gender_expanded (with a p-value &lt; 0.1). The y-axis represents the topics, while the x-axis shows the effect of being female on the expected topic prevalence. For instance, being a woman increases the prevalence of topic 35 in a document by 0.0077. Given that the average prevalence of topic 35 is around 0.012, this effect accounts for a significant proportion of the topic’s overall prevalence.</p>
+<p><a href="#fig-gender_effect" class="quarto-xref">Figure&nbsp;3</a> presents the significant estimates for the covariate gender_expanded (with a p-value &lt; 0.1). The y-axis represents the topics, while the x-axis shows the effect of being female on the expected topic prevalence. For instance, being a woman increases the prevalence of topic 87 in a document by 0.0086. Given that the average prevalence of topic 87 is around 0.012, this effect accounts for a significant proportion of the topic’s overall prevalence.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Show the code</summary>
@@ -925,14 +944,14 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 </div>
 </div>
 <p>The first obvious conclusion from this analysis is the presence of a strong gender element in the choice of thesis topics. Male authors are more likely to work on theoretical topics, particularly in macroeconomics, whereas female authors are more associated with applied topics, especially in the fields of health, labor, and education.</p>
-<p>Note also that while women tends to work on more applied and empirical issue, the topic 58 about <em>theoretical econometrics</em> is strongly associated to men. This is one of the strength of topic model that is able to differentiate between applied econometric topics and theoretical econometric topics.</p>
+<p>Note also that while women tends to work on more applied and empirical issue, the topic 39 about <em>theoretical econometrics</em> is strongly associated to men. This is one of the strength of topic model that is able to differentiate between applied econometric topics and theoretical econometric topics.</p>
 </section>
 <section id="interactions-between-year-and-gender" class="level2">
 <h2 class="anchored" data-anchor-id="interactions-between-year-and-gender">Interactions between year and gender</h2>
 <p>For a more detailed historical analysis, it is also possible to look for an interaction effect between <code>year_defence</code> and <code>gender_expanded</code> in the regression if you are interested in exploring how gender-based topic choices evolve over time:</p>
 <p><span class="math display">\[ \theta_{d,k} = \beta_0 + \beta_1 * gender_d * year_d + \epsilon_{d,k} \]</span></p>
 <p>For instance, certain topics may have been strongly associated with one gender in the early 1980s before becoming neutral or even dominated by the other gender. Here, the estimate gives, for each value of <code>year_defence</code>, the effect of being female on the expected prevalence of a given topic.</p>
-<p><a href="#fig-regression_interaction" class="quarto-xref">Figure&nbsp;4</a> presents the results of such an analysis. For each <code>year_defence</code> and <code>gender_expanded</code>, we compute the expected topic prevalence of topics 35, 53 and 92. Topics 35 and 53 are examples of topic prevalence strongly associated with women and men, respectively. Topic 92 provides a different pattern: while this topic is generally associated with male authors, it was mostly prevalent in women’s theses until the mid-1990s.</p>
+<p><a href="#fig-regression_interaction" class="quarto-xref">Figure&nbsp;4</a> presents the results of such an analysis. For each <code>year_defence</code> and <code>gender_expanded</code>, we compute the expected topic prevalence of topics 87, 44 and 75. Topics 87 and 44 are examples of topic prevalence strongly associated with women and men, respectively. Topic 75 provides a different pattern: while this topic has been more frequent in men’s theses since the mid-1990s, it was mostly prevalent in women’s theses before.</p>
 <details class="code-fold">
 <summary>Show the code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>corpus_in_stm <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="fu">here</span>(website_data_path, <span class="st">"corpus_in_stm.rds"</span>))</span>
@@ -945,8 +964,8 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">gender_expanded =</span> <span class="fu">relevel</span>(gender_expanded, <span class="at">ref =</span> <span class="st">"male"</span>)</span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>estimate_effect_35 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">35</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>estimate_effect_87 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">87</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
 <span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata =</span> metadata,</span>
 <span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">uncertainty =</span> <span class="st">"None"</span>,</span>
@@ -954,7 +973,7 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  estimate_effect_35,</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>  estimate_effect_87,</span>
 <span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year_defence"</span>,</span>
 <span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"continuous"</span>,</span>
@@ -994,8 +1013,8 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
 <span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">3</span>))</span>
 <span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>estimate_effect_53 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
-<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">53</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>estimate_effect_44 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">44</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
 <span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata =</span> metadata,</span>
 <span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>  <span class="at">uncertainty =</span> <span class="st">"None"</span>,</span>
@@ -1003,7 +1022,7 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
-<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>  estimate_effect_53,</span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>  estimate_effect_44,</span>
 <span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year_defence"</span>,</span>
 <span id="cb8-71"><a href="#cb8-71" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-72"><a href="#cb8-72" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"continuous"</span>,</span>
@@ -1042,8 +1061,8 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-105"><a href="#cb8-105" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">strip.text =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">3</span>))</span>
 <span id="cb8-106"><a href="#cb8-106" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-107"><a href="#cb8-107" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>estimate_effect_92 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
-<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">92</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
+<span id="cb8-108"><a href="#cb8-108" aria-hidden="true" tabindex="-1"></a>estimate_effect_75 <span class="ot">&lt;-</span> <span class="fu">estimateEffect</span>(</span>
+<span id="cb8-109"><a href="#cb8-109" aria-hidden="true" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">75</span>) <span class="sc">~</span> gender_expanded <span class="sc">*</span> <span class="fu">s</span>(year_defence),</span>
 <span id="cb8-110"><a href="#cb8-110" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-111"><a href="#cb8-111" aria-hidden="true" tabindex="-1"></a>  <span class="at">metadata =</span> metadata,</span>
 <span id="cb8-112"><a href="#cb8-112" aria-hidden="true" tabindex="-1"></a>  <span class="at">uncertainty =</span> <span class="st">"None"</span>,</span>
@@ -1051,7 +1070,7 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <span id="cb8-114"><a href="#cb8-114" aria-hidden="true" tabindex="-1"></a>)</span>
 <span id="cb8-115"><a href="#cb8-115" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb8-116"><a href="#cb8-116" aria-hidden="true" tabindex="-1"></a>data_summary <span class="ot">&lt;-</span> tidystm<span class="sc">::</span><span class="fu">extract.estimateEffect</span>(</span>
-<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a>  estimate_effect_92,</span>
+<span id="cb8-117"><a href="#cb8-117" aria-hidden="true" tabindex="-1"></a>  estimate_effect_75,</span>
 <span id="cb8-118"><a href="#cb8-118" aria-hidden="true" tabindex="-1"></a>  <span class="st">"year_defence"</span>,</span>
 <span id="cb8-119"><a href="#cb8-119" aria-hidden="true" tabindex="-1"></a>  stm,</span>
 <span id="cb8-120"><a href="#cb8-120" aria-hidden="true" tabindex="-1"></a>  <span class="at">method =</span> <span class="st">"continuous"</span>,</span>
@@ -1101,10 +1120,10 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <div id="fig-regression_interaction-1" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-regression_interaction-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-regression_interaction-1.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(a): Topic 35"><img src="index_files/figure-html/fig-regression_interaction-1.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
+<a href="index_files/figure-html/fig-regression_interaction-1.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(a): Topic 87"><img src="index_files/figure-html/fig-regression_interaction-1.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-regression_interaction-1-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(a) Topic 35
+(a) Topic 87
 </figcaption>
 </figure>
 </div>
@@ -1115,10 +1134,10 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <div id="fig-regression_interaction-2" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-regression_interaction-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-regression_interaction-2.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(b): Topic 53"><img src="index_files/figure-html/fig-regression_interaction-2.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
+<a href="index_files/figure-html/fig-regression_interaction-2.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(b): Topic 44"><img src="index_files/figure-html/fig-regression_interaction-2.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-regression_interaction-2-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(b) Topic 53
+(b) Topic 44
 </figcaption>
 </figure>
 </div>
@@ -1129,10 +1148,10 @@ Figure&nbsp;3: Estimate effect of being a female author on topic prevalence
 <div id="fig-regression_interaction-3" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-subfloat-fig figure">
 <div aria-describedby="fig-regression_interaction-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-regression_interaction-3.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(c): Topic 92"><img src="index_files/figure-html/fig-regression_interaction-3.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
+<a href="index_files/figure-html/fig-regression_interaction-3.png" class="lightbox" data-gallery="fig-regression_interaction" title="Figure&nbsp;4&nbsp;(c): Topic 75"><img src="index_files/figure-html/fig-regression_interaction-3.png" class="img-fluid figure-img" data-ref-parent="fig-regression_interaction" width="672"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-subfloat-caption quarto-subfloat-fig" id="fig-regression_interaction-3-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-(c) Topic 92
+(c) Topic 75
 </figcaption>
 </figure>
 </div>
@@ -1144,7 +1163,7 @@ Figure&nbsp;4: Regression of prevalence with interaction
 </figcaption>
 </figure>
 </div>
-<p>Interactions are particularly interesting for at least two reasons. First, as shown by topics 35 and 53 in <a href="#fig-regression_interaction" class="quarto-xref">Figure&nbsp;4</a>, gender segregation in the choice of research topics is a very current phenomenon. Second, in the case of Topic 92, interactions allow historical analysis for capturing <em>changes</em> in the gender effect across time. A research area dominated by men today may have been initiated by women in the past, and vice versa.</p>
+<p>Interactions are particularly interesting for at least two reasons. First, as shown by topics 87 and 44 in <a href="#fig-regression_interaction" class="quarto-xref">Figure&nbsp;4</a>, gender segregation in the choice of research topics is a very current phenomenon. Second, in the case of Topic 75, interactions allow historical analysis for capturing <em>changes</em> in the gender effect across time. A research area dominated by men today may have been initiated by women in the past, and vice versa.</p>
 <p>To conclude, while the regression shows clear gender segregation across fields, it does not answer the question of why this segregation occurs. This phenomenon could be explained by various interdependent factors <span class="citation" data-cites="sierminska2022gender iariaGenderGapsAcademia2022">(<a href="#ref-sierminska2022gender" role="doc-biblioref">Sierminska and Oaxaca 2022</a>; <a href="#ref-iariaGenderGapsAcademia2022" role="doc-biblioref">Iaria et al. 2022</a>)</span>. The decision to enter a particular field is “the culmination of a series of earlier decisions” <span class="citation" data-cites="strober1976sex">(<a href="#ref-strober1976sex" role="doc-biblioref">Strober and Reagan 1976</a>: 304)</span> that depend on students’ socialization, preferences, and the existing opportunities or barriers. Fully addressing this question would require more detailed prosopographical data on Ph.D.&nbsp;students, which is beyond the scope of this blog post.</p>
 
 
@@ -1576,7 +1595,7 @@ Strober, Myra H, and Barbara B Reagan. 1976. <span>“Sex Differences in Economi
     </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

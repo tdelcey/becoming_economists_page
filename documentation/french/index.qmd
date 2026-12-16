@@ -2,12 +2,17 @@
 title: "Documentation: the French database"
 author: 
   - name: "Thomas Delcey"
-    affiliation: "Université de Bourgogne"
+    affiliation: "Université Bourgogne Europe, Laboratoire d'économie de Dijon (LEDi); Centre d'économie de la Sorbonne (CES)"
     email: "Thomas.delcey@u-bourgogne.fr"
   - name: "Aurelien Goutsmedt"
     affiliation: "UC Louvain; ICHEC"
     email: "aurelien.goutsmedt[at]uclouvain.be" 
-format: html
+format:
+  html:
+    # Litera sets a serif font on paragraphs only: the items of a list would otherwise be in the sans-serif font
+    include-in-header:
+      text: |
+        <style>main.content li { font-family: Georgia, Cambria, "Times New Roman", Times, serif; }</style>
 page-layout: full
 toc: true
 toc_float: true
@@ -34,6 +39,12 @@ execute:
 #| error: FALSE
  
 source(here::here("paths_and_packages.R"))
+# The documentation describes the tables of version 2.0 (`thesis_text`, `title`...). Until the production run,
+# phd_data holds those of version 1.1: render then from the test tables (PHD_DATA_PATH set to the test copy).
+if (!file.exists(here(FR_cleaned_tables_path, "thesis_text.rds"))) {
+  cli::cli_abort(c("The tables in {.path {FR_cleaned_tables_path}} are those of version 1.x (no {.file thesis_text.rds}).",
+                   "i" = "Render from the tables of version 2.0: set {.envvar PHD_DATA_PATH} to the test copy, or wait for the production run."))
+}
 ```
 
 [![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541426.svg)](https://doi.org/10.5281/zenodo.14541426){fig-align=center}
@@ -42,12 +53,17 @@ source(here::here("paths_and_packages.R"))
 
 This database compiles information on Ph.D. dissertations in economics defended in France since 1900.^[While the focus is on France, both the database and its accompanying documentation are presented in English. This decision reflects its integration into a larger initiative, which seeks to establish a comprehensive global repository of Ph.D. dissertations in economics.]
 
-The French database is implemented as a relational database that integrates multiple interconnected data frames. It is organized around four main components:
+The French database is implemented as a relational database that integrates multiple interconnected data frames. It is organized around seven main components (the name of each table, as published on Zenodo, is given in brackets):
 
-- **Thesis Metadata:** This table contains the core information for each dissertation. Each entry corresponds to a single thesis and includes details such as the title, defense date, abstract, and other relevant metadata.
-- **Edges Data:** This table captures the connections between the other three tables, linking individuals, institutions, and theses. It associates each thesis with the individuals and institutions involved in its production, thereby enabling a synthetized view of these relationships.^[The edges data are provided in two formats: (1) a ready-to-use format with cleaned and standardized information; and (2) a more extensive format that allows for comparison between the original collected data and the results of the cleaning process.] 
-- **Institutions Data:** This table includes information on universities, laboratories, doctoral schools, and other institutions associated with the dissertations. Each entry corresponds to a single institution.
-- **Individual Data:** This table contains information on the individuals involved in the dissertations, including authors, supervisors, and jury members. Each entry corresponds to a single individual.
+- **Thesis Metadata** (`thesis_metadata`): the core information for each dissertation. Each entry corresponds to a single thesis and includes details such as the main title and abstract, defence date, type of thesis, and other relevant metadata.
+- **Texts Data** (`thesis_text`): all the titles and abstracts of the theses, with their language. Each entry corresponds to a single title or abstract.
+- **Edges Data** (`thesis_edge` and `thesis_edge_complete_data`): the connections between theses, individuals and institutions. Each entry associates a thesis with an individual or an institution involved in its production, with its role (author, supervisor, jury member, institution of defence, laboratory...). The edges are given in two tables: `thesis_edge` is ready to use, with the cleaned names and identifiers only; `thesis_edge_complete_data` keeps, next to them, the names and identifiers of the sources and says how each of them was changed (see the principle of no data transformation below, and @sec-edges-complete).
+- **Institutions Data** (`thesis_institution`): universities, faculties, laboratories, doctoral schools, and other institutions associated with the dissertations. Each entry corresponds to a single institution.
+- **Individual Data** (`thesis_individual`): the individuals involved in the dissertations, including authors, supervisors, and jury members. Each entry corresponds to a single individual.
+- **Links Data** (`entity_link`): the identifiers of individuals and institutions in other databases (VIAF, ISNI, ORCID, BnF, etc.), and the identifiers that they had before our cleaning.
+- **Relations Data** (`entity_relation`): the relations recorded in IdRef between an individual or an institution and an organisation. For individuals, these are their affiliations . For institutions, these are their predecessors (the institutions they replaced: the sixth section of the École pratique des hautes études for the École des hautes études en sciences sociales), their successors (the institutions that replaced them: the Université Paris-Panthéon-Assas for the Université Panthéon-Assas), and their units (a faculty, a research centre or an institute that is part of a university, and conversely the university of which a faculty is a unit).
+
+The tables are provided as `.csv` files (`thesis_metadata.csv`, `thesis_text.csv`...) and together in a single [DuckDB](https://duckdb.org/) file (`FR.duckdb`). The file `codebook.csv` describes every column of every table. Two more files, `manual_checks.csv` and `manual_decisions.csv`, list the checks and decisions taken by hand (see @sec-edges-complete).
 
 
 ## Sources 
@@ -68,7 +84,7 @@ These sources are the result of the work of the [ABES](https://abes.fr/l-abes/pr
 
 Our data-building approach focuses on ensuring consistency and quality while preserving the integrity of the original information. We relies on two principles to build this database: 
 
-- **No Data transformation**: Our work primarily involves data collection, categorization, and cleaning. We intentionally minimized transformations, restricting them to only minor and non-impactful adjustments. Specifically, we avoided altering the cell values of the original data, instead encoding any modifications in new columns.^[Exceptions were made for minimal transformations, such as replacing fully uppercase titles and abstracts with standardized capitalization, or correcting errors, such as changing the language of a title or abstract when it was mistakenly assigned.] The complete edges data frame keeps a track of our transformations.
+- **No Data transformation**: Our work primarily involves data collection, categorization, and cleaning. We intentionally minimized transformations, restricting them to only minor and non-impactful adjustments. Specifically, we avoided altering the cell values of the original data, instead encoding any modifications in new columns.^[Exceptions were made for minimal transformations, such as replacing fully uppercase titles and abstracts with standardized capitalization, removing from about 200 titles of theses defended before 1970 the mention of the defence printed on the cover ("… : thèse soutenue le 8 juin 1903", "… : thèse pour le doctorat (sciences politiques et économiques)"), which is not part of the title, or correcting errors, such as changing the language of a title or abstract when it was mistakenly assigned.] This is why the edges are published in two tables: the table `thesis_edge_complete_data` keeps a track of our transformations, with the names and identifiers of the sources (`original_entity_name`, `original_id`...) next to the cleaned ones. For each link, its columns `method` and `method_detail` say whether the value is the one of the source, or was changed by a rule of our scripts or by a decision taken by hand (see @sec-edges-complete). The former identifiers of the individuals and institutions are also kept in the table `entity_link`. Every decision taken by hand is listed in `manual_decisions.csv`, published with the tables.
 
 - **Disambiguation**: We aimed to disambiguate theses and associated entities (individuals and institutions) as thoroughly as possible. Disambiguation involves identifying and distinguishing between entries with similar descriptions. This process is essential to avoid duplicated data or to merge distinct entries. To address this, we assigned a unique identifier to each entity. The identifiers provided by the Agence Bibliographique de l’Enseignement Supérieur (ABES) through IdRef served as our primary source for unique identifiers. In cases where ABES identifiers were unavailable, we generated our own unique identifiers to maintain consistency and accuracy.
 
@@ -76,19 +92,29 @@ Our data-building approach focuses on ensuring consistency and quality while pre
 
 Our database is released under the  [CC-BY-4.0 licence](https://creativecommons.org/licenses/by/4.0/). allowing free access and use by anyone. The data is hosted in a [Zenodo repository](https://doi.org/10.5281/zenodo.14541426). While the database focuses on Ph.D. dissertations in economics and queries sources based on the field of the thesis, the scripts have been designed with flexibility. They can be adapted for other queries involving notably different disciplines.
 
-If you use our data or scripts, please cite the following reference:  "Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541426"
+If you use our data or scripts, please cite the following reference:  "Delcey Thomas, and Aurélien Goutsmedt. (2026). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541426"
 
-```{bibtex}
-#| echo: true
-
+```bibtex
 @article{
   title={Becoming an Economist: A Database of French Economics PhDs},
   author={Delcey, Thomas and Goutsmedt, Aurélien},
   journal={Zenodo},
-  year={2024},
+  year={2026},
   doi={https://doi.org/10.5281/zenodo.14541426}
 }
 ```
+
+## Versions
+
+The database is updated when the sources publish new data, or when we correct or extend it. Each version has its own DOI on Zenodo; the DOI above always points to the latest one. The changes between versions are listed in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/), and the main versions are presented in the [news of the website](https://tdelcey.github.io/becoming_economists_page/news/).
+
+Version 2.0 (December 2026) changes the database in depth for the users of versions 1.0 and 1.1 (see [the presentation of version 2.0](https://tdelcey.github.io/becoming_economists_page/news/french_release_2/)):
+
+- **More theses, better selected.** The theses of the last three years (new release of theses.fr), and about 2,300 theses in economics defended in the faculties of law between 1900 and 1968, which version 1.1 missed (@sec-law-theses). Conversely, about 530 theses in law or in another discipline, and 55 theses defended abroad, are removed.
+- **A new structure.** First, `thesis_metadata` no longer has one column per language for the titles and abstracts (`title_fr`, `title_en`, `title_other`, and the same for abstracts): it keeps only the *main* title and the *main* abstract of each thesis, with their language (`title`, `title_language`, `abstract`, `abstract_language`). The main title is the one in the language of the thesis; when the thesis has no title in its language, it is the French title, otherwise the English one, otherwise a title in another language. The main abstract is chosen in the same way. Second, all the titles and abstracts, main or not, are in a new table, `thesis_text`, with one row per text and its language (@sec-thesis-text): for instance, to work on all the English titles, use `thesis_text` rather than `thesis_metadata`. The information with several values, empty in the `.csv` of the previous versions, is now in single-valued columns (`duplicate_group`, `homonym_group`) and in two new tables, `entity_link` and `entity_relation`. New roles distinguish co-authors, laboratories and partner universities of joint doctorates. The tables are also published as a DuckDB file, with a codebook.
+- **Corrections and traceability.** Better detection of duplicates (with a `preferred_record` for each thesis), more institutions linked to IdRef, identifiers given to persons without one when it is sure to be the same person, and the columns `method` and `method_detail` with the list of the decisions taken by hand.
+
+Scripts written for version 1.x need to be adapted: the changelog gives each column removed and what replaces it.
 
 ::: {.callout-warning}
 
@@ -101,13 +127,13 @@ If you use our code to extract data, it is essential to carefully assess the qua
 
 # Presentation of the tables
 
-## Thesis Metadata
+## Thesis Metadata (`thesis_metadata`)
 
 
 ```{r}
 #| echo: FALSE
 
-thesis_metadata <- readRDS(here(FR_cleaned_data_path, "thesis_metadata.rds"))
+thesis_metadata <- readRDS(here(FR_cleaned_tables_path, "thesis_metadata.rds"))
 
 p_load(DT)
 ```
@@ -119,22 +145,57 @@ The `thesis_metadata` table contains `r ncol(thesis_metadata)` variables:
 - `year_defence`: the year of the thesis defense. Our database covers the period `r min(thesis_metadata$year_defence, na.rm = TRUE)`-`r max(thesis_metadata$year_defence, na.rm = TRUE)`. 
 - `author`: the first name and last name of the author of the thesis.
 - `author_id`: the identifier of the author. If it exists, it is the official "idref" created by the ABES. If not, it is a temporary identifier we have created.
-- `title_fr`: the title of the thesis in French.
-- `title_en`: the title of the thesis in English.
-- `title_other`: the title of the thesis in another language.
-- `abstract_fr`: the abstract of the thesis in French. 
-- `abstract_en`: the abstract of the thesis in English.
-- `abstract_other`: the abstract of the thesis in another language.
+- `title` and `title_language`: the main title of the thesis and its language (ISO 639-1 code: "fr", "en", "es"...). The main title is the one in the language of the thesis. If there is none, it is the French title, then the English one, then any other. The subtitle is separated by " : ". Many titles of theses defended before 1970 end in Sudoc with the mention printed on the cover ("… : thèse soutenue le 8 juin 1903", "… : thèse pour le doctorat"); this final mention is removed (about 200 titles).
+- `abstract` and `abstract_language`: the main abstract of the thesis and its language, chosen in the same way. The other titles and abstracts are in the table `thesis_text` (see @sec-thesis-text).
 - `language` and `language_2` are the languages of the thesis. The variable is harmonized to make the information on language found in Sudoc and These.fr compatible.
 - `institution_thesis_name`: the name of the institution where the thesis was defended. The name is standardized using IdRef preferred name.
 - `institution_thesis_id`: the identifier of the institution where the thesis was defended. If it exists, it is the official "idref" created by the ABES. If not, it is a temporary identifier we have created.
-- `country`: the country where the thesis was defended, i.e. France.  <!-- Cela va servir quand on va merger avec les autres bases de données, donc faut le garder pour la cohérence -->
+- `university_name` and `university_id`: the university of the institution of defence, when this institution is a faculty ("Université de Paris (1896-1968). Faculté de droit et des sciences économiques") or a research centre. They are empty when the institution is itself a university or a school, or when its university is not identified. To count the theses by university, use `university_name` when it is given, and `institution_thesis_name` otherwise.
+- `country`: the country where the thesis was defended. It is always France in this database: the theses defended abroad without a French institution are not included. The theses defended in Algiers until 1962 are registered as French.  <!-- Cela va servir quand on va merger avec les autres bases de données, donc faut le garder pour la cohérence -->
 - `field`: the field of the thesis (such as "Sciences économiques"). The field remains unaltered by our work and can take on a wide range of values, as indicated by the number of distinct entries  (`r n_distinct(thesis_metadata$field)`).
 - `type`: the type of the thesis. Type can take `r n_distinct(thesis_metadata$type)` values: `r unique(thesis_metadata$type)`. All categories are derived from categories found in Sudoc.
 - `accessible`: a binary variable indicating whether the fulltext is accessible or not (data coming only from theses.fr). 
 - `url`: the url of the thesis on [theses.fr](https://theses.fr/) or [Sudoc](https://www.sudoc.fr/) websites
-- `duplicates`: a list of `thesis_id` that indicate duplicated thesis. We identified duplicates but did not remove them to preserve the maximum information from the raw sources. This variable allows users to handle duplicates using their preferred strategy.
+- `duplicate_group`: an identifier shared by all the records of the same thesis, i.e. the first `thesis_id` of the group. It is empty when the thesis has no duplicate. We identified `r n_distinct(thesis_metadata$duplicate_group, na.rm = TRUE)` groups of duplicates (`r sum(!is.na(thesis_metadata$duplicate_group))` records) but did not remove them to preserve the maximum information from the raw sources. This variable allows users to handle duplicates using their preferred strategy.
+- `preferred_record`: `TRUE` for the most complete record of each group of duplicates, and for the theses without duplicate. Keep the lines where `preferred_record` is `TRUE` to have one record per thesis (see @sec-cleaning-metadata).
 
+
+::: {.callout-important #note-former-columns}
+
+### Titles and abstracts: what changed after version 1.1
+
+Until version 1.1, `thesis_metadata` had one column per language for the titles and the abstracts. These six columns no longer exist:
+
+| Former column (`thesis_metadata`) | Where to find it now (`thesis_text`) |
+|:--|:--|
+| `title_fr` | `text_type` is "title" and `language` is "fr" |
+| `title_en` | `text_type` is "title" and `language` is "en" |
+| `title_other` | `text_type` is "title" and `language` is another language, or is empty |
+| `abstract_fr` | `text_type` is "abstract" and `language` is "fr" |
+| `abstract_en` | `text_type` is "abstract" and `language` is "en" |
+| `abstract_other` | `text_type` is "abstract" and `language` is another language, or is empty |
+
+`thesis_metadata` now has four columns instead: `title`, `title_language`, `abstract` and `abstract_language`. They give only the *main* title and the *main* abstract, in the language of the thesis when possible. 
+
+**`title` is therefore not the equivalent of `title_fr`**: it is in English for many recent theses, even when they also have a French title. To work on texts in one language, use `thesis_text`.
+
+We made this change for two reasons: the language of the texts in the columns `title_other` and `abstract_other` was not given, and the same structure can now be used for countries with other languages. 
+
+The following code rebuilds the six former columns:
+
+```{r}
+#| eval: FALSE
+#| echo: TRUE
+
+former_columns <- thesis_text %>% 
+  mutate(language = if_else(language %in% c("fr", "en"), language, "other")) %>% 
+  select(thesis_id, text_type, language, text) %>% 
+  pivot_wider(names_from = c(text_type, language), values_from = text)
+
+thesis_metadata <- thesis_metadata %>% 
+  left_join(former_columns, by = "thesis_id")
+```
+:::
 
 ::: {.callout-note #note-identifiers}
 
@@ -150,21 +211,19 @@ When we were unable to provide an ABES identifiers for a thesis or entity, we cr
 The `language` variables may be important for exploring issues related to the internationalization of economics. However, the raw source data exhibited a notable error rate in the classification of title and abstract languages: French titles were frequently mislabeled as English, and vice versa. To address this issue, we employed language prediction models to correct the misclassified information when possible. For a detailed explanation of the cleaning process, refer to @sec-cleaning-metadata.
 :::
 
-@tbl-metadata shows a sample of the thesis metadata table. The thesis metadata table contains `r nrow(thesis_metadata)` theses. @fig-metadata_distribution shows the distribution of theses over time. 
+@tbl-metadata shows a sample of the `thesis_metadata` table. It contains `r nrow(thesis_metadata)` theses. @fig-metadata_distribution shows the distribution of theses over time. 
 
 
 ```{r}
 #| echo: FALSE
 #| label: tbl-metadata
-#| tbl-cap: "Sample of the metadata table"
+#| tbl-cap: "Sample of the thesis_metadata table"
 
 thesis_metadata %>% 
  # sample random line 
   slice_sample(n = 50) %>% 
-  mutate(abstract_fr = str_trunc(abstract_fr, 50),
-         abstract_en = str_trunc(abstract_en, 50),
-         title_fr = str_trunc(title_fr, 50),
-         title_en = str_trunc(title_en, 50)) %>% 
+  mutate(title = str_trunc(title, 50),
+         abstract = str_trunc(abstract, 50)) %>% 
   DT::datatable(
     rownames = FALSE,
     options = list(
@@ -184,20 +243,37 @@ thesis_metadata %>%
 
 ```{r}
 #| echo: FALSE
+
+# Figures 1 to 3: one bar per year, interactive with ggiraph (the plotly version broke on the website, hence
+# ggiraph). The hover label gives the year and the number of theses (and the category for stacked bars).
+year_breaks <- seq(1900, 2030, by = 10)
+interactive_years <- function(p) {
+  p <- p +
+    scale_x_continuous(breaks = year_breaks, minor_breaks = seq(1900, 2030, by = 5), expand = expansion(mult = 0.005)) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.02))) +
+    theme_minimal(base_size = 16) +
+    theme(legend.position = "bottom")
+  ggiraph::girafe(ggobj = p, width_svg = 14, height_svg = 6,
+                  options = list(ggiraph::opts_hover(css = "fill-opacity:0.6;"),
+                                 ggiraph::opts_tooltip(css = "background:white;padding:4px;border:1px solid grey;"),
+                                 ggiraph::opts_sizing(rescale = TRUE, width = 1),
+                                 ggiraph::opts_toolbar(saveaspng = FALSE)))
+}
+```
+
+```{r}
+#| echo: FALSE
 #| label: fig-metadata_distribution
 #| fig.cap: "Distribution of theses by defense date"
 
 p <- thesis_metadata %>% 
   count(year_defence) %>%
-  mutate(tooltip = glue::glue("Defense date: {year_defence} <br> Number of theses: {n}")) %>% 
-  ggplot(aes(x = year_defence, y = n, text = tooltip)) +
-  geom_col(fill = "#F8766D", position = "stack") +
-  labs(x = "",
-       y = "Number of theses") +
-  theme_minimal() 
+  mutate(tooltip = str_c("Year: ", year_defence, "<br>Number of theses: ", n)) %>% 
+  ggplot(aes(x = year_defence, y = n)) +
+  ggiraph::geom_col_interactive(aes(tooltip = tooltip, data_id = year_defence), fill = "#F8766D", width = 1) +
+  labs(x = NULL, y = "Number of theses")
 
-print(p)
-
+interactive_years(p)
 ```
 
 ### Distribution of theses by type 
@@ -207,19 +283,14 @@ print(p)
 #| label: fig-metadata_distribution_type
 #| fig.cap: "Distribution of theses by defence date and type of thesis"
 
-
 p <- thesis_metadata %>% 
   count(year_defence, type) %>%
-  mutate(tooltip = glue::glue("Defense date: {year_defence} <br> Type: {type} <br> Number of theses: {n}")) %>%
-  ggplot(aes(x = year_defence, y = n, fill = type, text = tooltip)) +
-  geom_col(position = "stack") +
-  labs(x = "",
-       y = "Number of theses",
-       fill = "Type of thesis") +
-  theme_minimal() 
+  mutate(tooltip = str_c("Year: ", year_defence, "<br>Type: ", type, "<br>Number of theses: ", n)) %>%
+  ggplot(aes(x = year_defence, y = n, fill = type)) +
+  ggiraph::geom_col_interactive(aes(tooltip = tooltip, data_id = str_c(year_defence, type)), width = 1) +
+  labs(x = NULL, y = "Number of theses", fill = "Type of thesis")
 
-
-print(p)
+interactive_years(p)
 ```
 
 
@@ -231,20 +302,14 @@ print(p)
 #| fig.cap: "Distribution of theses by the availability of abstracts"
 
 p <- thesis_metadata %>% 
-  # is na yes, if full na in abstract fr, abstract end and other 
-  mutate(accessible = ifelse(is.na(abstract_fr) & is.na(abstract_en) & is.na(abstract_other), "No", "Yes")) %>%
+  mutate(accessible = ifelse(is.na(abstract), "No", "Yes")) %>%
   count(accessible, year_defence) %>%
-  mutate(tooltip = glue::glue("Accessible: {accessible} <br> Date of defence: {year_defence} <br> Number of theses: {n}")) %>% 
-  ggplot(aes(x = year_defence, y = n, fill = factor(accessible), text = tooltip)) +
-  geom_col(position = "stack") +
-  labs(x = "",
-       y = "Number of theses",
-       fill = "Accessible") +
-  theme_minimal()
+  mutate(tooltip = str_c("Year: ", year_defence, "<br>Abstract: ", accessible, "<br>Number of theses: ", n)) %>% 
+  ggplot(aes(x = year_defence, y = n, fill = accessible)) +
+  ggiraph::geom_col_interactive(aes(tooltip = tooltip, data_id = str_c(year_defence, accessible)), width = 1) +
+  labs(x = NULL, y = "Number of theses", fill = "Abstract available")
 
-print(p)
-
-
+interactive_years(p)
 ```
 :::
 
@@ -262,20 +327,51 @@ The French education system lacked a standardized Ph.D. system between the early
 The practice of providing abstracts started in the 1980s. Prior to this period, abstracts were missing (see @fig-metadata_accessible).
 :::
 
-## Edges
+## Titles and abstracts (`thesis_text`) {#sec-thesis-text}
 
 ```{r}
 #| echo: FALSE
 
-thesis_edge <- readRDS(here(FR_cleaned_data_path, "thesis_edge.rds")) %>% ungroup
+thesis_text <- readRDS(here(FR_cleaned_tables_path, "thesis_text.rds"))
+```
+
+Many theses have a title and an abstract in several languages. The table `thesis_text` gives one line per text: `r sum(thesis_text$text_type == "title")` titles and `r sum(thesis_text$text_type == "abstract")` abstracts. Its structure does not depend on the languages used in a country. It has five columns:
+
+- `thesis_id`: the identifier of the thesis (the same as in `thesis_metadata`).
+- `text_type`: "title" or "abstract".
+- `language`: the language of the text (ISO 639-1 code). It is empty when the language is unknown, or has no such code (a few texts in Creole and Miskitu).
+- `text`: the title or the abstract.
+- `main`: `TRUE` for the main title and the main abstract, which are also in `thesis_metadata`, and `FALSE` for the others.
+
+For instance, to work on all the abstracts in French, whatever the language of the thesis, keep the lines where `text_type` is "abstract" and `language` is "fr".
+
+```{r}
+#| echo: FALSE
+#| label: tbl-text
+#| tbl-cap: "Number of titles and abstracts by language"
+
+thesis_text %>% 
+  mutate(language = coalesce(language, "unknown")) %>% 
+  count(language, text_type) %>% 
+  pivot_wider(names_from = text_type, values_from = n, values_fill = 0) %>% 
+  arrange(desc(title)) %>% 
+  knitr::kable()
+```
+
+## Edges (`thesis_edge`)
+
+```{r}
+#| echo: FALSE
+
+thesis_edge <- readRDS(here(FR_cleaned_tables_path, "thesis_edge.rds")) %>% ungroup
 ```
 
 
-Each line in the `thesis_edge` table represents a unique edge between a thesis and an entity. We define an _entity_ as any individual or institution involved in the thesis. The edge table has five `r ncol(thesis_edge)` columns:  
+Each line in the `thesis_edge` table represents a unique edge between a thesis and an entity. We define an _entity_ as any individual or institution involved in the thesis. The table has `r ncol(thesis_edge)` columns:  
 
-- `thesis_id`: the identifier of a thesis (the same as in thesis_metadata). In the edge table, a `thesis_id` can have several edges. A `thesis_id` has _at least_ two edges: the author and the institution where the thesis was defended.   
+- `thesis_id`: the identifier of a thesis (the same as in `thesis_metadata`). In `thesis_edge`, a `thesis_id` can have several edges. A `thesis_id` has _at least_ two edges: the author and the institution where the thesis was defended.   
 - `entity_id`: the identifier of an entity. If it exists, it is the official "idref", an unique identifiers created by the ABES (see [https://www.idref.fr/](https://www.idref.fr/)). If not, it is a temporary identifier we have created following the strategy we used for `thesis_id`.
-- `entity_role`: the role of the entity. An individual, for example, may serve as an author, supervisor, referee, president, or jury member. In addition to identifying the primary institution where the Ph.D. was defended, the `entity_role` variable may include supplementary information we collected, such as affiliations with other institutions, laboratories, or doctoral schools (the organizations responsible for overseeing doctoral programs in French universities). This detailed information primarily applies to theses recorded in theses.fr after 1985. For data sourced from Sudoc, the value "etablissements_soutenance_from_info" of `entity_role` may provide additional information regarding the institutions associated with the thesis.
+- `entity_role`: the role of the entity. An individual, for example, may serve as an author, supervisor, referee, president, or jury member. In addition to identifying the primary institution where the Ph.D. was defended, the `entity_role` variable may include supplementary information we collected, such as affiliations with other institutions, laboratories, or doctoral schools (the organizations responsible for overseeing doctoral programs in French universities). This detailed information primarily applies to theses recorded in theses.fr after 1985. For data sourced from Sudoc, the value "institution_defence_from_info" of `entity_role` may provide additional information regarding the institutions associated with the thesis. For joint doctorates (*cotutelles*) recorded in theses.fr, the partner university has the role "institution_cotutelle", and the institution of defence the role "institution_defence". When a thesis has several authors, the first one has the role "author" and the others "coauthor". The laboratories have the role "laboratory"; the other research partners (companies, public agencies...) have the role "research_partner".
 - `entity_name`: The name of the entity. It is derived from the preferred name in the official IdRef notice, or from raw information when the entity has no IdRef. See @sec-cleaning-institutions and  @sec-cleaning-individuals for more information about names standardization.  
 - `entity_firstname`, the first name of the individual. Coded as missing value when the entity is an institution. 
 
@@ -286,13 +382,13 @@ Each line in the `thesis_edge` table represents a unique edge between a thesis a
 Through the [https://www.idref.fr/](https://www.idref.fr/) platform, the ABES assigns unique identifiers to institutions and individuals involved in research in France. This system provides valuable information about entities, such as their dates of existence and the various names used to refer to entities. For example, see the entry for the former [University of Paris](https://www.idref.fr/034526110) that split after 1968. We scrapped those information to enrich our institution and individual tables (see @sec-idref).
 :::
 
-@tbl-edges shows a sample of the thesis edge table. We identify `r nrow(thesis_edge)` edges in total. @fig-individual-role shows the distribution of individuals by role. @fig-individual-institution shows the distribution of individuals for the top institutions.
+@tbl-edges shows a sample of the `thesis_edge` table. We identify `r nrow(thesis_edge)` edges in total. @fig-individual-role shows the distribution of individuals by role. @fig-individual-institution shows the distribution of individuals for the top institutions.
 
 
 ```{r}
 #| echo: false
 #| label: tbl-edges
-#| tbl-cap: "Sample of the edges table"
+#| tbl-cap: "Sample of the thesis_edge table"
 
 set.seed(12345)
 ids_random <- sample(thesis_edge$thesis_id %>% unique(), 10)
@@ -362,28 +458,39 @@ print(p)
 ```
 :::
 
-Note that the two figures represent the raw count of observations in the edge table and do not account for thesis duplicates. For example, to determine the exact number of theses published by the Université Paris I Panthéon-Sorbonne, it is necessary to first address duplicates in the metadata tables. This can be achieved by merging entries identified as duplicates using the `duplicates` column.
+Note that the two figures represent the raw count of observations in `thesis_edge` and do not account for thesis duplicates. For example, to determine the exact number of theses published by the Université Paris I Panthéon-Sorbonne, it is necessary to first address duplicates in the metadata tables. This can be achieved by merging entries identified as duplicates using the `duplicate_group` column.
 
-### Complete Edges Data
+### Complete Edges Data (`thesis_edge_complete_data`) {#sec-edges-complete}
 
 ```{r}
 #| echo: FALSE
-thesis_edge_complete <- readRDS(here(FR_cleaned_data_path, "thesis_edge_complete_data.rds")) %>% ungroup
+thesis_edge_complete <- readRDS(here(FR_cleaned_tables_path, "thesis_edge_complete_data.rds")) %>% ungroup
 ```
 
 The `thesis_edge_complete_data` allows the comparison between original data as collected on theses.fr and sudoc with the results of our cleaning process. In addition to the columns of `thesis_edge`, we have `r ncol(thesis_edge_complete) - ncol(thesis_edge)` additional columns:
 
-- `original_id`: the original identifier of the entity in the raw data. This allows to see how temporary identifiers for institutions have been cleaned to find the official idref.
+- `original_id`: the identifier of the entity before cleaning: the IdRef given by the source, or the temporary identifier we built when the source gives none. Comparing it with `entity_id` shows which identifiers were changed.
+- `method`: how `entity_id` was obtained from `original_id`, or how the row itself was obtained when we corrected a record of the source (an author named on the title page but missing from the fields of the record, a second "author" who is in fact the supervisor, an institution given only in the title). We change the data of the sources as little as possible, and say when and how we do. Five values, common to all the countries of the project:
+    - `none`: the identifier is the one of the source;
+    - `authority`: the reference database itself changed it (for instance an IdRef record merged by the ABES into another one);
+    - `rule`: a written rule of our scripts, applied to all the records it fits (for instance the name of an institution matched with its IdRef record, or the identifier of a namesake given by the criteria described in @sec-cleaning-individuals);
+    - `manual`: a decision taken by hand for this record (lists checked one by one, decisions of the authors);
+    - `model`: a label given by a language model (not used in the edges of the French database).
+- `method_detail`: the script and the rule or list that changed the identifier or the row, for instance "cleaning_institutions: exact_names", "cleaning_sudoc: author_corrections" or "attributing_homonyms: same university". When two steps changed the row (an author added by hand, then given the IdRef of a namesake), both are given, separated by "; ", and `method` is the one of the last step. It is empty when `method` is `none`.
+
+    Every decision taken by hand (pairs of records settled as duplicates or not, labels of law theses corrected, identifiers given to namesakes, records corrected) is listed, with the question asked, the person who answered, the date and the records concerned, by [documenting_manual_checks.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/documenting_manual_checks.R). This list also says whether each decision is found in the final tables. It is published with the tables: `manual_checks.csv` describes each check (question, judge, date, number of records read, outcome), `manual_decisions.csv` gives one row per decision (columns in the codebook). The judge is given as "authors" when one of us decided, and as the model otherwise.
+
+    When new data are added, the cases that no decision covers yet (new pairs of possible duplicates, new namesakes, new law titles without a label) are not decided by the scripts: [preparing_manual_checks.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/preparing_manual_checks.R) writes them in pages to be checked by hand, and the pipeline says how many are left. The decisions taken on these pages are added to the lists above at the next run.
 - `original_entity_name`: the name of the entity as in the original raw data.
 - `original_entity_firstname`: the first name of the individual as in the original data source.
-- `source`: the source of the data. It can be "thesesfr" or "sudoc".
+- `source`: the source of the data. It can be "thesesfr", "sudoc", or "thesesfr | sudoc" when both give the link. Each link then appears once, with the original name given by theses.fr.
 
-@tbl-edges-complete shows a sample of the additional information contained in the `thesis_edge_complete` table.
+@tbl-edges-complete shows a sample of the additional information contained in the `thesis_edge_complete_data` table.
 
 ```{r}
 #| echo: FALSE
 #| label: tbl-edges-complete
-#| tbl-cap: "Sample of the thesis institution table"
+#| tbl-cap: "Sample of the thesis_edge_complete_data table"
 set.seed(123)
 ids_random <- sample(thesis_edge_complete$thesis_id %>% unique(), 3)
 
@@ -400,37 +507,28 @@ thesis_edge_complete %>%
   DT::formatStyle(columns = colnames(.), fontSize = '50%')
 ```
 
-## Institutions 
+## Institutions (`thesis_institution`)
 
 ```{r}
 #| echo: FALSE
-thesis_institution <- readRDS(here(FR_cleaned_data_path, "thesis_institution.rds")) %>% ungroup
+thesis_institution <- readRDS(here(FR_cleaned_tables_path, "thesis_institution.rds")) %>% ungroup
 ```
 
-In the `thesis_institution` table, each line represents a unique institution. Institutions are the universities, laboratories, doctoral schools, and other institutions associated with the theses. The table contains `r nrow(thesis_institution)` institutions and `r ncol(thesis_institution)` variables. It consists of two core variables: 
+In the `thesis_institution` table, each line represents a unique institution. Institutions are the universities, laboratories, doctoral schools, and other institutions associated with the theses. The table contains `r nrow(thesis_institution)` institutions and `r ncol(thesis_institution)` variables. It has two core variables: 
 
 - `entity_id`: the unique identifier of the entity (here the institution).
 - `entity_name`: the name of the entity. When an IdRef exists, the `entity_name` comes from the `pref_name` variable of the IdRef database.
-- `old_id` : the list of the temporary identifiers of the entity that has been merged with the `entity_id` (see @sec-cleaning-institutions for details on the cleaning process).
 
 The other variables are additional information on the institutions scrapped on [IdRef](https://www.idref.fr/):
 
 - `url`: the IdRef url of the entity.
-- `other_labels`: other labels of the entity.
+- `other_labels`: other labels of the entity. Several values are separated by " | ".
 - `date_of_birth`: the date of creation of the entity.
 - `date_of_death`: the date of disappearance of the entity.
-- `information`: additional information on the entity.
-- `replaced_idref`: the identifier of the entity that replaced the entity.
-- `predecessor`: the predecessor of the entity.
-- `predecessor_idref`: the identifier of the predecessor of the entity.
-- `successor`: the successor of the entity.
-- `successor_idref`: the identifier of the successor of the entity.
-- `subordinated`: list of the entities subordinated to the entity.
-- `subordinated_idref`: list of the identifiers of the entities subordinated to the entity.
-- `unit_of`: the entities to which the entity in question is a unit of.
-- `unit_of_idref`: the identifier of the entities to which the entity in question is unit of.
-- `other_link`: other links of the entity.
+- `information`: additional information on the entity. Several values are separated by " | ".
 - `country_name`: the country of the entity.
+
+The relations between institutions (predecessors, successors, units) are in the `entity_relation` table (see @sec-entity-relation). The identifiers of the institutions in other databases, and the identifiers that they had before our cleaning, are in the `entity_link` table (see @sec-entity-link).
 
 ::: {#warning-homonyms .callout-warning}
 
@@ -444,7 +542,7 @@ An essential aspect of our work involved associating institutions without an IdR
 ```{r}
 #| echo: FALSE
 #| label: tbl-institution
-#| tbl-cap: "Sample of the thesis institution table"
+#| tbl-cap: "Sample of the thesis_institution table"
 
 set.seed(198909)
 
@@ -463,15 +561,15 @@ thesis_institution %>%
 ```
 
 
-## Individuals
+## Individuals (`thesis_individual`)
 
 ```{r}
 #| echo: FALSE
-thesis_individual <- readRDS(here(FR_cleaned_data_path, "thesis_individual.rds"))
+thesis_individual <- readRDS(here(FR_cleaned_tables_path, "thesis_individual.rds"))
 ```
 
 
-In the individuals table, each line represents a unique individual. Individual are the authors, supervisors and other jury members associated with the theses. The table contains `r nrow(thesis_individual)` individuals and `r ncol(thesis_individual)` variables: 
+In the `thesis_individual` table, each line represents a unique individual. Individual are the authors, supervisors and other jury members associated with the theses. The table contains `r nrow(thesis_individual)` individuals and `r ncol(thesis_individual)` variables: 
 
 - `entity_id`: the unique identifier of the individual.
 - `entity_name`: the family name of the individual.
@@ -483,27 +581,27 @@ The other variables are additional information on the individual provided by the
 
 - `birth`: the birth date of the individual.
 - `country_name`: the country name of the individual.
-- `information`: additional information on the individual.
-- `organization`: a list of organizations in which the individual worked.
-- `last_date_org`: the last dates recorded for which the individual was still a member of these organizations
-- `start_date_org`: the starting dates for each organization in which the individual worked.
-- `end_date_org`: the ending dates for each organization in which the individual worked.
-- `other_link`: a list of link to relevant online repository pages of the individual.
-- `homonym_of`: a list of the `entity_id` of the individual's homonyms (see @sec-cleaning-individuals for details). 
+- `information`: additional information on the individual. Several values are separated by " | ".
+
+The last variable is built by us:
+
+- `homonym_group`: an identifier shared by all the individuals with the same name, i.e. the first `entity_id` of the group. It is empty when no other individual has the same name (see @sec-cleaning-individuals for details).
+
+The organisations in which the individual worked are in the `entity_relation` table (see @sec-entity-relation), and the identifiers of the individual in other databases are in the `entity_link` table (see @sec-entity-link).
 
 ::: {#warning-homonyms .callout-warning}
 
-### Handling missing identifiers for individuals with `homonym_of` 
+### Handling missing identifiers for individuals with `homonym_group` 
 
-Disambiguating individual entities, when IdRef identifiers were missing, proved more challenging than disambiguating institutions. For example, it is relatively straightforward to determine that the strings "Université Paris I" and "Université Paris I Panthéon-Sorbonne" refer to the same institution. In contrast, identifying whether "Robert Martin," who authored a Ph.D. in 1985, is the same individual as "Robert Martin," who supervised a Ph.D. in 2022, is far less certain. To assist users in identifying potential matches between individuals, the variable `homonym_of` highlights cases where two records may represent the same individual. For further details on the methodology, refer to @sec-cleaning-individuals. 
+Disambiguating individual entities, when IdRef identifiers were missing, proved more challenging than disambiguating institutions. For example, it is relatively straightforward to determine that the strings "Université Paris I" and "Université Paris I Panthéon-Sorbonne" refer to the same institution. In contrast, identifying whether "Robert Martin," who authored a Ph.D. in 1985, is the same individual as "Robert Martin," who supervised a Ph.D. in 2022, is far less certain. To assist users in identifying potential matches between individuals, the variable `homonym_group` highlights cases where two records may represent the same individual. For further details on the methodology, refer to @sec-cleaning-individuals. 
 ::: 
 
-@tbl-individual shows a sample of the thesis metadata table.
+@tbl-individual shows a sample of the `thesis_individual` table.
 
 ```{r}
 #| echo: FALSE
 #| label: tbl-individual
-#| tbl-cap: "Sample of the thesis individual table"
+#| tbl-cap: "Sample of the thesis_individual table"
 
 thesis_individual %>% 
   mutate(information = str_trunc(information, 70)) %>% 
@@ -530,23 +628,19 @@ thesis_individual %>%
 
 
 p <- thesis_individual %>%
-  mutate(gender_expanded = ifelse(is.na(gender_expanded), "Unknown", gender_expanded)) %>% 
-  mutate(total = n()) %>% 
-  add_count(gender_expanded) %>% 
-  reframe(percentage = n/total*100,
-          tooltip = glue::glue("Gender: {gender_expanded} <br> Number of theses: {n} <br> {round(percentage, 2)}%"),
-          gender_expanded) %>%
-  unique %>% 
-  ggplot(aes(x = gender_expanded, y = percentage, text = tooltip)) +
+  mutate(gender_expanded = if_else(is.na(gender_expanded), "Unknown", gender_expanded)) %>% 
+  count(gender_expanded) %>% 
+  mutate(share = n / sum(n),
+         label = str_c(scales::percent(share, accuracy = 0.1), "\n(", scales::comma(n), ")")) %>% 
+  ggplot(aes(x = gender_expanded, y = share)) +
   geom_col(fill = "skyblue") +
-  labs(y = "",
-       x = "Gender Expanded") + 
-  theme_minimal() 
+  geom_text(aes(label = label), vjust = -0.3, size = 5) +
+  scale_y_continuous(labels = scales::label_percent(), expand = expansion(mult = c(0, 0.15))) +
+  labs(y = "Share of individuals",
+       x = "Gender (gender_expanded)") + 
+  theme_minimal(base_size = 16) 
 
 print(p)
-  
-  
-  
 ```
 
 ### Country
@@ -576,12 +670,88 @@ thesis_individual %>%
 ::: 
 
 
+## Links to other databases (`entity_link`) {#sec-entity-link}
+
+```{r}
+#| echo: FALSE
+entity_link <- readRDS(here(FR_cleaned_tables_path, "entity_link.rds"))
+```
+
+An individual or an institution can have many identifiers in other databases. The `entity_link` table lists them: each line is one identifier of one entity, so that an entity has as many lines as identifiers. The table contains `r nrow(entity_link)` identifiers for `r n_distinct(entity_link$entity_id)` entities (both individuals and institutions) and `r ncol(entity_link)` variables:
+
+- `entity_id`: the identifier of the individual or institution.
+- `source`: the database to which the identifier belongs (see @tbl-link-sources).
+- `identifier`: the identifier of the entity in this database.
+- `url`: the link given by IdRef. It is empty for former identifiers.
+- `origin`: where we found the link: "idref" for the IdRef record of the entity, "econthesis" for our own cleaning.
+- `method` and `method_detail`: how the link was obtained, with the same values as in `thesis_edge_complete_data` (see @sec-edges-complete or the codebook). The links given by IdRef have the method `none`, the former IdRef numbers merged by the ABES `authority`, and the temporary identifiers replaced by our cleaning `rule` or `manual`.
+
+Two values of `source` are not external databases, but identifiers that an entity no longer uses:
+
+- `temporary_id`: a temporary identifier that we replaced by an IdRef (see @sec-cleaning-institutions for details on the cleaning process).
+- `idref_former`: a former IdRef of the same institution. The ABES sometimes finds two records for one institution. It then removes one of them, and its identifier redirects to the record that is kept. For instance, 028066235 was an identifier of the Banque de France, and now redirects to 026360128. In this case, `entity_id` is the current identifier (026360128) and `identifier` the former one (028066235). This is useful to match our data with older sources that use the former identifier. An institution that follows another one (for instance after a merger of universities) is a different case: it is recorded as a "successor" in the `entity_relation` table (see @sec-entity-relation).
+
+```{r}
+#| echo: FALSE
+#| label: tbl-link-sources
+#| tbl-cap: "Number of identifiers by database"
+
+entity_link %>%
+  mutate(entity = ifelse(entity_id %in% thesis_institution$entity_id, "Institutions", "Individuals")) %>%
+  count(source, entity) %>%
+  pivot_wider(names_from = entity, values_from = n, values_fill = 0) %>%
+  arrange(desc(Individuals + Institutions)) %>%
+  knitr::kable()
+```
+
+## Relations between entities (`entity_relation`) {#sec-entity-relation}
+
+```{r}
+#| echo: FALSE
+entity_relation <- readRDS(here(FR_cleaned_tables_path, "entity_relation.rds"))
+```
+
+The `entity_relation` table gathers the relations between an entity and an organisation recorded in IdRef. Each line is one relation between an entity (`entity_id`) and a target (`target_id` and `target_name`). The table contains `r nrow(entity_relation)` relations and `r ncol(entity_relation)` variables:
+
+- `entity_id`: the identifier of the individual or institution.
+- `relation`: the type of relation (see @tbl-relations).
+- `target_id`: the IdRef of the target. 
+- `target_name`: the name of the target.
+- `start_date` and `end_date`: the dates of start and end of an affiliation, when IdRef gives them (`r sum(!is.na(entity_relation$start_date))` and `r sum(!is.na(entity_relation$end_date))` affiliations).
+- `last_date`: the last date at which an affiliation is attested (`r sum(!is.na(entity_relation$last_date))` affiliations). It does not mean that the affiliation ended at this date. An affiliation never has both a `last_date` and a start or end date.
+- `origin`: where we found the relation ("idref" for all relations in this version).
+
+```{r}
+#| echo: FALSE
+#| label: tbl-relations
+#| tbl-cap: "Types of relations"
+
+tribble(
+  ~ relation, ~ Meaning,
+  "affiliation", "The individual works or worked in the target",
+  "predecessor", "The target came before the institution",
+  "successor", "The target came after the institution",
+  "subordinated", "The target is a unit of the institution",
+  "unit_of", "The institution is a unit of the target"
+) %>%
+  left_join(count(entity_relation, relation, name = "Number"), by = "relation") %>%
+  rename(Relation = relation) %>%
+  knitr::kable()
+```
+
+::: {.callout-warning}
+
+### Targets of the relations
+
+IdRef gives only the name of the organisations to which individuals are affiliated: `target_id` is always empty for affiliations. For the other relations, `target_id` is always filled, but `r round(100 * mean(!(na.omit(entity_relation$target_id) %in% thesis_institution$entity_id)))`% of these relations have a target without line in `thesis_institution`, because it is not linked to any thesis of the database.
+:::
+
 # Data collection and cleaning process
 
 This section outlines our strategy for constructing the database, which is divided into two main steps:
 
 - **Scraping:** The first step consists of scraping data from the three main sources: Theses.fr, Sudoc, and IdRef. 
-- **Cleaning:** The second step entails processing and cleaning the raw data files to generate five relational tables.
+- **Cleaning:** The second step entails processing and cleaning the raw data files to generate the relational tables.
 
 The `R` code is available in the following [Codeberg repository](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R). The following diagram illustrates the relationships between each script. If you encounter any errors or have questions regarding the data or the codes, please submit an [issue](https://codeberg.org/tdelcey/becoming_economists/issues). 
 
@@ -607,6 +777,7 @@ digraph project_dag {
  cleaning_institutions [label = 'cleaning_institutions.R', shape = box, style = filled, fillcolor = lightyellow, URL = 'https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/cleaning_institutions.R']
  cleaning_individuals [label = 'cleaning_individuals.R', shape = box, style = filled, fillcolor = lightyellow, URL = 'https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/cleaning_individuals.R']
  cleaning_edges [label = 'cleaning_edges.R', shape = box, style = filled, fillcolor = lightyellow, URL = 'https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/cleaning_edges.R']
+ creating_entity_tables [label = 'creating_entity_tables.R', shape = box, style = filled, fillcolor = lightyellow, URL = 'https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/creating_entity_tables.R']
  adding_columns [label = 'adding_columns_metadata.R', shape = box, style = filled, fillcolor = lightyellow, URL = 'https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/adding_columns_metadata.R']
  
  # Define edges
@@ -624,6 +795,8 @@ digraph project_dag {
  cleaning_institutions -> cleaning_edges
  cleaning_individuals -> cleaning_edges
  cleaning_edges -> adding_columns
+ cleaning_institutions -> creating_entity_tables
+ cleaning_individuals -> creating_entity_tables
 }
 ")
 
@@ -633,35 +806,47 @@ digraph project_dag {
 
 ### theses.fr
 
-Theses records are registered in [theses.fr](https://theses.fr/) since 1985. Theses.fr data are also stored on [data.gouv.fr](https://www.data.gouv.fr/fr/datasets/theses-soutenues-en-france-depuis-1985/#/resources) website. They can be downloaded directly at this [URL](https://www.data.gouv.fr/fr/datasets/r/eb06a4f5-a9f1-4775-8226-33425c933272). The set of data we downloaded dated back from January 2024. The [downloading_theses_fr.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/downloading_theses_fr.R) script allows to download the `.csv` on data.gouv and to compress and store it in `.rds` format. 
+Theses records are registered in [theses.fr](https://theses.fr/) since 1985. Theses.fr data are also stored on [data.gouv.fr](https://www.data.gouv.fr/fr/datasets/theses-soutenues-en-france-depuis-1985/#/resources) website. They can be downloaded directly at this [URL](https://www.data.gouv.fr/fr/datasets/r/eb06a4f5-a9f1-4775-8226-33425c933272). The data we use come from the release of November 2026, which includes theses defended until 2026 (the most recent ones are not all registered yet). The previous versions of our database (until version 1.1) used the release of January 2024. The [downloading_theses_fr.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/downloading_theses_fr.R) script downloads the `.csv` from data.gouv, checks that the file is complete and that its structure has not changed, and stores it in `.rds` format. 
+
+When a new release is integrated, the [comparing_versions.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/comparing_versions.R) script compares the new database with the previous one, thesis by thesis. It lists the theses added or removed, and the information changed for the theses present in both. The identifier of a thesis (NNT) is sometimes corrected by the ABES: the script recognises these theses from their author, title and year.
+
+A new release can also lose information. In November 2026, some titles and abstracts had become empty, and 40 theses in economics were no longer in the file, although they had been defended. The script [recovering_previous_release.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/recovering_previous_release.R) keeps the titles and abstracts of the previous release when the new one gives none. It also keeps the 35 missing theses that still have a record in Sudoc: their `url` is the address of this record, as their page on theses.fr no longer exists. The other five are no longer in the database. We do not know for certain why these theses were withdrawn. For 21 of the 35, the Sudoc record no longer contains the number and the description of the thesis, which may explain why theses.fr no longer recognises it.
+
+The main changes are summarised in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/).
 
 ### Sudoc 
 
 ```{r}
 urls_econ <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_economics_1900-1985.rds")))
 urls_law <- readRDS(here(FR_sudoc_raw_data_path, glue("sudoc_urls_law_1900-1968.rds")))
+law_selection <- readRDS(here(FR_sudoc_intermediate_data_path, "law_theses_selection.rds"))
+n_selection <- \(...) format(nrow(filter(law_selection, ...)), big.mark = ",")
+# Number of added theses not in economics for a given share (estimate of the hand check on 150 titles)
+n_added_out <- \(share) round(share * nrow(filter(law_selection, group == "new", kept)))
 ```
 
-We systematically collect metadata on French theses archived in the [Sudoc](https://www.sudoc.fr/) database, focusing on theses in economics. To identify theses in economics, we employ a dual-query approach:
+We collect the theses archived in the [Sudoc](https://www.sudoc.fr/) database whose discipline (the field "Note de thèse") points to economics or to law. Until the 1960s, economics was taught in the faculties of law, and most theses in economics of that period are registered as law theses. We use three searches, which overlap:^[Sudoc's search is case-insensitive and disregards accents: "econo*" finds "économie" as well as "Economique".]
 
-- In the main query, we search for theses with a term beginning with "econo" in the "Note de Thèse" field, which specifies the discipline of the thesis.^[This RegEx captures terms such as "économie" and "Economique" because Sudoc's search function is case-insensitive and disregards accents.] The search is restricted to the period from 1900 to 1985, as theses from subsequent years are systematically cataloged in [Theses.fr](https://theses.fr/). [Here is the query](https://www.sudoc.abes.fr/cbs//DB=2.1/SET=28/TTL=10/CMD?ACT=SRCHM&MATCFILTER=Y&MATCSET=Y&NOSCAN=Y&PARSE_MNEMONICS=N&PARSE_OPWORDS=N&PARSE_OLDSETS=N&IMPLAND=Y&ACT0=SRCHA&screen_mode=Recherche&IKT0=63&TRM0=econo*&ACT1=-&IKT1=63&TRM1=&ACT2=%2B&IKT2=63&TRM2=&ACT3=%2B&IKT3=4&TRM3=&SRT=YOP&ADI_TAA=&ADI_LND=fr&ADI_JVU=1900-1985&ADI_MAT=Y&ILN_DEP_BIB=DEP&NOT_USED_ADI_BIB=+) allowing to retrieve `r cat(length(urls_econ))` thesis records.
+- *Economics, 1900--1985*: the theses with a word beginning with "econo" in their discipline. After 1985, theses are catalogued in [theses.fr](https://theses.fr/). [Query](https://www.sudoc.abes.fr/cbs//DB=2.1/SET=28/TTL=10/CMD?ACT=SRCHM&MATCFILTER=Y&MATCSET=Y&NOSCAN=Y&PARSE_MNEMONICS=N&PARSE_OPWORDS=N&PARSE_OLDSETS=N&IMPLAND=Y&ACT0=SRCHA&screen_mode=Recherche&IKT0=63&TRM0=econo*&ACT1=-&IKT1=63&TRM1=&ACT2=%2B&IKT2=63&TRM2=&ACT3=%2B&IKT3=4&TRM3=&SRT=YOP&ADI_TAA=&ADI_LND=fr&ADI_JVU=1900-1985&ADI_MAT=Y&ILN_DEP_BIB=DEP&NOT_USED_ADI_BIB=+): `r format(length(urls_econ), big.mark = ",")` records.
+- *Law with economics in the title, 1900--1968*: the theses with "droit" in their discipline and a word beginning with "econo" in their title. [Query](https://www.sudoc.abes.fr/cbs//DB=2.1/SET=31/TTL=1/CMD?ACT=SRCHM&MATCFILTER=Y&MATCSET=Y&NOSCAN=Y&PARSE_MNEMONICS=N&PARSE_OPWORDS=N&PARSE_OLDSETS=N&IMPLAND=Y&ACT0=SRCHA&screen_mode=Recherche&IKT0=63&TRM0=droit&ACT1=*&IKT1=4&TRM1=econo*&ACT2=%2B&IKT2=63&TRM2=&ACT3=%2B&IKT3=1016&TRM3=&SRT=YOP&ADI_TAA=&ADI_LND=fr&ADI_JVU=1900-1968&ADI_MAT=Y&ILN_DEP_BIB=DEP&NOT_USED_ADI_BIB=+): `r format(length(urls_law), big.mark = ",")` records.
+- *All law and economics, 1900--1968*: many theses in economics registered in law have no word beginning with "econo" in their title ("La dette publique égyptienne"). We therefore collect all the theses with "droit" or "econo" in their discipline for this period, with the [SRU service of Sudoc](https://www.sudoc.abes.fr/cbs/sru/) ([scraping_sudoc_sru.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_sru.R)). This wide search includes the two targeted ones for 1900--1968, and adds `r n_selection(group == "new")` records. Most of them are real law theses: the selection is described in @sec-law-theses.
 
-- One issue specific to French history is that economic research was predominantly conducted within law faculties until the 1960s. Consequently, in a second query, we focus on theses where the term "droit" (law) appears in the field "Note de Thèse" and a word beginning with "econo" is present in the title. This search is restricted to the period 1900–1968, aiming to identify theses classified as law theses prior to 1968 that likely pertain to economics. [Here is the query](https://www.sudoc.abes.fr/cbs//DB=2.1/SET=31/TTL=1/CMD?ACT=SRCHM&MATCFILTER=Y&MATCSET=Y&NOSCAN=Y&PARSE_MNEMONICS=N&PARSE_OPWORDS=N&PARSE_OLDSETS=N&IMPLAND=Y&ACT0=SRCHA&screen_mode=Recherche&IKT0=63&TRM0=droit&ACT1=*&IKT1=4&TRM1=econo*&ACT2=%2B&IKT2=63&TRM2=&ACT3=%2B&IKT3=1016&TRM3=&SRT=YOP&ADI_TAA=&ADI_LND=fr&ADI_JVU=1900-1968&ADI_MAT=Y&ILN_DEP_BIB=DEP&NOT_USED_ADI_BIB=+), allowing to retrieve `r cat(length(urls_law))` thesis records.
+"econo" and "droit" may also be found in the name of the faculty ("Faculté de droit et des sciences économiques") and not in the discipline. The law theses collected in this way are removed at the cleaning stage (see @sec-law-theses).
 
 The [scraping_sudoc_id.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_id.R) collects the thesis records URLs. Then, the [scraping_sudoc_api.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_api.R) allows to query the [Sudoc API](https://api.gouv.fr/documentation/api-sudoc) to retrieve structured metadata for each thesis, including information such as title, author, defence date, abstract, supervisor and other relevant details. These metadata are stored in an `.xml` file, which we then parse to extract the relevant information.^[The structure of the `.xml` used by the ABES is explained [here](https://documentation.abes.fr/sudoc/manuels/administration/aidewebservices/index.html#Sudoc MarcXML).]
 
 ::: {.callout-note}
-[scraping_sudoc_api.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_api.R) utilizes parallel processing to accelerate data collection. It is designed with robust error and exception handling, ensuring efficient and reliable data retrieval. Moreover, the script is highly adaptable and can be easily used for other query types. 
+The records were collected in December 2026 (December 2024 for the first collection of the two targeted searches). The script downloads the records one by one, keeps them unchanged, and then extracts the information. Eighteen records have been deleted from Sudoc since 2024: we keep the information collected at that time.
 ::: 
 
 ### IdRef {#sec-idref}
 
-We utilize the IdRef identifiers collected from Sudoc and These.fr to retrieve additional information about entities, such as date of birth, gender, last known institutions, institutions' preferred and alternate names, and years of existence. The scripts [scraping_idref_person.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_idref_person.R) and [scraping_idref_institution.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_idref_institution.R) use the IdRef identifiers as input to query the [IdRef API](https://www.idref.fr/) and organize the retrieved information into structured tables.
+We utilize the IdRef identifiers collected from Sudoc and These.fr to retrieve additional information about entities, such as date of birth, gender, last known institutions, institutions' preferred and alternate names, and years of existence. The scripts [scraping_idref_person.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_idref_person.R) and [scraping_idref_institution.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_idref_institution.R) use the IdRef identifiers as input to query the [IdRef API](https://www.idref.fr/) and organize the retrieved information into structured tables. The records of institutions are collected again at each new release of theses.fr, as universities merge or change name. The records of individuals were all collected again in December 2026. Some information can disappear from IdRef: 779 persons no longer had a link to the catalogue of the Bibliothèque nationale de France (BnF). We keep the previous link, as it is still valid.
 
 
 ## Cleaning
 
-This section outlines the data cleaning process. Starting with the raw sources, we clean and harmonize the data to enable seamless merging of the two datasets, Sudoc and theses.fr. Following this, we construct our five data tables.
+This section outlines the data cleaning process. Starting with the raw sources, we clean and harmonize the data to enable seamless merging of the two datasets, Sudoc and theses.fr. Following this, we construct our data tables.
 
 
 ### Sudoc
@@ -676,10 +861,10 @@ The script handles duplicate identifiers, which fall into two categories:
 Most of the column of the final data are created here from the raw data. Two variables deserves a particular attention:
 
 
-1. `year_defence`: 
-    - For some theses, multiple defense dates are retrieved for a single observation (line). In such cases, the earliest date is selected, as it is more likely to correspond to the original, unfinished thesis.
-    - When dates differ significantly, manual checks are performed.
-    - Anomalous dates outside the query range (1899–1985) are cleaned to maintain consistency.
+1. `year_defence`:
+    - We extract the year from the defence date. When the date field contains no year, we take it from the description of the thesis.
+    - When a record has several years, we keep the earliest one, which is more likely to be the year of the defence than that of a later publication. If the earliest year falls outside 1899--1985 (the period of our query), we keep the latest one instead: this corrects typing errors such as 1822 for 1922.
+    - The script flags the dates that remain outside this period and the records whose years differ by more than three. They are not changed automatically.
 
 
 2. `type`:
@@ -691,6 +876,119 @@ Most of the column of the final data are created here from the raw data. Two var
 The value "Thèse" of the `Type` variable is default value when we cannot identify a specific type of thesis.
 :::
 
+The records without discipline are kept: the free description of the thesis then replaces the discipline ("Thèse. Droit. Paris. 1950").
+
+**Co-authors.** A few theses were written by two or three persons (`r n_distinct(thesis_edge$thesis_id[thesis_edge$entity_role == "coauthor"])` theses in the database, most of them defended in the 1970s). Sudoc registers them as authors of the same record. As for theses.fr (see below), the first one has the role "author" in `thesis_edge` and the others the role "coauthor". But Sudoc sometimes gives the role of author by mistake to the supervisor, or even to the subject of the thesis ("La spécification de Hendry"). We therefore keep a second author only if the title page, as transcribed in Sudoc, names this person before "sous la direction de". A few cases were settled by hand: three second authors are in fact the supervisor and receive this role, and four are kept as co-authors although the title page spells their name differently or describes a collective work. The other second authors given by Sudoc (six) are not used.
+
+#### Theses in law or in economics? {#sec-law-theses}
+
+Economics was taught in the faculties of law until the 1960s, and many theses in economics are registered with the discipline "Droit". Which ones are in economics? There is no clear border between the two disciplines, and we do not try to draw one. As economics grew inside the faculties of law, French economists of the time often studied subjects close to law, and many theses combine both approaches. "Le prélèvement extraordinaire sur le capital en France et à l'étranger : étude de législation et d'économie comparées" and "La crise industrielle et l'intervention de l'État en Hongrie : étude économique et juridique" are, for instance, in the database.
+
+Any selection is therefore a trade-off: a broad one adds theses in law, a strict one misses theses in economics. In doubtful cases, we lean towards caution and leave the thesis out. "La concurrence déloyale" and "L'organisation professionnelle de l'industrie horlogère en France et en Suisse" are left out, for instance, as their main subject is the legal framework of an economic activity. For the same reason, we consider that tax law and labour law are not economics.
+
+**Theses of 1900--1968 in Sudoc.** A thesis whose discipline is economics ("Sciences économiques", "Économie politique"...) is kept. For the others (law, mixed disciplines, no discipline), the script [selecting_law_theses.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/selecting_law_theses.R) decides. The records found only by the wide search go through three steps:
+
+1. *Doctoral theses defended in France.* We remove the theses in another language or defended in a foreign university (mostly German and Swiss), the dissertations of other diplomas ("Diplôme d'études supérieures", business schools), and the later editions of a thesis that we already have. Among the others, a thesis with the discipline "Sciences économiques" (or a similar one, such as "Économie politique") is kept without looking at its title. This is not the case for the mixed disciplines, "Sciences politiques et économiques" (a degree of the faculties of law, which also covered public law) and "Sciences économiques et sociales": their title decides, as for the theses in law.
+2. *Words of the title.* A thesis goes on to the third step if its discipline mentions economics, or if its title contains a word of the vocabulary of economics (money, banking, prices, industry, etc.) and no word of the vocabulary of law ("jurisprudence", "contrat", "régime", "fiscal", etc.). This step removes `r n_selection(reason == "words of the title")` records.
+3. *Reading of the title.* Words are not enough: "Le développement des partis politiques en Syrie" passes the second step. Each remaining title was therefore read by a language model (Claude Haiku), with written instructions that define what a thesis in economics is. The model saw only the title, the subject headings and the year. We keep the theses whose main subject is economics, and leave out those on the law of an economic question ("Le régime juridique de la société d'économie mixte"), on management or accounting, and all the doubtful cases.
+
+The records found by the targeted searches already have a word beginning with "econo" in their title or their discipline: they go directly to the third step, unless their discipline is economics. "Économique" in a title does not make a thesis in economics ("La responsabilité des services publics économiques"). Many of these records were published in version 1.1 of the database: for them, we are less strict, so as not to remove a published thesis on a doubt. The doubtful ones are kept, and the list of the theses to be removed was read a second time by a more advanced model (Claude Opus), then by one of the authors (see below). @fig-law-selection summarises the process.
+
+```{r}
+#| label: fig-law-selection
+#| fig-cap: "Selection of the theses in economics among the Sudoc records of 1900--1968 whose discipline is not economics"
+# Selection of selecting_law_theses.R, with the number of records at each step (law_selection, read above).
+# The counts include the corrections by hand, as they are stored with the labels.
+not_a_thesis <- c("foreign language", "foreign university", "other diploma")
+counts <- list(
+  new = n_selection(group == "new"),
+  not_thesis = n_selection(group == "new", reason %in% not_a_thesis | str_starts(reason, "later edition")),
+  degree = n_selection(group == "new", kept, degree_in_economics),
+  words = n_selection(reason == "words of the title"),
+  new_kept = n_selection(group == "new", kept),
+  read_out = n_selection(group == "new", str_starts(reason, "label")),
+  old = n_selection(group != "new"),
+  old_kept = n_selection(group != "new", kept),
+  old_out = n_selection(group != "new", !kept)
+)
+DiagrammeR::grViz(glue(.open = "<<", .close = ">>", "
+digraph law_selection {
+ graph [layout = dot, rankdir = TB, nodesep = 0.4, fontname = Helvetica]
+ node [shape = box, style = 'rounded,filled', fontname = Helvetica, fontsize = 11, fillcolor = white]
+ edge [fontname = Helvetica, fontsize = 10]
+
+ new [label = '<<counts$new>> records found only by the wide search\\n(“droit” or “econo” in the discipline, 1900-1968)', fillcolor = lightblue]
+ old [label = '<<counts$old>> records of the targeted searches\\nwhose discipline is not economics', fillcolor = lightblue]
+ step1 [label = '1. A doctoral thesis defended in France?']
+ degree [label = 'Degree in economics?\\n(“Sciences économiques”, “Économie politique”...)']
+ step2 [label = '2. Discipline or words of the title\\npointing to economics?']
+ step3 [label = '3. Title read by a language model:\\nis its main subject economics?']
+ out1 [label = 'Left out: <<counts$not_thesis>>\\n(foreign language or university,\\nother diploma, later edition)', fillcolor = gray90]
+ out2 [label = 'Left out: <<counts$words>>', fillcolor = gray90]
+ out3 [label = 'Left out: <<counts$read_out>> of the wide search,\\n<<counts$old_out>> of the targeted searches', fillcolor = gray90]
+ kept [label = 'Kept: <<counts$new_kept>> of the wide search\\n(<<counts$degree>> without reading the title),\\n<<counts$old_kept>> of the targeted searches', fillcolor = palegreen]
+ check [label = 'Checked by one of the authors:\\na random sample of the theses kept\\nfrom the wide search, all the theses\\nof version 1.1 removed', shape = note, style = filled, fillcolor = lightyellow]
+
+ new -> step1
+ step1 -> out1 [label = ' no']
+ step1 -> degree [label = ' yes']
+ degree -> kept [label = ' yes: title not read']
+ degree -> step2 [label = ' no']
+ step2 -> out2 [label = ' no']
+ step2 -> step3 [label = ' yes']
+ old -> step3 [label = ' published in version 1.1:\\ndoubtful cases kept,\\nremovals read again']
+ step3 -> out3 [label = ' no or doubtful']
+ step3 -> kept [label = ' yes']
+ kept -> check [style = dashed, arrowhead = none]
+ out3 -> check [style = dashed, arrowhead = none]
+ {rank = same; out3; kept}
+}
+"))
+```
+
+**Checked by hand.** A language model can make mistakes, and the share of its mistakes cannot be guessed: it has to be measured. One of the authors therefore checked the selection, without seeing the labels of the model, so that the model could not influence the judgement:
+
+- *Theses kept from the wide search.* Are they really in economics? Reading the `r n_selection(group == "new", kept)` titles was not possible, so we measured the share of mistakes on a random sample of 150 of them. One of the authors labelled them, with the same instructions and the same four labels as the model. 148 of the 150 are in economics, one is `economics_adjacent` and one `unsure`. The share of theses in economics among all these theses is therefore close to 98.7%: given the size of the sample, it lies between 95.3% and 99.8% with a confidence of 95%. In other words, among the `r n_selection(group == "new", kept)` theses, about `r n_added_out(0.013)` are probably not clearly in economics, and very likely between `r n_added_out(0.002)` and `r n_added_out(0.047)`.
+- *Theses of version 1.1 removed.* Removing a thesis from a published database is more serious than not adding one: these theses were all read. One of the authors read the list of all the theses of version 1.1 concerned by the selection, removed or kept, and disagreed with 45 decisions: 37 theses are put back and 8 are removed. These corrections are in `law_theses_labels.csv`; the other corrections come from Claude Opus.
+
+**Can this selection be reproduced?** The first two steps are rules: they always give the same result. The third one is a judgement, and the model may give another label to some titles in a second reading. This is why the model is never used when the database is built: the labels were produced once, in December 2026, and are stored with the raw data. With these files, the scripts always give the same database.
+
+The labels are published with the database, in two files:
+
+- `law_theses_labels.csv` gives, for each of the 5,591 titles read, the label, the reason for it, the model that gave it, the correction if there is one, and whether the thesis is in the database;
+- `law_theses_rubric.md` contains the written instructions, with the definition of the four labels (`economics`, `economics_adjacent`, `not_economics` and `unsure`).
+
+The selection can thus be checked, and made wider or narrower: the file also contains the titles that we left out. If you find a mistake, please tell us.
+
+::: {.callout-warning}
+## Coverage before 1969
+
+The number of theses in economics before 1969 is still underestimated. A thesis with a vague title, or with a title that mentions a law, is missing even if it is in economics. This selection should be kept in mind when comparing the number of theses before and after 1969.
+:::
+
+**Theses defended abroad.** Sudoc also describes theses of foreign universities, held by French libraries. We keep only those in which a French institution takes part, for instance in a joint supervision. A few records that are not theses (a course published by "Les Cours de droit") are removed by hand, and six records whose author is named only on the title page, or with another role, get their author by hand (see `cleaning_sudoc.R`).
+
+**Other theses.** In theses.fr, and in Sudoc after 1968, we collect only the theses whose discipline mentions economics: theses in law alone are not in our data. But some of these disciplines also mention law ("Droit et économie du développement", "Droit et sciences économiques"), or mention economics only in the name of the faculty ("Droit. Faculté de droit et des sciences économiques"), which is never taken into account.
+
+We follow a convention. Before 1968, economics had no faculty of its own and was taught in the faculties of law, so a thesis registered in law may be in economics, and we read its title (see above). After 1968, the discipline decides:
+
+- the branches of law that mention economics ("Droit économique", "Droit public économique", "Droit international économique", "Droit de l'économie") are law, even when the subject is close to economics: "Les investissements étrangers en France de 1962 à 1978", in "Droit économique", is left out;
+- a double discipline that names economics ("Droit et économie du développement") is kept, except "Droit et économie de la santé", which covers mostly theses in pharmacy. Any other discipline that mentions law ("Droit", "Droit public") is law, whatever the title of the thesis.
+
+The rules are in [helper_functions.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/helper_functions.R) (`is_economics_thesis()` and `is_law_field_not_economics()`).
+
+::: {.callout-note}
+## What changed from version 1.1
+
+The selection described above is that of version 2.0. Compared with version 1.1:
+
+- **Law theses of 1900--1968.** Version 1.1 contained only the theses of the two targeted searches, and kept a law thesis if its title had a word beginning with "econom" or a word of the vocabulary of economics. The wide search and the reading of the titles add `r n_selection(group == "new", kept)` theses and remove `r n_selection(in_database, !kept)` theses of version 1.1.
+- **Records without discipline.** 424 Sudoc theses without discipline were left out by mistake; they are now included, except those in law.
+- **Theses defended abroad.** 55 theses defended abroad (mostly in Geneva and Lausanne), without a French institution, are removed.
+- **Law theses after 1968.** The theses of "Droit économique" and similar branches of law were already removed from theses.fr, but not from Sudoc: 13 theses of 1978--1985 are removed. A thesis whose discipline mentions law without naming economics was kept if its title pointed to economics: 6 theses kept in this way are removed ("Les industries industrialisantes et l'intégration économique régionale", 1969, in "Droit").
+- **"Droit et économie du tourisme".** This discipline was removed from theses.fr but kept in Sudoc; the two theses of theses.fr are now kept too.
+:::
+
 Note that the value of `Language` are also standardized to align with ISO conventions, ensuring compatibility with theses.fr data. 
 
 The final dataset is divided into four tables that constitute the relational database: metadata, edge, individual, and institution. For entities without official identifiers, temporary IDs are generated to enable future identification and disambiguation. Temporary identifiers are under the format `temp_X_Y`, X representing the source of the original information (either "sudoc" or "thesesfr") and Y the type of record, followed by a hash of the record that keeps the identifier stable across versions (see "Temporary identifiers" above).
@@ -699,9 +997,11 @@ The final dataset is divided into four tables that constitute the relational dat
 
 The [cleaning_thesesfr.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/cleaning_thesesfr.R) script focuses on cleaning and structuring metadata for theses related to economics, extracted from the theses.fr database. The methodology closely parallels the approach used for Sudoc: assessing data quality, standardizing raw data, and preparing the dataset for integration with Sudoc data.
 
-A specific challenge addressed in this script involves filtering out theses that were incorrectly classified as economics-related in the query results. After resolving this issue, the script applies the same steps as those used for Sudoc data, including the categorization and harmonization of variables, to ensure consistency and facilitate merging.
+A specific challenge addressed in this script involves filtering out theses that were incorrectly classified as economics-related in the query results. We keep the theses whose discipline contains "econom" or "économ", and remove a list of disciplines that are not economics, such as economic geography or the branches of law that mention economics (see @sec-law-theses). The demography theses registered as "Sciences économiques. Démographie économique" are kept, and so are those registered as "Droit et économie du tourisme". The theses in law and economics follow the same rule as in Sudoc (see @sec-law-theses). After resolving this issue, the script applies the same steps as those used for Sudoc data, including the categorization and harmonization of variables, to ensure consistency and facilitate merging.
 
 As with the Sudoc data, temporary IDs are generated for entities lacking official identifiers from IdRef. These temporary IDs support future identification and disambiguation efforts.
+
+The release of November 2026 gives new information. Some theses have several authors: the first one has the role "author", the others "coauthor". It also distinguishes the type of the research partners, which we use to give their own role to the laboratories. The titles in languages other than French and English are now given by language: we keep one of them, with its language.
 
 ### Merging 
 
@@ -713,11 +1013,24 @@ The script [cleaning_metadata.R](https://codeberg.org/tdelcey/becoming_economist
 
 1. **Language detection:** To ensure consistency across metadata about titles and abstracts, the script employs the [cld3](https://docs.ropensci.org/cld3/reference/cld3.html) [@R-cld3] and [fastText](https://mlampros.github.io/fastText/articles/language_identification.html) [@fastText2016b] models for robust language identification.  Key tasks include:
     - Verifying that titles and abstracts in French and English fields contain text in the correct languages. Discrepancies are resolved by reassigning text to appropriate fields.
-    - Missing French or English titles and abstracts are supplemented using auxiliary columns from the scraped data  (`title_other` and `abstract_other`) when relevant. 
+    - Missing French or English titles and abstracts are supplemented with the texts that the sources give in another field, when they are in fact in French or English.
     - Titles and abstracts in full uppercase are converted to sentence case to enhance readability.
     - Placeholder text, irrelevant symbols, and uninformative entries are removed, with such entries replaced by missing values (NA).
+    - At the end of the cleaning, the texts are gathered in the table `thesis_text`, with their language, and the main title and the main abstract are added to `thesis_metadata` (see @sec-thesis-text).
 
-2. **Duplicates:** Duplicated thesis records are a common issue, arising from cross-database redundancy (the same thesis may appear in both Sudoc and theses.fr) and intra-database redundancy (a thesis may be registered multiple times by different institutions within a single database). To address this, we developed a duplicates detection algorithm. The core of the process involves grouping titles by authors and comparing all possible title pairs within each group. We use the [Optimal String Alignment (OSA)](https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance#Optimal_string_alignment_distance) distance as the primary metric for these comparisons. OSA estimates the number of operations (insertions, deletions, substitutions, and adjacent character transpositions) needed to align two strings. This method is implemented using the `stringdist` [package](https://CRAN.R-project.org/package=stringdist) [@stringdist2014]. We adjust the distance measure by the number of character in the title. Each potential duplicate is manually reviewed. In alignment with the project's overall approach, we do not remove duplicates but instead flag them in a new column, `duplicates`. @tbl-duplicates provides an example of distinct theses in the sources that we flagged as duplicates.
+2. **Duplicates:** Duplicated thesis records are a common issue, arising from cross-database redundancy (the same thesis may appear in both Sudoc and theses.fr) and intra-database redundancy (a thesis may be registered multiple times by different institutions within a single database). To address this, we developed a duplicates detection algorithm. The core of the process involves grouping titles by authors and comparing all possible title pairs within each group. We use the [Optimal String Alignment (OSA)](https://en.wikipedia.org/wiki/Damerau%E2%80%93Levenshtein_distance#Optimal_string_alignment_distance) distance as the primary metric for these comparisons. OSA estimates the number of operations (insertions, deletions, substitutions, and adjacent character transpositions) needed to align two strings. This method is implemented using the `stringdist` [package](https://CRAN.R-project.org/package=stringdist) [@stringdist2014]. We adjust the distance measure by the number of character in the title. Two records with close titles are not considered as duplicates if the years of defence differ and more than 42% of the title changes, or if the theses were defended three years apart or more with different titles: these are usually two theses by the same author, such as a *thèse de 3e cycle* followed by a *thèse d'État* on a close subject.
+
+    These comparisons need the same surname in both records. But the same author can be registered with two spellings ("Savel Radulescu" and "Savel Radulesco"), or with a maiden name and a married name. Two records with nearly the same title, defended at most one year apart, are therefore also in the same group if the full names of the authors are similar (at least 60% with the OSA distance), or if all the words of one name are in the other.
+
+    The same doctorate could also be defended with several documents: a main thesis and a complementary one (*thèse complémentaire*), or a set of works for a *thèse d'État*. The sources give one record per document. Since there was one defence, we consider these records as the same thesis. Two records with the same author (surname and first name) and the same year are therefore in the same group if one title is the beginning of the other, or if one of them is a *thèse d'État*, a complementary thesis or a thesis on works, and the other one too or of unknown type. A *thèse de 3e cycle* and a *thèse d'État* remain two theses, as they are two degrees. The texts of these documents are different: to study all the texts, and not only to count the theses, keep all the records.
+
+    Finally, the title and the subtitle can be swapped from one record to the other ("Une expérience d'économie dirigée : la meunerie française" and "La Meunerie française : une expérience d'économie dirigée"): neither the beginning of the titles nor their edit distance is close. For the records of the same author (same surname and full first name), at most one year apart, we compare the sets of significant words of the titles (articles and prepositions removed). Two records are the same thesis if they share at least 60% of their words (shared words divided by all the words of the two titles), unless one is a *thèse de 3e cycle* and the other a *thèse d'État* (two degrees). All the pairs above this threshold were duplicates when read by eye in December 2026. The pairs between 40% and 60% mix duplicates and different works of the same author. They were read one by one by one of the authors (December 2026): all 30 were the same thesis, and the decisions are kept in `raw_data/FR/duplicate_decisions.csv`, read by the script.
+
+    The same comparison of words also catches titles written in another way when the name of the author is misprinted ("Henri Ruhlmann" and "Henri Rulhmann"), written with or without a space ("Omar El Badri", "Omar Elbadri"), or given in part ("Chantal Boulle", "Chantal Boulle Barbieux"). We follow the rule of the US database for names, made stricter because an automatic merge must never be wrong. Two surnames are close if they are the same once spaces and hyphens are removed, if they are one operation apart (OSA distance) and have at least four letters, two operations apart and at least seven letters, or if all the words of one are in the other. The first names must be given in both records and be the same, one operation apart, or one the initial of the other ("L." and "Lucienne"): two different full first names are never the same person, even when the surnames are nearly the same ("Siwar Khelifa" and "Suzanna Khalifa"). The titles must share at least 60% of their significant words, at most one year apart, and not be a *thèse de 3e cycle* and a *thèse d'État*. The pairs that miss one condition (a first name missing or different, or 40 to 60% of shared words) are not grouped by the rule: they are read one by one, and the decisions go to the same file. In December 2026, the rule grouped 32 pairs, all read and found right; of the 8 doubtful pairs read by one of the authors, 7 were the same thesis (the eighth: two persons with close names, "Siwar Khelifa" and "Suzanna Khalifa").
+
+     In alignment with the project's overall approach, we do not remove duplicates but instead flag them in a new column, `duplicate_group`. If a record A is a duplicate of B, and B a duplicate of C, the three records are in the same group. @tbl-duplicates provides an example of distinct theses in the sources that we flagged as duplicates.
+
+3. **Preferred record:** In each group of duplicates, one record has the value `TRUE` in the column `preferred_record`. We choose it with the following criteria, in this order: (1) the record describes the main document, and not a complementary thesis or a volume of annexes; (2) the supervisor is known; (3) the year is known; (4) the thesis has an official number; (5) the record gives more information (IdRef of the author, supervisor and institution, discipline, discipline in economics, precise type of thesis, faculty, abstract, jury); (6) for equal records, the title has its accents, then the record comes from theses.fr. We do not combine the records: the information missing in the preferred record may be given by another record of the group. This choice is made in [adding_columns_metadata.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/adding_columns_metadata.R).
 
 ```{r}
 #| echo: FALSE
@@ -726,8 +1039,7 @@ The script [cleaning_metadata.R](https://codeberg.org/tdelcey/becoming_economist
 
 
 thesis_metadata %>% 
-  filter(!is.na(duplicates)) %>% 
-  filter(thesis_id %in% duplicates[[7]]) %>% 
+  filter(duplicate_group == unique(na.omit(duplicate_group))[7]) %>% 
   DT::datatable(
     rownames = FALSE,
     options = list(
@@ -749,8 +1061,32 @@ Institution names extracted from metadata have been stored in a separate table, 
 
 The script employs a manually curated table that associates regular expressions (RegEx) for institution names with their corresponding IdRef identifiers. The table also includes the institutions' dates of creation (`date_of_birth`) and dissolution (`date_of_death`) to set clear temporal boundaries for identifier replacement. For instance, if the institution name matches "University of Paris" and: 
 
-  - The thesis defense occurred before 1968, the identifier is replaced with [the identifier of the historic University of Paris](https://www.idref.fr/034526110), as it was the only university in Paris at the time. 
-  - If the thesis is defended after 1968, the string "Université de Paris" is ambigous since it describes several distinct institutions. In this case, we kept the temporary identifier because we are not able to resolve the ambiguity. 
+  - The thesis was defended until 1970, the identifier is replaced with [the identifier of the historic University of Paris](https://www.idref.fr/034526110), or with [the one of its faculty of law](https://www.idref.fr/034925732) if the name mentions it. 
+  - If the thesis is defended after 1970, the string "Université de Paris" is ambiguous since it describes several distinct institutions. In this case, we kept the temporary identifier because we are not able to resolve the ambiguity. 
+
+::: {.callout-important}
+### Dates that differ from IdRef
+
+We use the dates of IdRef, with three exceptions:
+
+- **University of Paris, until 1970.** For IdRef, the University of Paris ended in 1968, the year of the law that reorganised the universities. The new universities (Paris 1, Paris 2, etc.) replaced it only around 1970-1971. We therefore attach the theses defended in "Paris" in 1969 and 1970 to the former university. In 1970, a few of them may belong to one of the new universities.
+- **Paris 1, from 1968.** Its IdRef record begins in 1971, but a few theses from 1968 to 1970 already name it.
+- **University of Caen, from 1896.** Its IdRef record begins in 1971, the date of its present form. Sudoc attaches the older theses to the same record.
+:::
+
+The regular expressions do not cover all the names. For the others, the script looks for the same name among all the names known by IdRef for the institutions of the database. It replaces the temporary identifier only if the name leads to a single institution that existed at the date of defence. Names that are close but not identical are not replaced. The remaining names were searched one by one in IdRef, and about 75 of them were linked by hand. The names still without IdRef are mostly ambiguous ("Paris" after 1970) or absent from IdRef.
+
+::: {.callout-note}
+### Theses whose institution is only in the description
+
+For about 400 theses, most of them defended in Paris before 1970, Sudoc gives the institution only in a free text that describes the thesis, such as "Thèse. Droit. Paris. 1950". We read it in this text ([cleaning_sudoc.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/cleaning_sudoc.R)), and the name then follows the same rules as the others. "Droit" is here the name of the degree: we mention the faculty of law only when the text does ("Université de Paris. Faculté de droit").
+:::
+
+When a source names a faculty, we keep the faculty and not only its university. The script [linking_universities.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/linking_universities.R) then links each faculty to its university, so that all the theses of a university can be counted together. It compares the beginning of the name of the faculty with the names of the universities, and uses the dates when several universities have had the same name. When the sources name only the university, we do not guess the faculty.
+
+A few theses are attached to a research centre or an institute, such as the "Centre d'économie et de finances internationales" in Aix. IdRef rarely gives the university of these centres, but Sudoc generally names it in the records of the same theses: we use this information to link them too. The "grandes écoles" and the other institutions that award their own degrees (EHESS, Sciences Po...) have no university.
+
+The laboratories are not linked to a university. All the theses with a laboratory also have an institution of defence, and many laboratories belong to several institutions. When IdRef gives these relations, they are in the table `entity_relation` (relation `unit_of`), without dates.
 
 ### Individuals {#sec-cleaning-individuals}
 
@@ -763,9 +1099,21 @@ A key focus of the script is addressing inconsistencies in individual identifier
   - Variations in names: The same individual may appear with slight name differences (e.g., "Jean A. Dupont" vs. "Jean Dupont").
   - Duplicate identifiers: A single individual may be associated with different identifiers across or within datasets (e.g., as an author in Sudoc in 1983 and as a jury member in theses.fr in 1999).
 
+**Giving an IdRef identifier to a namesake.** Since version 2.0, a person without IdRef identifier receives the identifier of a person of the database when it is sure to be the same person (script [attributing_homonyms.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/attributing_homonyms.R)). All these conditions must be met:
+
+  - the same surname and the same full first name (an initial is never enough), and a single person with this name has an IdRef identifier in the database;
+  - a single person with exactly this name in IdRef as a whole, and it is this one (searched with the [IdRef API](https://www.idref.fr/Sru/Solr) by [scraping_idref_homonyms.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_idref_homonyms.R));
+  - compatible dates: the person acts in a thesis between 20 and 90 years after the date of birth given by IdRef;
+  - the two never appear in the same thesis;
+  - and at least one link between them: the person with IdRef has the same role in another record of the same thesis; or the note of IdRef mentions the year of the thesis in a sentence about a thesis ("Auteur d'une thèse en sciences économiques (Grenoble 2, 1976)", "Directeur d'une thèse de Sc. économiques, Dijon, 2011"); or both take part in theses of the same university at most three years apart.
+
+We are more cautious with the authors of theses: a student who stopped their research career is less likely to have an IdRef identifier, and the existence of a namesake with an identifier proves less. An author gets an identifier only if the namesake has no thesis of their own in the database, and after a check by hand, unless the other record of the same thesis gives it.
+
+All the attributions were read by one of the authors in December 2026, except those given by another record of the same thesis (50), which are certain. Each was checked with the theses in which both persons appear and the IdRef record. The 4 authors were confirmed. Of the 138 other attributions, 133 were confirmed; for 5 jury members, the evidence was judged too weak (the theses they supervise or review elsewhere are on other subjects), and they keep their temporary identifier. None was judged to be another person. This reading also showed that a year in the IdRef note was often the date of a position ("Professeur à l'Université de Rennes 1 (en 2010)"), which matched the year of a thesis by chance: since then, the year counts only in a sentence about a thesis. In all, 187 persons received the identifier of a namesake: 137 checked by hand (`method` `manual`) and 50 through the same thesis (`rule`). The decisions are in `manual_decisions.csv` (@sec-edges-complete). The temporary identifiers replaced are kept in `entity_link` and in `original_id` of `thesis_edge_complete_data`, with the method `rule` or `manual` and the evidence in `method_detail`: each attribution can be identified and undone.
+
 While the script strives to identify and group such cases, disambiguating individual identifiers is constrained by the risk of homonyms. For example, two individuals with identical names may represent distinct individuals. Due to this ambiguity, it is not possible to merge identifiers confidently.
 
-To address potential ambiguities, the script introduces a new column, `homonym_of`, which groups potential homonyms. For each individual, the `homonym_of` field lists the identifiers of individuals with identical or highly similar names. This approach prevents premature merges while flagging possible relationships for users to investigate further.
+To address potential ambiguities, the script introduces a new column, `homonym_group`, which groups potential homonyms. Individuals with the same name, once case, accents and punctuation are removed, share the same `homonym_group`. This approach prevents premature merges while flagging possible relationships for users to investigate further.
 
 ```{r}
 #| echo: FALSE
@@ -774,8 +1122,7 @@ To address potential ambiguities, the script introduces a new column, `homonym_o
 
 
 thesis_individual %>%
-  filter(!is.na(homonym_of)) %>%
-  filter(map_lgl(homonym_of, ~ "057545863" %in% .)) %>%
+  filter(homonym_group == "057545863") %>%
   DT::datatable(rownames = FALSE,
                 options = list(pageLength = 5, scrollX = TRUE))
 ```
@@ -783,4 +1130,15 @@ thesis_individual %>%
 Finally, the script enhances the gender column using data from the IdRef source. For individuals with missing gender values, we leverage French census data to predict gender. If a first name is associated with a single gender in more than 95% of cases, we assign that gender to the individual.
 
 This approach has the advantage of simplicity but presents obvious limitations for handling some important cases (e.g., unisex names or cultural variations). The threshold of 95% is also arbitrary. To clarify the origin of the information, whether from IdRef or census data, we did not modify the `gender` column, and we created a new column, `gender_expanded.`
+
+### Links and relations
+
+The IdRef records can give several values for the same information: an individual can have several affiliations, and an institution several predecessors. The script [creating_entity_tables.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/creating_entity_tables.R) stores this information in two tables shared by individuals and institutions, `entity_link` and `entity_relation`, with one line per value. 
+
+  - **Links:** The database and the identifier are extracted from each url given by IdRef. When the same identifier is given twice for an entity, we keep it once.
+  - **Relations:** We keep the relations as recorded by IdRef. The dates of affiliation sometimes contain text. In this case, we keep the date (year, month or day) found in the text, and we leave the date empty if there is none.
+
+### Verification
+
+The script [sanity_check.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/sanity_check.R) verifies the final tables before each publication: identifiers are unique, all the theses and entities mentioned in a table exist, the groups of duplicates and homonyms are complete, every column is described in the codebook, and the `.csv` and DuckDB files have the same content.
 

@@ -1,5 +1,5 @@
 ---
-title: "Exploring trendy topics in French Ph.D. (1900-2023)"
+title: "Exploring trendy topics in French Ph.D. (1900-2026)"
 categories:
   - French data
 image: "/application/stm_title/preview.png"
@@ -28,53 +28,51 @@ pacman::p_load(
 
 #### PATH ####
 
-#original text path stored in google drive 
-if(str_detect(getwd(), "tunex")){
-  data_path <- file.path(path.expand("~"), "google_drive/Mon Drive/Phd_Project/data")
-} else {
-  if(str_detect(getwd(), "Admin")) {
-    data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-  } else {
-    if(str_detect(getwd(), "thomd")) {
-      data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-    } else {
-      if(str_detect(getwd(), "agoutsmedt")) {
-        data_path <- "/home/agoutsmedt/google_drive/Phd_Project/data"
-      } else {
-        data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-      }}}
-  }
-FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
+# Data paths are defined in a single file, shared by all the pages
+source(here::here("paths_and_packages.R"))
 website_data_path <- here(data_path, "website_data", "stm_title")
 ```
+
+::: {.callout-note}
+
+### Updated in December 2026: version 2.0 of the database
+
+This post was first written with version 1.0 of the French database. The text, the code and the results have been updated with version 2.0:
+
+- **New data.** The database includes the new release of theses.fr: the theses now go up to 2026 (the last years are still incomplete), and the topic model has been estimated again on these data. The numbers of the topics and some of the results are therefore different from the first version of the post.
+- **New organisation of the titles and abstracts.** The columns `title_fr`, `title_en`, `abstract_fr` and `abstract_en` no longer exist in `thesis_metadata`. All the titles and abstracts are in the table `thesis_text`, with one line per text and its language. See the [documentation](/documentation/french/index.qmd#note-former-columns).
+:::
 
 In this first blog article, we explore the evolution of topics of French theses over the 20th and early 21st centuries.
 
 ### Exploring data 
 
-Note that the French sources used to create our database contained duplicate theses. It is necessary to address these duplicates appropriately before conducting any analysis. Duplicates can be easily identified using the `duplicates` column in the `thesis_metadata` table. In the example script below, we identify duplicate entries and retain the record with the most recent `year_defence`, assuming that the most recent version of the thesis is the most relevant.^[Actually some other considerations can lead the choice of the row to keep, such as selecting the row with more extensive information.]
+Note that the French sources used to create our database contained duplicate theses. It is necessary to address these duplicates appropriately before conducting any analysis. The records of the same thesis share the same value in the column `duplicate_group` of the `thesis_metadata` table, and the column `preferred_record` indicates the most complete record of each group. In the script below, we keep only these preferred records.^[Other choices are possible, such as keeping the most recent record of each group, with `duplicate_group` and `year_defence`.]
 
 ```{r}
 #| echo: TRUE 
 #| label: "Loading data and handling duplicates"
 
-thesis_metadata <- readRDS(here(FR_cleaned_data_path, "thesis_metadata.rds"))
+thesis_metadata <- readRDS(here(FR_cleaned_tables_path, "thesis_metadata.rds"))
 
 # PRE-CLEANING 
 
-# manage duplicate
-duplicates <- thesis_metadata %>%
-   filter(!is.na(duplicates)) %>%
-   group_by(duplicates) %>% 
-   # when the line has a duplicate, group and keep the older value
-   slice_min(year_defence, n = 1, with_ties = FALSE)
-
+# keep one record per thesis
 thesis_metadata_no_duplicate <- thesis_metadata %>% 
-  filter(is.na(duplicates)) %>% 
-  bind_rows(duplicates)
+  filter(preferred_record)
+
+# The titles and abstracts in each language are in the table `thesis_text`:
+# add the French ones, as two columns
+french_texts <- readRDS(here(FR_cleaned_tables_path, "thesis_text.rds")) %>% 
+  filter(language == "fr") %>% 
+  select(thesis_id, text_type, text) %>% 
+  pivot_wider(names_from = text_type, values_from = text, names_glue = "{text_type}_fr")
+
+thesis_metadata_no_duplicate <- thesis_metadata_no_duplicate %>% 
+  left_join(french_texts, by = "thesis_id")
 ```
 
-The primary textual data providing information on thesis topics are the titles (`title_fr` and `title_en`) and the abstracts (`abstract_fr` and `abstract_en`). The first question to consider is the choice of language. Historically, French PhD theses were predominantly written in French. Over time, however, they were increasingly translated into English or even primarily written in English.
+The primary textual data providing information on thesis topics are the titles and the abstracts. All of them are in the table `thesis_text`, with their language. In the script above, we add the French titles and abstracts to the metadata, in the columns `title_fr` and `abstract_fr`. The first question to consider is the choice of language. Historically, French PhD theses were predominantly written in French. Over time, however, they were increasingly translated into English or even primarily written in English.
 
 To determine the main language of a thesis, one can refer to the `language` variable. This variable is sourced directly from Sudoc and Theses.fr, and it reflects the primary language of the thesis. As shown in @fig-main_language, English has become the predominant language for French PhD students, but this shift has occurred only recently. Additionally, theses in English are often accompanied by a French translation of the title and abstract. Therefore, to analyze the evolution of topics over an extended period, the French textual data are more relevant.
 
@@ -100,7 +98,7 @@ plot <- data_summary %>%
   geom_smooth(method = "loess", se = FALSE, span = 0.5) +
   scale_color_wsj(labels = c("English", "French")) +
   scale_y_continuous(labels = percent_format()) +
-  scale_x_continuous(breaks = c(seq(1995, 2020, 5), 2023), expand = c(0,0.5)) +
+  scale_x_continuous(breaks = c(seq(1995, 2025, 5)), expand = c(0,0.5)) +
   theme_hc() + 
   labs(x = NULL,
        y = "Proportion of theses",
@@ -110,7 +108,7 @@ plot <- data_summary %>%
 print(plot)
 ```
 
-While abstracts are undoubtedly a richer source of textual data, they are less rarely available. As shown in @fig-textual_data, writing an abstract only became common practice starting from the 1970s. In this blog article, we will thus exploit only the `title_fr` column to understand the evolution of topics from 1900.  
+While abstracts are undoubtedly a richer source of textual data, they are less rarely available. As shown in @fig-textual_data, writing an abstract only became common practice starting from the 1970s. In this blog article, we will thus exploit only the French titles (`title_fr`) to understand the evolution of topics from 1900.  
 
 ```{r}
 #| echo: TRUE
@@ -486,24 +484,24 @@ theta <- broom::tidy(stm, matrix = "gamma") %>%
   left_join(top_terms_prob, by = "topic") %>% 
   left_join(metadata, by = "document")
 
-# calulate average mean by year for topic 63 
-theta_mean_63 <- theta %>%
-  filter(topic == 63) %>% 
+# calculate the average prevalence by year for one topic, as an example: agriculture and development
+theta_mean_70 <- theta %>%
+  filter(topic == 70) %>% 
   group_by(topic, topic_label_prob, year_defence) %>% 
   reframe(theta_mean = mean(gamma))
 
 #plot 
 
-plot1 <- theta_mean_63 %>%
+plot1 <- theta_mean_70 %>%
   ggplot(aes(x = year_defence, y = theta_mean)) +
   geom_line(color = ggthemes_data$wsj$palettes$red_green$value[2]) +
   labs(y = "Average prevalence", 
        x = NULL,
-       title = paste("Words:", unique(theta_mean_63$topic_label_prob))) +
+       title = paste("Words:", unique(theta_mean_70$topic_label_prob))) +
   scale_x_continuous(expand = c(0,0), breaks = seq(1900, 2020, 10)) +
   theme_light()
 
-ee_date_63 <- tidystm::extract.estimateEffect(
+ee_date_70 <- tidystm::extract.estimateEffect(
   estimate_effect,
   "year_defence",
   stm,
@@ -513,9 +511,9 @@ ee_date_63 <- tidystm::extract.estimateEffect(
   # moderator.value = c("male", "female")
   ) %>%
   left_join(top_terms_prob, by = "topic") %>% 
-  filter(topic == 63) 
+  filter(topic == 70) 
 
-plot2 <- ee_date_63 %>%
+plot2 <- ee_date_70 %>%
   ggplot(aes(x = covariate.value)) +
   geom_line(aes(y = estimate), color = ggthemes_data$wsj$palettes$red_green$value[2]) +
   geom_line(aes(y = ci.lower), linetype = "dashed", color = ggthemes_data$wsj$palettes$red_green$value[2]) +
@@ -525,7 +523,7 @@ plot2 <- ee_date_63 %>%
              color = "black") +
   scale_x_continuous(expand = c(0,0), breaks = seq(1900, 2020, 10)) +
   labs(
-    title = paste("Words:", unique(ee_date_63$topic_label)),
+    title = paste("Words:", unique(ee_date_70$topic_label)),
     subtitle = "Intervalle à 95%",
     x = NULL,
     y = "Expected prevalence"
@@ -557,7 +555,7 @@ This B-spline transformation is performed in `R` using the function  `stm::s(df 
 
 # compute basis function 
 
-splines <-  cbind(tibble(year = 1900:2023), stm::s(1900:2023, df = 10))
+splines <-  cbind(tibble(year = 1900:2026), stm::s(1900:2026, df = 10))
 splines <-  reshape2::melt(splines, id.var = "year")
 
 p <- ggplot(splines, aes(
@@ -585,8 +583,8 @@ print(p)
 
 # generate basis functions using stm::s()
 
-splines_matrix <- stm::s(1900:2023, df = 10)  # Basis functions
-splines <-  cbind(tibble(year = 1900:2023), splines_matrix)
+splines_matrix <- stm::s(1900:2026, df = 10)  # Basis functions
+splines <-  cbind(tibble(year = 1900:2026), splines_matrix)
 splines <-  reshape2::melt(splines, id.var = "year")
 
 p1 <- ggplot(splines, aes(
@@ -602,7 +600,7 @@ p1 <- ggplot(splines, aes(
   theme_light()
 
 
-# estimate point from basis functions when k = 63 and using stm:s()
+# estimate point from basis functions when k = 70 and using stm:s()
 
 internal_knots <- attr(splines_matrix, "knots")
 boundary_knots <- attr(splines_matrix, "Boundary.knots")
@@ -620,13 +618,13 @@ summary <- summary(estimate_effect) %>% .$tables %>%
     )
   }) 
   
-alpha <- summary %>% filter(topic == 63) %>% pull(estimate) %>% .[2:11]
+alpha <- summary %>% filter(topic == 70) %>% pull(estimate) %>% .[2:11]
 
-# estimate b(x) for topic k == 63
+# estimate b(x) for topic k == 70
 b_x <- as.vector(splines_matrix %*% alpha) # Weighted sum
 
 # Create data frame with results for plotting
-data_summary <- tibble(year = 1900:2023, value = b_x) %>%
+data_summary <- tibble(year = 1900:2026, value = b_x) %>%
   # Define segment groups based on knot intervals
   mutate(segment = cut(
     year,
@@ -655,7 +653,7 @@ p2 <- ggplot(data_summary, aes(x = year, y = value)) +
 
 # Generate spline basis functions for years using internal stm function 
 
-years <- 1900:2023
+years <- 1900:2026
 npoints <- length(years)
 
 # prepare the model matrix, actually use in plot.estimate effect 
@@ -665,7 +663,7 @@ cthis <- stm:::produce_cmatrix(estimate_effect,
                                npoints = npoints)
 
 # clearly the knots of the polynomial function are different from stm::s() here 
-splines <-  cbind(tibble(year = 1900:2023), cthis$cmatrix[, -1])
+splines <-  cbind(tibble(year = 1900:2026), cthis$cmatrix[, -1])
 splines <-  reshape2::melt(splines, id.var = "year")
 
 p3 <- ggplot(splines, aes(
@@ -686,14 +684,14 @@ simbetas <- stm:::simBetas(parameters = estimate_effect$parameters, nsims = 100)
 # covariate values 
 uvals <- cthis$cdata[["year_defence"]]
 
-# estimate b(x) for topic k == 63
-sims <- cthis$cmatrix %*% t(simbetas[[which(estimate_effect$topics == 63)]])
+# estimate b(x) for topic k == 70
+sims <- cthis$cmatrix %*% t(simbetas[[which(estimate_effect$topics == 70)]])
 
 # take the mean of simulated beta 
 bx_simulated = apply(sims, 1, mean)
 
 
-data_summary <- tibble(year = 1900:2023, value = bx_simulated) %>%
+data_summary <- tibble(year = 1900:2026, value = bx_simulated) %>%
   # Define segment groups based on knot intervals
   mutate(segment = cut(
     year,
@@ -752,7 +750,7 @@ estimate_effect <- estimateEffect(formula_obj,
 
 # calculate the expected prevalence for values in year_defence 
 
-# simulate 25 prevalence using eta matrix and predict expected prevalence for 100 year_defence values in the range 1900:2023
+# simulate 25 prevalence using eta matrix and predict expected prevalence for 100 year_defence values in the range 1900:2026
 # see details in the internal stm::plotContinuous function 
 
 ee_year <- tidystm::extract.estimateEffect(
@@ -773,9 +771,9 @@ saveRDS(ee_year, here(website_data_path, "ee_year.rds"))
 ```
 
 
-We can now examine the evolution of topics in French theses since 1900. Figure @fig-top_max illustrates the topics with the greatest increases and decreases in prevalence over this period, measured as the difference between 1900 and 2023. Even this preliminary topic modeling provides valuable insights into the transformation of French economics.
+We can now examine the evolution of topics in French theses since 1900. Figure @fig-top_max illustrates the topics with the greatest increases and decreases in prevalence over this period, measured as the difference between 1900 and 2026. Even this preliminary topic modeling provides valuable insights into the transformation of French economics.
 
-For instance, the declining topics are characterized by terminology associated with legal vocabulary, reflecting the significant role of law faculties in shaping French academic disciplines during the first half of the 20th century. Conversely, the increasing topics predominantly feature terms related to applied and contemporary research questions, such as inequality and the environment.
+For instance, several of the declining topics are characterized by terminology associated with legal vocabulary ("juridique", "régime", "droit"), reflecting the significant role of law faculties in shaping French academic disciplines during the first half of the 20th century. Others gather the general words of the titles of that period ("étude", "point de vue", "critique"), or the economic questions of the time: France and the war, the Soviet regime, Morocco, banking and insurance. Conversely, the increasing topics predominantly feature terms related to applied and contemporary research questions, such as inequality, innovation, health and the environment.
 
 :::: panel-tabset
 
@@ -787,8 +785,8 @@ For instance, the declining topics are characterized by terminology associated w
 #| fig.cap: "Prediction of the expected topic proportion according to the year of defence"
 #| fig-height: 8
 #| fig-subcap: 
-#|   - "Top 5 negative variation between 1900 and 2023"
-#|   - "Top 5 positive variation between 1900 and 2023"
+#|   - "Top 5 negative variation between 1900 and 2026"
+#|   - "Top 5 positive variation between 1900 and 2026"
 #| layout-ncol: 2
 
 

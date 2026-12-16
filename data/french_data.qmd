@@ -1,8 +1,8 @@
 ---
-title: "French data (version 1.0)"
+title: "French data (version 2.0)"
 author: 
   - name: "Thomas Delcey"
-    affiliation: "Université de Bourgogne"
+    affiliation: "Université Bourgogne Europe, Laboratoire d'économie de Dijon (LEDi); Centre d'économie de la Sorbonne (CES)"
     email: "Thomas.delcey@u-bourgogne.fr"
   - name: "Aurelien Goutsmedt"
     affiliation: "UC Louvain; ICHEC"
@@ -21,15 +21,16 @@ execute:
 
 ## Repository 
 
-- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541427.svg)](https://doi.org/10.5281/zenodo.15270248)
-- Latest update: 21/01/2025
-- Version: 1.0
+- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.25288135.svg)](https://doi.org/10.5281/zenodo.25288135)
+- Latest update: 16/12/2026
+- Version: 2.0 (what is new: [release note](../news/french_release_2/); all the changes: [changelog](../news/changelog/))
+- All versions: [10.5281/zenodo.14541426](https://doi.org/10.5281/zenodo.14541426) (this DOI always points to the latest version)
 
 ## Citation 
 
 If you use our data, please cite the following reference:
 
-"**Delcey Thomas, and Aurélien Goutsmedt. (2024). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541427**" 
+"**Delcey Thomas, and Aurélien Goutsmedt. (2026). Becoming an Economist: A Database of French Economics PhDs. Zenodo. https://doi.org/10.5281/zenodo.14541426**" 
 
 ```{}
 
@@ -37,8 +38,8 @@ If you use our data, please cite the following reference:
   title={Becoming an Economist: A Database of French Economics PhDs},
   author={Delcey, Thomas and Goutsmedt, Aurélien},
   journal={Zenodo},
-  year={2024},
-  doi={https://doi.org/10.5281/zenodo.14541427}
+  year={2026},
+  doi={https://doi.org/10.5281/zenodo.14541426}
 }
 
 ```
@@ -48,7 +49,7 @@ If you use our data, please cite the following reference:
 For a quick reference or use, you can find the main information about the theses in the interactive table below. 
 
 ::: callout-warning
-This is not the complete dataset but only the main columns of the `thesis_metadata` data frame. We strongly encourage you to consult the documentation and download the full metadata table and the other tables for a more comprehensive analysis.
+This is not the complete dataset but only the main columns of the `thesis_metadata` data frame. It gives one title and one abstract per thesis, in the language of the thesis when possible; all the titles and abstracts are in the table `thesis_text`. We strongly encourage you to consult the documentation and download the full metadata table and the other tables for a more comprehensive analysis.
 :::
 
 ```{r}
@@ -68,26 +69,8 @@ pacman::p_load(
 
 #### PATH ####
 
-#original text path stored in google drive 
-if(str_detect(getwd(), "tunex")){
-  data_path <- file.path(path.expand("~"), "google_drive/Mon Drive/Phd_Project/data")
-} else {
-  if(str_detect(getwd(), "Admin")) {
-    data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-  } else {
-    if(str_detect(getwd(), "thomd")) {
-      data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-    } else {
-      if(str_detect(getwd(), "agoutsmedt")) {
-        data_path <- "/home/agoutsmedt/google_drive/Phd_Project/data"
-      } else {
-        data_path <- "G:/.shortcut-targets-by-id/1Lhjzr0rDBjblTPYh9PoVBsi_uupV9z8L/Phd_Project/data"
-      }}}
-  #  print(paste("The path for data is", data_path))
-  }
-
-# database
-FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
+# Data paths are defined in a single file, shared by all the pages
+source(here::here("paths_and_packages.R"))
 
 ```
 
@@ -96,11 +79,11 @@ FR_cleaned_data_path <- here(data_path, "cleaned_data/FR")
 #| warning: FALSE
 #| message: FALSE
 
-thesis_metadata <- readRDS(here(FR_cleaned_data_path, "thesis_metadata.rds"))
+thesis_metadata <- readRDS(here(FR_cleaned_tables_path, "thesis_metadata.rds"))
 
 thesis_metadata %>%
-  select(-c(title_other, abstract_other, language, language_2, field, accessible, country, duplicates)) %>% 
-  mutate(across(starts_with("abstract"), ~str_trunc(., 200))) %>%
+  select(-c(language, language_2, field, accessible, country, duplicate_group)) %>% 
+  mutate(abstract = str_trunc(abstract, 200)) %>%
   DT::datatable(
     extensions = c('Buttons', "KeyTable"),
     options = list(

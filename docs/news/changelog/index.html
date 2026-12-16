@@ -8,7 +8,7 @@
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2026-11-24">
+<meta name="dcterms.date" content="2026-12-16">
 
 <title>Changelog - Becoming Economists Project</title>
 <style>
@@ -173,7 +173,13 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#french-database" id="toc-french-database" class="nav-link active" data-scroll-target="#french-database">French Database</a>
   <ul class="collapse">
-  <li><a href="#unreleased" id="toc-unreleased" class="nav-link" data-scroll-target="#unreleased">Unreleased</a></li>
+  <li><a href="#version-2.0-2026-12-16" id="toc-version-2.0-2026-12-16" class="nav-link" data-scroll-target="#version-2.0-2026-12-16">Version 2.0 (2026-12-16)</a>
+  <ul class="collapse">
+  <li><a href="#new-and-removed-theses" id="toc-new-and-removed-theses" class="nav-link" data-scroll-target="#new-and-removed-theses">New and removed theses</a></li>
+  <li><a href="#new-structure-of-the-tables" id="toc-new-structure-of-the-tables" class="nav-link" data-scroll-target="#new-structure-of-the-tables">New structure of the tables</a></li>
+  <li><a href="#corrections" id="toc-corrections" class="nav-link" data-scroll-target="#corrections">Corrections</a></li>
+  <li><a href="#information-with-several-values" id="toc-information-with-several-values" class="nav-link" data-scroll-target="#information-with-several-values">Information with several values</a></li>
+  </ul></li>
   <li><a href="#version-1.1-2026-11-24" id="toc-version-1.1-2026-11-24" class="nav-link" data-scroll-target="#version-1.1-2026-11-24">Version 1.1 (2026-11-24)</a></li>
   <li><a href="#section" id="toc-section" class="nav-link" data-scroll-target="#section">2025-04-23</a></li>
   <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">2025-01-22</a></li>
@@ -181,7 +187,7 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">2024-12-21</a></li>
   </ul></li>
   </ul>
-<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
+<div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
 <main class="content column-body" id="quarto-document-content">
@@ -220,7 +226,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 24, 2026</p>
+      <p class="date">December 16, 2026</p>
     </div>
   </div>
   
@@ -247,8 +253,66 @@ a new version is uploaded to Zenodo, rename "Unreleased" as
 <section id="french-database" class="level1">
 <h1>French Database</h1>
 <p>All versions: <a href="https://doi.org/10.5281/zenodo.14541426">10.5281/zenodo.14541426</a> (this DOI always points to the latest version).</p>
-<section id="unreleased" class="level2">
-<h2 class="anchored" data-anchor-id="unreleased">Unreleased</h2>
+<section id="version-2.0-2026-12-16" class="level2">
+<h2 class="anchored" data-anchor-id="version-2.0-2026-12-16">Version 2.0 (2026-12-16)</h2>
+<p><a href="https://doi.org/10.5281/zenodo.25288135">10.5281/zenodo.25288135</a></p>
+<p>This version adds the theses of the last three years and many theses in economics defended in the faculties of law before 1969, corrects the selection of the theses, and changes the structure of the tables. It contains 24,535 records (21,025 in version 1.1), for 23,817 theses without counting the duplicates.</p>
+<section id="new-and-removed-theses" class="level3">
+<h3 class="anchored" data-anchor-id="new-and-removed-theses">New and removed theses</h3>
+<ul>
+<li><strong>New release of theses.fr.</strong> The database uses the release of November 2026 (January 2024 until now). It adds 1,140 theses, most of them defended since 2023. The numbers of 31 theses were corrected by the ABES.</li>
+<li><strong>Information withdrawn from theses.fr.</strong> The titles and abstracts that are empty in the new release are kept from the previous one. So are 35 theses no longer in theses.fr but still in Sudoc. Five other theses, found in neither, are removed.</li>
+<li><strong>Sudoc theses without discipline.</strong> 424 theses were missing by mistake in all previous versions. They are now included, except those in law. For most of them, Sudoc gives the institution only in the description of the thesis (“Thèse. Droit. Paris. 1950”): it is read in this text.</li>
+<li><strong>Economics theses registered as law, 1900–1968.</strong> Until the 1960s, economics was taught in the faculties of law, and Sudoc registers most of these theses under “Droit”. We only had those with a word beginning with “econo” in their title or their discipline: “La dette publique égyptienne” was missing. We have now collected all the theses in law of the period (about 36,000 records) and selected those in economics. This adds 2,582 records, for about 2,290 theses. The number of theses up to 1968 goes from 2,771 to 4,625.</li>
+<li><strong>How they were selected.</strong> A thesis with the discipline “Sciences économiques” is always kept. For the others, we first use the words of the title, then each remaining title was read by a language model with written instructions. The selection is cautious, and the number of theses before 1969 is still underestimated. The labels of the 5,591 titles read (<code>law_theses_labels.csv</code>) and the instructions (<code>law_theses_rubric.md</code>) are published with the database, so that the selection can be checked and corrected. See the <a href="https://tdelcey.github.io/becoming_economists_page/documentation/french/#sec-law-theses">documentation</a>.</li>
+<li><strong>Law theses removed.</strong> About 530 theses of version 1.1 are removed, because they are in law or in another discipline. Some had been selected because of the name of their faculty (“Faculté de droit et des sciences économiques”), others because of a word of their title (“La responsabilité des services publics économiques”). The doubtful cases are kept. All the removals were checked one by one by one of the authors, who corrected 45 of them.</li>
+<li><strong>Theses defended abroad.</strong> 55 theses of version 1.1, registered in Sudoc but defended abroad (mostly in Geneva and Lausanne), are removed. A thesis defended abroad is kept only if a French institution takes part in it.</li>
+<li><strong>Law and economics of tourism.</strong> The two theses of theses.fr with the discipline “Droit et économie du tourisme” are now included, as the theses of this discipline registered in Sudoc already were.</li>
+<li><strong>Law theses after 1968.</strong> Before 1968, economics was taught in the faculties of law: the titles of the law theses of this period are read (see above). After 1968, the discipline decides: a thesis whose discipline mentions law is kept only if the discipline also names economics (“Droit et économie du développement”). 19 theses are removed: 13 theses of 1978–1985 registered in Sudoc with a branch of law as discipline (“Droit économique”, “Droit public économique”…), already excluded from theses.fr, and 6 theses kept until now because of a word of their title (“Droit”, “Droit public”, “Droit et économie de la santé”).</li>
+<li><strong>Demography.</strong> The theses with the discipline “Sciences économiques. Démographie économique” are now included.</li>
+</ul>
+</section>
+<section id="new-structure-of-the-tables" class="level3">
+<h3 class="anchored" data-anchor-id="new-structure-of-the-tables">New structure of the tables</h3>
+<ul>
+<li><strong>Titles and abstracts.</strong> The columns <code>title_fr</code>, <code>title_en</code>, <code>title_other</code>, <code>abstract_fr</code>, <code>abstract_en</code> and <code>abstract_other</code> of <code>thesis_metadata</code> are replaced by <code>title</code>, <code>title_language</code>, <code>abstract</code> and <code>abstract_language</code>. They give the title and the abstract in the language of the thesis, or in another language if there is none. All the titles and abstracts are in the new table <code>thesis_text</code>, with one line per text and its language.</li>
+<li><strong>Preferred record.</strong> The new column <code>preferred_record</code> of <code>thesis_metadata</code> indicates the most complete record of each group of duplicates. Keep the lines where it is <code>TRUE</code> to have one record per thesis.</li>
+<li><strong>University of the faculties.</strong> When a thesis was defended in a faculty (or in a research centre), <code>thesis_metadata</code> now gives the faculty, and its university in the new columns <code>university_name</code> and <code>university_id</code>, also added to <code>thesis_institution</code>.</li>
+<li><strong>New roles in <code>thesis_edge</code>.</strong> <code>coauthor</code> for the other authors of a joint thesis (123 theses), <code>laboratory</code> for the laboratories (until now in <code>research_partner</code> for most of them), and <code>institution_cotutelle</code> for the partner university of a joint doctorate.</li>
+<li><strong><code>thesis_edge_complete_data</code>.</strong> A link given by both Sudoc and theses.fr was repeated (theses of 1985). It now appears once, with the source “thesesfr | sudoc”.</li>
+<li><strong>How each identifier was obtained.</strong> <code>thesis_edge_complete_data</code> and <code>entity_link</code> have two new columns, <code>method</code> and <code>method_detail</code>: <code>none</code> (as in the source), <code>authority</code> (changed by IdRef itself), <code>rule</code> (a written rule of our scripts), <code>manual</code> (a decision taken by hand for this record) or <code>model</code> (a label given by a language model), and the rule or list used. In <code>thesis_edge_complete_data</code>, <code>original_id</code> is now also filled for individuals. In <code>entity_link</code>, <code>origin</code> is now only “idref” or “econthesis”. The corrections of Sudoc records made by hand (an author named on the title page but missing from the fields of the record, a supervisor registered as author, an institution given only in the title) are now marked <code>manual</code> too.</li>
+<li><strong>Decisions taken by hand, published.</strong> Two new files list every check made by hand and every decision taken (pairs of duplicates, labels of law theses, corrections of records, institutions matched by hand), with the question asked, the judge, the date and whether the decision is found in the tables: <code>manual_checks.csv</code> and <code>manual_decisions.csv</code>.</li>
+</ul>
+</section>
+<section id="corrections" class="level3">
+<h3 class="anchored" data-anchor-id="corrections">Corrections</h3>
+<ul>
+<li><strong>Duplicates.</strong> Several documents of the same doctorate (main and complementary theses, or several works of a “thèse d’État”), defended the same year by the same author, are now in the same group. So are the records with the same title where the name of the author is written in two ways (“Radulescu” and “Radulesco”). Conversely, close titles defended several years apart by the same author are no longer considered as duplicates.</li>
+<li><strong>Institutions.</strong> More names are linked to their IdRef identifier (about 100 institutions more), and several wrong links are corrected (for instance Rennes 2, or faculties of law given instead of their university for Dijon and Nancy). The theses defended in “Paris” until 1970, and not only 1968, are linked to the former University of Paris. A second IdRef record of the Paris faculty of law (225573784, 3 theses of 1922-1938) is merged with the main one (034925732) and kept as a former identifier.</li>
+<li><strong>Line breaks in titles.</strong> 3,287 titles of version 1.1 contained a line break before the subtitle. It is replaced by ” : “.</li>
+<li><strong>Mentions of the defence removed from titles.</strong> About 200 titles of theses defended before 1970 ended with the mention printed on the cover (“… : thèse soutenue le 8 juin 1903”, “… : thèse pour le doctorat (sciences politiques et économiques)”). This mention is not part of the title and is removed.</li>
+<li><strong>Titles in another order.</strong> Two records of the same thesis whose title and subtitle are swapped (“Une expérience d’économie dirigée : la meunerie française” and “La Meunerie française : une expérience d’économie dirigée”) are now in the same group: 55 more pairs, found by comparing the words of the titles of one author (30 of them checked one by one).</li>
+<li><strong>Misprinted names of authors.</strong> Two records of the same thesis whose author’s name is misprinted (“Henri Ruhlmann” and “Henri Rulhmann”), written with or without a space (“Omar El Badri” and “Omar Elbadri”) or given in part (“Chantal Boulle” and “Chantal Boulle Barbieux”) are now in the same group when their titles share most of their words and the first names agree: 16 more records grouped by the rule. The 8 doubtful pairs (a first name missing or different, fewer words in common) were checked one by one: 7 were the same thesis.</li>
+<li><strong>Persons without IdRef identifier.</strong> 187 persons named in a thesis without IdRef identifier now have the identifier of a namesake, when it is sure to be the same person: the same full name, borne by a single person in IdRef, with compatible dates, and another link between the two (another record of the same thesis, a note of IdRef that mentions the thesis, or theses of the same university at most three years apart). All of them were checked by hand, except the 50 given by another record of the same thesis; 5 others, with too little evidence, were not given. The former temporary identifier is kept in <code>entity_link</code> and in <code>thesis_edge_complete_data</code> (<code>original_id</code>), with the method used.</li>
+<li><strong>Authors.</strong> Six theses of version 1.1 had no author: Sudoc names the author only on the title page, or gives them another role (supervisor, publisher). The author is added, and two of these theses are now grouped with other records of the same thesis.</li>
+<li><strong>Persons and institutions with a missing identifier.</strong> When one supervisor, jury member or institution of a Sudoc record had no IdRef identifier, the identifier of the next one could be given to them: in one thesis, William Oualid appeared as a second Édouard Escarra. Each person is now read with their own identifier.</li>
+<li><strong>Information on individuals.</strong> All the IdRef records were collected again in December 2026. They give more dates of birth, genders, affiliations and links to other databases. Names in another alphabet are now written in Latin letters.</li>
+<li><strong>Placeholders.</strong> Texts such as “No English summary available” are no longer considered as abstracts or titles.</li>
+</ul>
+</section>
+<section id="information-with-several-values" class="level3">
+<h3 class="anchored" data-anchor-id="information-with-several-values">Information with several values</h3>
+<p>This information was empty in the <code>.csv</code> files of all previous versions. It is now available in new columns and two new tables.</p>
+<ul>
+<li><strong>Duplicated theses.</strong> In <code>thesis_metadata</code>, the column <code>duplicate_group</code> replaces <code>duplicates</code>. All the records of the same thesis share the same value (1,360 records in 642 groups).</li>
+<li><strong>Homonyms.</strong> In <code>thesis_individual</code>, the column <code>homonym_group</code> replaces <code>homonym_of</code>. All the individuals with the same name share the same value (1,882 individuals in 791 groups).</li>
+<li><strong>New table <code>entity_link</code>.</strong> It lists the identifiers of individuals and institutions in other databases (VIAF, ISNI, BnF, Persée, ORCID, HAL, Wikipedia, ROR, Wikidata, RePEc, etc.) and their former identifiers. It replaces the columns <code>other_link</code> (individuals and institutions), <code>old_id</code> and <code>replaced_idref</code> (institutions).</li>
+<li><strong>Correction on <code>replaced_idref</code>.</strong> The documentation described it as the identifier of another entity, which replaced the institution. These are in fact former IdRef identifiers of the same institution, which now redirect to its current identifier. They are in <code>entity_link</code> with the source <code>idref_former</code>.</li>
+<li><strong>New table <code>entity_relation</code>.</strong> It lists the affiliations of individuals, and the predecessors, successors and units of institutions. It replaces the columns <code>organization</code>, <code>start_date_org</code>, <code>end_date_org</code> and <code>last_date_org</code> of <code>thesis_individual</code>, and the columns <code>predecessor</code>, <code>successor</code>, <code>subordinated</code>, <code>unit_of</code> and their <code>_idref</code> of <code>thesis_institution</code>. The dates of affiliation that contained text are cleaned (55 dates without a readable year are left empty).</li>
+<li><strong>Texts with several values.</strong> The columns <code>other_labels</code> and <code>information</code> of <code>thesis_institution</code>, also empty until now, are filled, with values separated by ” | “. The same separator replaces line breaks in <code>information</code> of <code>thesis_individual</code>.</li>
+<li><strong>New formats.</strong> The database is also available as a single DuckDB file (<code>FR.duckdb</code>), and a codebook (<code>codebook.csv</code>) describes all the columns.</li>
+</ul>
+</section>
 </section>
 <section id="version-1.1-2026-11-24" class="level2">
 <h2 class="anchored" data-anchor-id="version-1.1-2026-11-24">Version 1.1 (2026-11-24)</h2>
@@ -703,7 +767,7 @@ a new version is uploaded to Zenodo, rename "Unreleased" as
     </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">
