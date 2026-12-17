@@ -1,0 +1,1534 @@
+---
+title: "Paris and the regions: a geography of French Ph.D. theses in economics (1899-2026)"
+description: "Half of the theses in economics are defended in Paris, today as in 1900, while the number of cities where theses are defended has tripled. But who trains whom, who sits on whose jury, and who works on what have moved much more."
+categories:
+  - French data
+image: "/application/geography/preview.png"
+draft: true # to remove for publication; `quarto preview` shows the drafts
+bibliography: references.bib
+---
+
+```{r}
+#| label: setup
+#| include: false
+
+pacman::p_load(here, tidyverse, sf, scales, ggrepel, geomtextpath, patchwork, glue, knitr)
+
+# Data paths are defined in a single file, shared by all the pages
+source(here("paths_and_packages.R"))
+# Tables built by prepare_geography.R (in the folder of this page), to rerun after each version of the database
+geography_path <- here(data_path, "website_data", "geography")
+
+theses <- readRDS(here(geography_path, "theses.rds"))
+cities <- readRDS(here(geography_path, "cities.rds"))
+france <- readRDS(here(geography_path, "france.rds"))
+supervisions <- readRDS(here(geography_path, "careers.rds"))$supervisions
+careers <- readRDS(here(geography_path, "careers.rds"))$careers
+juries <- readRDS(here(geography_path, "juries.rds"))
+titles_places <- readRDS(here(geography_path, "titles_places.rds"))
+titles_countries <- readRDS(here(geography_path, "titles_countries.rds"))
+authors_country <- readRDS(here(geography_path, "authors_country.rds"))
+outlines <- readRDS(here(geography_path, "outlines.rds"))
+# Theses with at least one supervisor, identified in IdRef or not
+supervisor_known <- readRDS(here(FR_cleaned_tables_path, "thesis_edge.rds")) |>
+  as_tibble() |> filter(entity_role == "supervisor") |> pull(thesis_id) |> unique()
+texts <- arrow::read_parquet(here(geography_path, "texts.parquet"))
+
+# One colour per origin, the same in all the figures (Okabe-Ito palette)
+colour_paris <- "#D55E00"
+colour_home <- "#0072B2"
+colour_other <- "#56B4E9"
+colour_grey <- "grey45"
+
+theme_geography <- function(base_size = 14) {
+  theme_minimal(base_size = base_size, base_family = "Source Sans 3") +
+    theme(panel.grid.minor = element_blank(),
+          axis.text = element_text(colour = "grey30"),
+          strip.text = element_text(face = "bold", hjust = 0, size = rel(1)),
+          plot.title = element_text(face = "bold", size = rel(1)),
+          plot.title.position = "plot",
+          legend.position = "top", legend.justification = "left")
+}
+theme_map <- function(base_size = 14) {
+  theme_geography(base_size) +
+    theme(axis.text = element_blank(), axis.title = element_blank(), panel.grid = element_blank())
+}
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 9, fig.height = 5, out.width = "100%")
+
+pct <- label_percent(accuracy = 1)
+in_paris <- function(x) if_else(x == "Paris", "Paris", "Regions")
+
+# The periods have different lengths: in the figures, a period is placed at its middle year, on a true time axis
+period_middle <- function(period) {
+  years <- str_split_fixed(as.character(period), "-", 2)
+  (as.numeric(years[, 1]) + as.numeric(years[, 2])) / 2
+}
+all_periods <- levels(theses$period)
+# Two-line labels, as long as the axis is dense
+period_scale <- function(periods, expand = expansion(mult = 0.04)) {
+  scale_x_continuous(breaks = period_middle(periods), labels = str_replace(periods, "-", "-\n"), expand = expand)
+}
+```
+
+```{r}
+#| label: numbers-in-text
+#| include: false
+
+share_paris <- theses |> summarise(n = n(), paris = mean(city == "Paris"), cities = n_distinct(city), .by = period)
+paris_in <- function(p) pct(share_paris$paris[share_paris$period == p])
+cities_in <- function(p) share_paris$cities[share_paris$period == p]
+
+# Completeness of the data, for the footnotes
+known_supervisor <- function(from, to) {
+  ids <- theses$thesis_id[between(theses$year, from, to)]
+  pct(mean(ids %in% supervisor_known))
+}
+known_reviewers <- function(from, to, paris = NULL) {
+  ids <- theses |> filter(between(year, from, to))
+  if (!is.null(paris)) ids <- ids |> filter((city == "Paris") == paris)
+  pct(mean(ids$thesis_id %in% juries$thesis_id[juries$entity_role == "reviewer"]))
+}
+known_abstract <- function(from, to) {
+  ids <- theses$thesis_id[between(theses$year, from, to)]
+  pct(mean(ids %in% texts$thesis_id[!is.na(texts$abstract)]))
+}
+toulouse_count <- function(from, to) sum(theses$city == "Toulouse" & between(theses$year, from, to))
+
+reviewers <- juries |> filter(entity_role == "reviewer", year >= 2010)
+located <- reviewers |> filter(!is.na(home))
+```
+
+In 1947, the French geographer Jean-François Gravier published *Paris et le désert français* ("Paris and the French desert") [@gravierParis1947], which highlighted French centralisation and regional imbalances; the debate on the weight of the capital has never stopped since. What about economists? A thesis is defended somewhere, under the supervision of someone who was trained somewhere, in front of a jury whose members come from other places, and sometimes on a subject which is itself a place. Our database of PhD in economics in France makes it possible to follow these geographies. In its [version 2.0](../../news/french_release_2/), most institutions have a single identifier, and each faculty is linked to its university. This matters, as French universities were split after 1968, and many of them have merged since 2009: in our data, the theses defended in Grenoble are spread over six institutions. Our database thus allows us to follow the theses in economics defended in France since 1899, to associate each thesis with a city and to see how Paris and the regions have changed their relations over time.
+
+::: {.callout-note}
+
+### The database in a few words
+[*Becoming Economists*](../../) lists about 24,000 doctoral theses in economics defended in France since 1899. It gives the author, the title, the year, the university and, when the sources have them, the supervisor, the jury, the abstract and the language. A person keeps the same identifier from one thesis to another: one can thus follow a doctor who becomes a supervisor, then a jury member. The data come from [theses.fr](https://theses.fr/), [Sudoc](https://www.sudoc.fr/) and [IdRef](https://www.idref.fr/), the catalogues of French university libraries, and can be [downloaded freely](../../data/french_data.html). The older the thesis, the less we know: the supervisor is missing for more than half of the theses defended before 1985, and the jury for most of them before 2010.
+
+:::
+
+Our unit is the city. "Paris" means the whole Paris region, with Nanterre, Cergy, Saclay or Créteil, and "the regions" all the rest, as in the French phrase *Paris et les régions*; a "regional city" is a city outside the Paris region.
+
+Six results stand out of our exploration of these issues:
+
+1. **Paris has the same share of the theses as 125 years ago**, a little less than one half, while the number of cities where theses are defended has tripled.
+2. **The regions have opened to each other.** Their supervisors used to be trained on the spot; they now come almost as often from another regional city. The share trained in Paris has not changed.
+3. **Reviewers travel, but less than one might think.** More than half of the reviewers of Parisian theses come from the Paris region itself. Outside Paris, neighbouring cities invite each other more often than distant ones.
+4. **Theses on a French place are written close to it.** When a thesis defended outside Paris names a French place in its title, this place is nearly always near the university, in 1900 as today, whereas Parisian theses write about the whole country. But titles which name a French place have become rare.
+5. **Paris is no longer the more international of the two, except for the language.** Today, the regions have more foreign doctoral students and more theses on foreign countries, above all in Africa. English became a habit in Toulouse and Strasbourg first, but it is now more frequent in Paris.
+6. **Cities have their own specialities, but not regions.** Banking in Limoges, agriculture in Montpellier, development in Clermont-Ferrand: neighbouring cities exchange professors and reviewers, but their theses are not more similar than those of distant cities.
+
+A word of caution on our results: this is a blog post, not a research article. It is meant to illustrate what the database makes possible. The results below are first explorations. They rest on choices that we explain along the way, and on sources that are incomplete for some periods and places (see the footnotes and the last section). They should be read as leads to be confirmed, not as established facts.
+
+## Half of the theses, always
+
+@fig-paris-share gives the share of the theses defended in the Paris region. From `r paris_in("1899-1914")` before the First World War to `r paris_in("2015-2026")` since 2015, it is nearly the same, although the number of theses, the institutions and the discipline itself have all changed. It did move in between: from the 1920s to the 1940s, around six theses out of ten were defended in Paris, and about four out of ten in the 1950s and 1960s. Our data are less complete for these years, and we do not know how much of this movement is real.[^coverage]
+
+What has changed is the rest of the map. Theses were defended in `r cities_in("1899-1914")` cities before 1914, nearly all seats of an old faculty of law, and in `r cities_in("2015-2026")` since 2015. The new universities of the 1960s and 1970s (Nice, Orléans, Amiens, Limoges, Toulon...) took their share from the older regional centres, not from Paris.
+
+```{r}
+#| label: fig-paris-share
+#| fig-cap: "The weight of Paris and the number of cities, by period of five years"
+#| fig-alt: "Two line charts from 1900 to 2024. The share of theses defended in the Paris region stays between 38 and 68 per cent, and close to 47 per cent since 1970. The number of cities with at least one thesis rises from 13 to 40."
+#| fig-height: 4.4
+
+by_five_years <- theses |>
+  # The eight theses of 1899 are counted with 1900-1904; 2025-2026 is incomplete and left out
+  mutate(start = pmax(1900, year %/% 5 * 5)) |>
+  filter(start <= 2020) |>
+  summarise(n = n(), paris = mean(city == "Paris"), cities = n_distinct(city), .by = start)
+
+years_axis <- scale_x_continuous(breaks = seq(1900, 2020, 20), expand = expansion(mult = c(0.02, 0.04)))
+
+p_share <- ggplot(by_five_years, aes(start + 2, paris)) +
+  # Before 1969, some theses in economics are probably missing from our database
+  annotate("rect", xmin = 1900, xmax = 1968.5, ymin = 0, ymax = 1, fill = "grey95") +
+  annotate("text", x = 1902, y = 0.94, label = "Some theses probably\nmissing before 1969", hjust = 0,
+           size = 3.6, colour = "grey40", family = "Source Sans 3", lineheight = 0.9) +
+  geom_hline(yintercept = 0.5, colour = "grey75", linetype = "dashed") +
+  geom_line(colour = colour_paris, linewidth = 1) +
+  geom_point(colour = colour_paris, size = 2) +
+  scale_y_continuous(labels = pct, limits = c(0, 1), expand = expansion(0)) +
+  years_axis +
+  labs(title = "Theses defended in the Paris region", x = NULL, y = "Share of theses") +
+  theme_geography()
+
+p_cities <- ggplot(by_five_years, aes(start + 2, cities)) +
+  annotate("rect", xmin = 1900, xmax = 1968.5, ymin = 0, ymax = 45, fill = "grey95") +
+  geom_line(colour = colour_home, linewidth = 1) +
+  geom_point(colour = colour_home, size = 2) +
+  scale_y_continuous(limits = c(0, 45), expand = expansion(0)) +
+  years_axis +
+  labs(title = "Cities with at least one thesis", x = NULL, y = "Number of cities") +
+  theme_geography()
+
+p_share + p_cities
+```
+
+The map below shows the same evolution. Press "Play", or move the slider, to see the centres appear: the surface of a circle is the share of the city in the theses of a period of five years, so that periods with few theses can be compared with the recent ones. The small circles inside a city are its universities and schools, with their dates: two names in the same city are often the same university, before and after a change of name.[^names] Put the mouse on a circle to see its name and its number of theses.
+
+```{r}
+#| label: data-for-maps
+#| include: false
+
+# The map is drawn in SVG in the page: Lambert-93 coordinates are converted to a frame of 600 x 590 pixels
+frame <- st_bbox(france)
+map_scale <- 590 / as.numeric(frame["ymax"] - frame["ymin"])
+to_x <- function(x) round((x - frame[["xmin"]]) * map_scale, 1)
+to_y <- function(y) round((frame[["ymax"]] - y) * map_scale, 1)
+
+to_path <- function(geometry) {
+  coordinates <- as_tibble(st_coordinates(st_cast(geometry, "MULTIPOLYGON")))
+  coordinates |>
+    summarise(d = paste0("M", paste(to_x(X), to_y(Y), sep = ",", collapse = "L"), "Z"), .by = c(L1, L2, L3)) |>
+    pull(d) |>
+    paste(collapse = "")
+}
+map_path <- france |> st_simplify(dTolerance = 2500) |> st_geometry() |> to_path()
+
+# Places outside metropolitan France: one small frame for each, in the sea on the left of the map.
+# The four frames do not have the same scale. Longitudes are shortened by the cosine of the latitude.
+frame_width <- 96
+frame_height <- 54
+frames <- tribble(
+  ~city, ~label, ~lon, ~lat, ~xmin, ~xmax, ~ymin, ~ymax,
+  "Antilles-Guiana", "Antilles", -61.3, 15.45, -63, -59.6, 14.2, 16.7,
+  "Réunion", "Réunion", 55.45, -20.88, 55.1, 55.95, -21.45, -20.8,
+  "Pacific", "Pacific", 166.45, -22.27, 163.3, 168.4, -22.9, -19.4,
+  "Algiers", "Algiers (to 1962)", 3.06, 36.75, 0.5, 5.5, 34.8, 37.6
+) |>
+  mutate(left = -8, top = 294 + (row_number() - 1) * (frame_height + 21),
+         stretch = cos((ymin + ymax) / 2 * pi / 180),
+         zoom = pmin(frame_width / ((xmax - xmin) * stretch), frame_height / (ymax - ymin)),
+         x = left + frame_width / 2 + (lon - (xmin + xmax) / 2) * stretch * zoom,
+         y = top + frame_height / 2 - (lat - (ymin + ymax) / 2) * zoom)
+frame_path <- function(i) {
+  f <- frames[i, ]
+  as_tibble(st_coordinates(st_cast(outlines[[f$city]], "MULTIPOLYGON"))) |>
+    # a ring is kept only when it is entirely in the window of the frame
+    filter(all(between(X, f$xmin, f$xmax) & Y < f$ymax), .by = c(L1, L2, L3)) |>
+    mutate(px = round(f$left + frame_width / 2 + (X - (f$xmin + f$xmax) / 2) * f$stretch * f$zoom, 1),
+           py = round(f$top + frame_height / 2 - (Y - (f$ymin + f$ymax) / 2) * f$zoom, 1),
+           # the land of Algeria continues below its frame
+           py = pmin(py, f$top + frame_height)) |>
+    summarise(d = paste0("M", paste(px, py, sep = ",", collapse = "L"), "Z"), .by = c(L1, L2, L3)) |>
+    pull(d) |>
+    paste(collapse = "")
+}
+map_frames <- frames |> transmute(label, left, top, path = map_chr(row_number(), frame_path))
+
+map_cities <- bind_rows(
+  cities |> transmute(city, x = to_x(x), y = to_y(y), outside = FALSE),
+  frames |> transmute(city, x, y, outside = TRUE)
+)
+
+# Universities, for the labels which appear when the mouse is on a city. Their dates (IdRef) are kept: many
+# universities changed their name, and two names in the same city are often one university before and after
+city_universities <- theses |>
+  mutate(dates = str_match(university, "([0-9]{4})-([0-9.]{4})\\)"),
+         name = str_squish(str_remove_all(university, "\\([^)]*[0-9.]{4}[^)]*\\)")),
+         university = case_when(is.na(dates[, 1]) ~ name,
+                                dates[, 3] == "...." ~ paste0(name, " (since ", dates[, 2], ")"),
+                                .default = paste0(name, " (", dates[, 2], "–", dates[, 3], ")"))) |>
+  count(city, university, year)
+
+# Flows towards each city, for the second map: who reviews the theses, and where the supervisors were trained
+flows <- bind_rows(
+  located |> count(from = home, to = city) |> mutate(type = "reviewers"),
+  careers |> filter(year >= 2000) |> distinct(entity_id, from = phd_city, to = city) |>
+    count(from, to) |> mutate(type = "supervisors")
+) |>
+  filter(sum(n) >= 20, .by = c(type, to))
+
+ojs_define(map_path = map_path, map_cities = map_cities, map_frames = map_frames, frame_size = c(frame_width, frame_height),
+           city_universities = city_universities, flows = flows)
+```
+
+```{ojs}
+//| echo: false
+// Button and slider together: the button moves the slider by one year until the end
+viewof year = {
+  const first = 1901, last = 2024;
+  const button = htl.html`<button type="button" style="min-width:6.2rem;padding:.25rem .8rem;border:1px solid #999;border-radius:4px;background:white;color:#222"></button>`;
+  const slider = htl.html`<input type="range" min=${first} max=${last} step="1" value=${first} aria-label="Middle of the period" style="flex:1 1 260px;max-width:460px;accent-color:#0072B2">`;
+  const label = htl.html`<output style="font-weight:700;min-width:6rem"></output>`;
+  const form = htl.html`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:.9rem;margin:.4rem 0 .6rem;font-family:'Source Sans 3',sans-serif">${button}${slider}${label}</div>`;
+  let timer = null;
+  const show = () => { form.value = +slider.value; label.textContent = `${form.value - 2}–${form.value + 2}`; };
+  const send = () => { show(); form.dispatchEvent(new Event("input", {bubbles: true})); };
+  const stop = () => { clearInterval(timer); timer = null; button.textContent = "\u25B6\uFE0E Play"; };
+  button.onclick = () => {
+    if (timer) return stop();
+    if (+slider.value >= last) { slider.value = first; send(); }
+    button.textContent = "Pause";
+    timer = setInterval(() => {
+      slider.value = +slider.value + 1;
+      send();
+      if (+slider.value >= last) stop();
+    }, 300);
+  };
+  slider.oninput = event => { event.stopPropagation(); stop(); send(); };
+  invalidation.then(stop);
+  stop(); show();
+  return form;
+}
+```
+
+```{ojs}
+//| echo: false
+viewof show_universities = {
+  const toggle = Inputs.toggle({label: "Show the universities", value: true});
+  toggle.style.setProperty("--label-width", "auto"); // on one line
+  toggle.querySelector("label").style.width = "auto";
+  return toggle;
+}
+```
+
+```{ojs}
+//| echo: false
+city_points = transpose(map_cities)
+
+// Background shared by the two maps: France, and the four frames of the places outside metropolitan France
+background = () => htl.svg`<g><path d="${map_path}" fill="#f4f4f2" stroke="#cfcfcf" stroke-width="0.8"></path>
+  ${transpose(map_frames).map(f => htl.svg`<g>
+    <rect x=${f.left} y=${f.top} width=${frame_size[0]} height=${frame_size[1]} fill="white" stroke="#bdbdbd" stroke-width="0.8"></rect>
+    <path d="${f.path}" fill="#ececea" stroke="#cfcfcf" stroke-width="0.6"></path>
+    <text x=${f.left} y=${f.top - 5} font-size="12.5" fill="#444">${f.label}</text></g>`)}</g>`
+
+// Small box which follows the mouse (or appears when a circle is touched)
+tooltip = () => {
+  const box = htl.html`<div style="position:fixed;display:none;pointer-events:none;z-index:1000;max-width:270px;background:white;border:1px solid #999;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.2);padding:.4rem .6rem;font-size:.92rem;line-height:1.35;color:#222"></div>`;
+  let current = null; // content of the open box, to update it while the years go by
+  const place = event => {
+    box.style.left = `${Math.max(4, Math.min(event.clientX + 14, document.documentElement.clientWidth - box.offsetWidth - 8))}px`;
+    box.style.top = `${Math.min(event.clientY + 16, window.innerHeight - box.offsetHeight - 8)}px`;
+  };
+  const attach = (element, content) => {
+    const open = event => { current = content; box.replaceChildren(content()); box.style.display = "block"; place(event); };
+    element.addEventListener("pointerenter", open);
+    element.addEventListener("pointermove", place);
+    element.addEventListener("pointerdown", open);
+    element.addEventListener("pointerleave", () => { current = null; box.style.display = "none"; });
+  };
+  const refresh = () => { if (current) box.replaceChildren(current()); };
+  return {box, attach, refresh};
+}
+
+// University with the most theses among the rows, with its number of theses
+main_university = rows => d3.greatest(d3.rollups(rows, v => d3.sum(v, d => d.n), d => d.university), d => d[1])
+percent = v => (100 * v).toFixed(v < 0.01 ? 1 : 0) + "%"
+theses_text = n => `${n.toLocaleString("en")} ${n === 1 ? "thesis" : "theses"}`
+plural = (n, word) => `${n.toLocaleString("en")} ${word}${n === 1 ? "" : "s"}`
+```
+
+```{ojs}
+//| echo: false
+// The map is drawn once, then updated for each year, so that the circles grow and shrink smoothly
+evolution = {
+  const rows = d3.group(transpose(city_universities), d => d.city);
+  const tip = tooltip();
+  let window_rows = new Map(), window_total = 0, period = "";
+  const marks = city_points
+    .filter(d => rows.has(d.city))
+    .map(d => ({...d, total: d3.sum(rows.get(d.city), r => r.n)}))
+    .sort((a, b) => b.total - a.total)
+    .map(d => {
+      const colour = d.city === "Paris" ? "#D55E00" : "#0072B2";
+      const circle = htl.svg`<circle cx=${d.x} cy=${d.y} r="0" fill=${colour}
+        fill-opacity="0.55" stroke="white" stroke-width="0.8" style="transition:r .3s linear,fill-opacity .3s;cursor:pointer"></circle>`;
+      const label = htl.svg`<text x=${d.x} y=${d.y + 4} text-anchor="middle" font-size="13.5" fill="#222" stroke="white"
+        stroke-width="2.5" paint-order="stroke" pointer-events="none" style="transition:opacity .3s" opacity="0">${d.city}</text>`;
+      // one small circle for each university of the city, from the largest to the smallest over the whole period
+      const inner = d3.rollups(rows.get(d.city), v => d3.sum(v, r => r.n), r => r.university)
+        .sort((a, b) => b[1] - a[1])
+        .map(([university, total]) => {
+          const mark = htl.svg`<circle cx=${d.x} cy=${d.y} r="0" fill=${colour} fill-opacity="0.6" stroke="white" stroke-width="0.6"
+            style="transition:r .3s linear,cx .3s linear,cy .3s linear;cursor:pointer"></circle>`;
+          tip.attach(mark, () => {
+            const now = window_rows.get(d.city) || [], all = d3.sum(now, r => r.n);
+            const n = d3.sum(now.filter(r => r.university === university), r => r.n);
+            return htl.html`<div><div style="font-weight:700;font-size:1.02rem">${university}</div>
+              <div><b>${period}</b>: ${theses_text(n)}, ${percent(n / all)} of the theses of ${d.city} (${all.toLocaleString("en")})</div>
+              <div style="margin-top:.25rem;color:#444"><b>1899–2026</b>: ${theses_text(total)}; ${d.city}: ${theses_text(d.total)}</div></div>`;
+          });
+          return {university, mark};
+        });
+      tip.attach(circle, () => {
+        const now = window_rows.get(d.city) || [], n = d3.sum(now, r => r.n), ever = main_university(rows.get(d.city));
+        const top = now.length ? main_university(now) : null;
+        return htl.html`<div><div style="font-weight:700;font-size:1.02rem">${d.city}</div>
+          <div><b>${period}</b>: ${theses_text(n)} (${percent(n / window_total)})${top ? htl.html`<br>Most at: ${top[0]} (${top[1].toLocaleString("en")})` : ""}</div>
+          <div style="margin-top:.25rem;color:#444"><b>1899–2026</b>: ${theses_text(d.total)}<br>Most at: ${ever[0]} (${ever[1].toLocaleString("en")})</div></div>`;
+      });
+      return {...d, circle, label, inner};
+    });
+  const side = htl.html`<div style="flex:1 1 200px"></div>`;
+  const node = htl.html`<div style="position:relative;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start;font-family:'Source Sans 3',sans-serif">
+    <svg viewBox="-12 -10 662 615" style="flex:1 1 420px;max-width:660px;font-family:inherit" role="img"
+         aria-label="Map of France: share of the theses in economics defended in each city, for the five years chosen with the slider">
+      ${background()}${marks.flatMap(m => [m.circle, ...m.inner.map(u => u.mark)])}${marks.map(m => m.label)}
+    </svg>${side}${tip.box}</div>`;
+  node.update = (middle, universities) => {
+    const first = middle - 2, last = middle + 2;
+    period = `${first}–${last}`;
+    window_rows = new Map(marks.map(m => [m.city, rows.get(m.city).filter(r => r.year >= first && r.year <= last)]));
+    window_total = d3.sum(window_rows.values(), v => d3.sum(v, r => r.n));
+    const shares = marks
+      .map(m => ({m, n: d3.sum(window_rows.get(m.city), r => r.n)}))
+      .map(d => ({...d, share: d.n / window_total}))
+      .sort((a, b) => b.share - a.share);
+    shares.forEach((d, i) => {
+      const radius = d.n ? Math.max(2, 110 * Math.sqrt(d.share)) : 0;
+      d.m.circle.setAttribute("r", radius);
+      d.m.circle.style.r = `${radius}px`;
+      // The small circles are packed in the circle of their city. Their surfaces are proportional to the theses
+      // within this city only: packed circles leave empty space, so they cannot have the scale of the large ones
+      const present = d.m.inner
+        .map(u => ({u, n: d3.sum(window_rows.get(d.m.city).filter(r => r.university === u.university), r => r.n)}))
+        .filter(v => v.n);
+      const packed = universities && present.length > 1 && radius > 7;
+      const discs = present.map(v => ({mark: v.u.mark, r: Math.sqrt(v.n)}));
+      if (packed) d3.packSiblings(discs);
+      const around = packed ? d3.packEnclose(discs) : null;
+      d.m.inner.forEach(u => { u.mark.style.r = "0px"; u.mark.style.pointerEvents = "none"; });
+      if (packed) discs.forEach(c => {
+        const scale = 0.97 * radius / around.r;
+        c.mark.style.cx = `${d.m.x + (c.x - around.x) * scale}px`;
+        c.mark.style.cy = `${d.m.y + (c.y - around.y) * scale}px`;
+        c.mark.style.r = `${c.r * scale}px`;
+        c.mark.style.pointerEvents = "auto";
+      });
+      d.m.circle.setAttribute("fill-opacity", packed ? 0.25 : 0.55);
+      // the name of Paris would hide its universities: it goes above the circle
+      if (d.m.city === "Paris") d.m.label.setAttribute("y", packed ? d.m.y - radius - 5 : d.m.y + 4);
+      d.m.label.setAttribute("opacity", d.n && i < 16 && !d.m.outside ? 1 : 0);
+    });
+    tip.refresh();
+    const present = shares.filter(d => d.n);
+    side.replaceChildren(htl.html`<div>
+      <div style="font-size:1.5rem;font-weight:700">${period}</div>
+      <div>${window_total.toLocaleString("en")} theses in ${present.length} cities</div>
+      <table style="margin-top:.6rem;font-size:.95rem"><tbody>
+      ${present.slice(0, 10).map(d => htl.html`<tr><td style="padding-right:1rem;${d.m.city === "Paris" ? "color:#B34E00;font-weight:700" : ""}">${d.m.city}</td><td style="text-align:right">${percent(d.share)}</td></tr>`)}
+      </tbody></table></div>`);
+  };
+  return node;
+}
+```
+
+```{ojs}
+//| echo: false
+//| output: false
+update_evolution = evolution.update(year, show_universities)
+```
+
+*Each step covers five years. The surface of the circle of a city gives its share of the theses of the period: these circles can be compared from one city to another. The small circles inside a city are its universities and schools, drawn to fit in the circle of their city: they show how the theses are divided within this city, and cannot be compared with those of another city. The overseas universities and Algiers are in the frames on the left, which do not have the same scale. The circle of Toulouse is too small between about 2004 and 2012.*[^toulouse]
+
+## Where do the supervisors come from?
+
+Counting theses says nothing of the links between cities. The database can: about 70% of the supervisors since 1969 have themselves defended a thesis which is in the database.[^supervisors] We thus know where they were trained, and where they supervise.
+
+```{r}
+#| label: careers-data
+#| include: false
+
+# One observation per supervisor, period and place: the city where they supervise most during the period.
+# Counting supervisions instead would give much weight to a few very active supervisors.
+careers_by_person <- careers |>
+  filter(year >= 1969) |>
+  count(entity_id, period, city, phd_city) |>
+  slice_max(n, by = c(entity_id, period), with_ties = FALSE) |>
+  mutate(origin = case_when(phd_city == "Paris" ~ "Paris",
+                            phd_city == city ~ "The same city",
+                            .default = "Another regional city"),
+         origin = if_else(city == "Paris" & phd_city != "Paris", "Another regional city", origin),
+         where = in_paris(city))
+
+origins <- careers_by_person |>
+  count(where, period, origin) |>
+  mutate(share = n / sum(n), total = sum(n), .by = c(where, period))
+origin_of <- function(w, p, o) pct(origins$share[origins$where == w & origins$period == p & origins$origin == o])
+link_rate <- supervisions |>
+  filter(year >= 1969) |>
+  summarise(rate = mean(paste(thesis_id, entity_id) %in% paste(careers$thesis_id, careers$entity_id)))
+```
+
+@fig-careers shows two different worlds. In the Paris region, about four supervisors out of five were trained in the Paris region, at all periods. In the regions, the share of supervisors trained in Paris is also stable, around 30%. Everything has happened within the other 70%: in 1985-1999, `r origin_of("Regions", "1985-1999", "The same city")` of the supervisors had defended their own thesis in the city where they supervised; since 2015, they are `r origin_of("Regions", "2015-2026", "The same city")`. Those who come from *another* regional city went from `r origin_of("Regions", "1985-1999", "Another regional city")` to `r origin_of("Regions", "2015-2026", "Another regional city")`.
+
+```{r}
+#| label: fig-careers
+#| fig-cap: "City where the supervisors defended their own thesis, by place and period of supervision. One observation per supervisor and period; supervisors whose own thesis is in the database."
+#| fig-alt: "Line chart in two panels. In the regions, the share of supervisors trained in the same city falls from 56 to 39 per cent, the share from another regional city rises from 13 to 31 per cent, and the share from Paris stays near 30 per cent. In the Paris region, about 80 per cent of the supervisors were trained in Paris at all periods."
+#| fig-height: 4.6
+
+# The text is in the colour of the line, so the light blue of the other figures is darkened here
+origin_text_colours <- c("Paris" = "#C04F00", "The same city" = colour_home, "Another regional city" = "#257AA6")
+panel_labels <- c(Regions = "Supervising in the regions", Paris = "Supervising in the Paris region")
+
+origins |>
+  mutate(where = factor(panel_labels[where], panel_labels), x = period_middle(period),
+         label = case_when(where == panel_labels["Paris"] & origin == "Another regional city" ~ "Trained in the regions",
+                           where == panel_labels["Paris"] ~ "Trained in the Paris region",
+                           origin == "Paris" ~ "Trained in the Paris region",
+                           origin == "The same city" ~ "Trained in the same city",
+                           .default = "Trained in another regional city"),
+         # The names are written along the lines, where they are far from each other: two lines meet at the end
+         along = if_else(where == panel_labels["Regions"] & origin != "The same city", 0.02, 0.5),
+         above = if_else(where == panel_labels["Regions"] & origin == "Another regional city", 1.5, -0.5)) |>
+  ggplot(aes(x, share, colour = origin, group = origin)) +
+  geom_textline(aes(label = label, hjust = along, vjust = above), linewidth = 1, size = 4.2, family = "Source Sans 3",
+                text_smoothing = 30, show.legend = FALSE) +
+  geom_point(size = 2.6) +
+  geom_text(data = \(d) filter(d, period == "2015-2026" & !(where == panel_labels["Regions"] & origin != "The same city")),
+            aes(label = pct(share)), hjust = -0.3, size = 3.9, family = "Source Sans 3") +
+  geom_text(data = \(d) filter(d, period == "2015-2026" & where == panel_labels["Regions"] & origin != "The same city"),
+            aes(label = pct(share), vjust = if_else(origin == "Paris", 1.1, 0)), hjust = -0.3, size = 3.9, family = "Source Sans 3") +
+  facet_wrap(~where) +
+  scale_colour_manual(values = origin_text_colours, guide = "none") +
+  scale_y_continuous(labels = pct, limits = c(0, 1), expand = expansion(mult = c(0, 0.02))) +
+  period_scale(all_periods[4:7], expand = expansion(mult = c(0.05, 0.12))) +
+  labs(x = "Period of supervision", y = "Share of the supervisors") +
+  theme_geography() +
+  theme(panel.spacing.x = unit(1.5, "lines"), panel.grid.major.x = element_blank())
+```
+
+@godechotLocalisme2008 showed that economics was, for the doctors of 1972-1996, one of the disciplines where universities recruited most often their own doctors: a candidate who applied to the university of their own thesis had about 38 times more chances to be recruited than an outside candidate, the third highest figure among 25 disciplines, after engineering and chemistry. Our data agree for this period, and suggest that this "localism" has declined since. It has not disappeared: if the place of training did not matter at all, a regional city would recruit only a few percent of its supervisors among its own doctors.
+
+The result does not depend on the rise of joint supervision (a colleague from another university who co-supervises a thesis would look like a "newcomer"): it is the same with the theses which have a single supervisor. Nonetheless, we only see the supervisors trained in France. Those with a foreign doctorate are missing, and they are probably more numerous in the recent period and in some places.[^careers]
+
+## Who reads whose theses?
+
+For most recent theses, the sources give the full jury.[^juries] The most interesting members are the two reviewers (*rapporteurs*), who read the thesis before the defence and authorise it. Except in special cases, they [must not belong](https://www.u-bordeaux-montaigne.fr/fr/ecole-doctorale/la-boite-a-outils/arrete-du-25-mai-2016.html) to the university of the candidate (article 17 of the decree of 25 May 2016). Choosing a reviewer is therefore always looking elsewhere, and it shows where one looks first.
+
+::: {.callout-note collapse="true"}
+
+### How do we know where the jury members come from?
+
+The database does not give the university of the jury members. We approximate it with the theses that they supervise themselves: their city is the one where they supervise most often within ten years of the defence, the closest years counting more. This is only an approximation: a professor who has just moved, or who supervises a thesis jointly with another university, can be put in the wrong city. This places `r pct(nrow(located) / nrow(reviewers))` of the reviewers since 2010. The others never supervised a thesis in economics in France: foreign colleagues, researchers without doctoral students, or professors of other disciplines.
+
+The rule on reviewers gives a test. If our method was wrong, many reviewers would seem to belong to the university of the candidate, which is forbidden in general. It is the case for only `r pct(mean(located$home_university == located$university))` of them, while the figure is `r pct(with(filter(juries, entity_role == "president", year >= 2010, !is.na(home)), mean(home_university == university)))` for the presidents of the juries, who can be local.
+
+The juries are missing for a part of the theses, especially before 2015. Some places remain incomplete later: since 2015, the reviewers are recorded for only one thesis out of five in Toulouse.
+:::
+
+```{r}
+#| label: reviewers-data
+#| include: false
+
+reviewers_paris <- located |> summarise(paris = mean(home == "Paris"), .by = city) 
+paris_by_paris <- mean(located$home[located$city == "Paris"] == "Paris")
+provinces_by_paris <- mean(located$home[located$city != "Paris"] == "Paris")
+pool_paris <- supervisions |> filter(year >= 2010) |> distinct(entity_id, city) |> summarise(p = mean(city == "Paris")) |> pull(p)
+```
+
+**The Paris region is largely its own outside world.** `r pct(paris_by_paris)` of the reviewers that we can place, for the theses defended in the Paris region, work in the Paris region themselves, nearly always in another institution. The rule of the external reviewer is respected, as there are many universities and schools, but the thesis does not leave the area. In the regions, `r pct(provinces_by_paris)` of the reviewers are Parisian. This is close to the weight of the Paris region among the active supervisors (`r pct(pool_paris)`): the regions invite Parisian reviewers about as often as the number of Parisian professors would lead one to expect, no more and no less. For a thesis defended in the regions, Paris is one large pool of reviewers among others, and going through Paris is not a requirement.
+
+**And the regions are not a single space.** To find the privileged links, we compare the number of reviews exchanged by two cities with the number expected from their sizes alone, that is, if reviewers were drawn at random and each city sent and received as many as it really does.^[We estimate a Poisson model $\log E(n_{ij}) = \alpha_i + \beta_j$, where $n_{ij}$ is the number of reviewers from city $i$ for the theses of city $j \neq i$. $\alpha_i$ measures how many reviewers $i$ sends and $\beta_j$ how many $j$ receives. The index of a pair is the observed number in both directions divided by the expected number. Paris is left out, as well as the cities with fewer than 30 reviews.] @fig-links draws the pairs which exchange at least 50% more reviews than expected.
+
+```{r}
+#| label: links-data
+#| include: false
+
+province_flows <- located |>
+  filter(city != "Paris", home != "Paris", city != home, city %in% cities$city, home %in% cities$city) |>
+  summarise(n = n(), persons = n_distinct(entity_id), .by = c(home, city))
+# Largest number of reviews by the same person in each pair of cities
+most_active <- located |>
+  filter(city != home) |>
+  mutate(a = pmin(home, city), b = pmax(home, city)) |>
+  count(a, b, entity_id) |>
+  summarise(most_active = max(n), .by = c(a, b))
+large_cities <- province_flows |>
+  pivot_longer(c(home, city), names_to = "direction", values_to = "place") |>
+  summarise(total = sum(n), .by = place) |>
+  filter(total >= 30) |>
+  pull(place)
+
+pairs_grid <- expand_grid(home = large_cities, city = large_cities) |>
+  filter(home != city) |>
+  left_join(province_flows, by = c("home", "city")) |>
+  replace_na(list(n = 0, persons = 0))
+pairs_grid$expected <- fitted(glm(n ~ home + city, family = poisson, data = pairs_grid))
+
+links <- pairs_grid |>
+  mutate(a = pmin(home, city), b = pmax(home, city)) |>
+  summarise(n = sum(n), persons = sum(persons), expected = sum(expected), .by = c(a, b)) |>
+  mutate(index = n / expected) |>
+  left_join(cities |> select(a = city, x_a = x, y_a = y), by = "a") |>
+  left_join(cities |> select(b = city, x_b = x, y_b = y), by = "b") |>
+  mutate(km = sqrt((x_a - x_b)^2 + (y_a - y_b)^2) / 1000)
+
+by_distance <- links |>
+  mutate(distance = if_else(km < 150, "near", if_else(km < 300, "middle", "far"))) |>
+  summarise(index = sum(n) / sum(expected), .by = distance)
+index_at <- function(d) number(by_distance$index[by_distance$distance == d], accuracy = 0.1)
+link_index <- function(x, y) number(links$index[links$a == x & links$b == y], accuracy = 0.1)
+
+# A link is drawn when it is carried by at least eight reviews and five different persons, and when no one
+# makes half of the reviews: in the strongest pair, Angers and Orléans, one person makes half of them
+strong_links <- links |>
+  left_join(most_active, by = c("a", "b")) |>
+  filter(index >= 1.5, n >= 8, persons >= 5, most_active < n / 2)
+```
+
+```{r}
+#| label: fig-links
+#| fig-cap: "Pairs of regional cities which review each other's theses at least 50% more than expected (2010-2026). At least eight reviews by five different persons, none of whom makes half of them."
+#| fig-alt: "Map of France with lines between regional cities. Many lines join neighbouring cities, such as Nice and Toulon, Bordeaux and Pau, Grenoble and Lyon, Montpellier and Toulouse. Some are long, such as Brest and Montpellier."
+#| fig-width: 8
+#| fig-height: 7
+
+link_cities <- cities |>
+  filter(city %in% large_cities) |>
+  left_join(located |> count(city, name = "reviews"), by = "city")
+
+ggplot() +
+  geom_sf(data = france, fill = "#f6f6f4", colour = "grey85", linewidth = 0.3) +
+  # Slightly curved, so that a long link does not seem to stop in the cities that it crosses
+  geom_curve(data = strong_links |> arrange(km < 300), aes(x = x_a, y = y_a, xend = x_b, yend = y_b, linewidth = index, colour = km < 300),
+             alpha = 0.8, curvature = 0.16, lineend = "round") +
+  geom_point(data = link_cities, aes(x, y, size = reviews), shape = 21, fill = "white", colour = "grey20", stroke = 0.8) +
+  geom_text_repel(data = link_cities, aes(x, y, label = city), size = 4, family = "Source Sans 3", seed = 1,
+                  bg.colour = "white", bg.r = 0.15, point.padding = 4, min.segment.length = 1) +
+  scale_colour_manual(values = c(`TRUE` = colour_home, `FALSE` = "grey62"), breaks = c(TRUE, FALSE),
+                      labels = c("Less than 300 km", "More than 300 km")) +
+  scale_linewidth_continuous(range = c(0.7, 3.2), breaks = c(2, 4, 6), labels = c("2 times", "4 times", "6 times")) +
+  scale_size_area(max_size = 7, guide = "none") +
+  labs(colour = NULL, linewidth = "More reviews than expected") +
+  theme_map() +
+  theme(legend.box = "vertical", legend.box.just = "left", legend.spacing.y = unit(0, "pt")) +
+  guides(colour = guide_legend(override.aes = list(linewidth = 2), order = 1))
+```
+
+Geography clearly matters. Two regional cities less than 150 km apart exchange `r index_at("near")` times the expected number of reviews, against `r index_at("far")` beyond 300 km. Several neighbourhoods appear: Nice and Toulon (`r link_index("Nice", "Toulon")` times), Bordeaux and Pau (`r link_index("Bordeaux", "Pau")`), Grenoble and Lyon (`r link_index("Grenoble", "Lyon")`), and a south-western triangle between Bordeaux, Toulouse and Montpellier (`r link_index("Montpellier", "Toulouse")` for Montpellier and Toulouse). But distance does not explain everything. Nice and Strasbourg, or Caen and Dijon, are far from each other and closely linked as well. Why these cities? Common topics, a former colleague who moved, a research network: at such a small scale, all of these are possible, and our data cannot tell them apart. These numbers are small: the link between Montpellier and Toulouse is made of `r links$n[links$a == "Montpellier" & links$b == "Toulouse"]` reviews. One active professor can weigh a lot in a pair of cities. The links of @fig-links show tendencies, not rules.
+
+You can explore the links of each city, for the reviewers and for the training of the supervisors, in the map below.
+
+```{ojs}
+//| echo: false
+viewof flow_type = Inputs.radio(new Map([["Reviewers of the theses (2010-2026)", "reviewers"], ["Training of the supervisors (2000-2026)", "supervisors"]]), {value: "reviewers", label: "Show"})
+```
+
+```{ojs}
+//| echo: false
+viewof flow_city = Inputs.select(Array.from(new Set(transpose(flows).filter(d => d.type === flow_type).map(d => d.to))).sort(), {value: "Montpellier", label: "City"})
+```
+
+```{ojs}
+//| echo: false
+flow_map = {
+  const position = new Map(city_points.map(d => [d.city, d]));
+  const target = position.get(flow_city);
+  const rows = transpose(flows).filter(d => d.type === flow_type && d.to === flow_city);
+  const total = rows.reduce((s, d) => s + d.n, 0);
+  const points = rows.map(d => ({...d, ...position.get(d.from), share: d.n / total})).sort((a, b) => b.share - a.share);
+  const colour = d => d.from === flow_city ? "#0072B2" : d.from === "Paris" ? "#D55E00" : "#56B4E9";
+  const radius = d => Math.max(2.5, 55 * Math.sqrt(d.share));
+  const what = flow_type === "reviewers"
+    ? htl.html`Where the reviewers of the theses defended in <b>${flow_city}</b> work (${total} reviewers located)`
+    : htl.html`Where the supervisors of <b>${flow_city}</b> defended their own thesis (${total} supervisors)`;
+  const tip = tooltip();
+  const people = flow_type === "reviewers" ? "reviewer" : "supervisor";
+  const circle = d => {
+    const mark = htl.svg`<circle cx=${d.x} cy=${d.y} r=${radius(d)} fill=${colour(d)} fill-opacity="0.75" stroke="white" style="cursor:pointer"></circle>`;
+    tip.attach(mark, () => htl.html`<div><b>${d.from}</b><br>${plural(d.n, people)} (${percent(d.share)})</div>`);
+    return mark;
+  };
+  return htl.html`<div style="position:relative;display:flex;flex-wrap:wrap;gap:1.5rem;align-items:flex-start;font-family:'Source Sans 3',sans-serif">
+    <svg viewBox="-12 -10 662 615" style="flex:1 1 420px;max-width:660px;font-family:'Source Sans 3',sans-serif" role="img"
+         aria-label="Map of France: origin of the ${flow_type} of ${flow_city}">
+      ${background()}
+      ${points.filter(d => d.from !== flow_city).map(d => htl.svg`<line x1=${d.x} y1=${d.y} x2=${target.x} y2=${target.y}
+          stroke=${colour(d)} stroke-opacity="0.6" stroke-width=${Math.max(0.6, 32 * d.share)}></line>`)}
+      ${points.map(circle)}
+      <circle cx=${target.x} cy=${target.y} r="4" fill="#222" pointer-events="none"></circle>
+      ${points.filter((d, i) => (i < 9 || d.from === flow_city) && !d.outside).map(d => htl.svg`<text x=${d.x} y=${d.y + 4} text-anchor="middle"
+          font-size="13.5" fill="#222" stroke="white" stroke-width="2.5" paint-order="stroke" pointer-events="none">${d.from}</text>`)}
+    </svg>
+    <div style="flex:1 1 200px;font-family:'Source Sans 3',sans-serif">
+      <div>${what}</div>
+      <table style="margin-top:.6rem;font-size:.95rem"><tbody>
+      ${points.slice(0, 10).map(d => htl.html`<tr><td style="padding-right:1rem">${d.from}</td><td style="text-align:right">${d.n}</td><td style="text-align:right;padding-left:1rem">${percent(d.share)}</td></tr>`)}
+      </tbody></table>
+    </div>${tip.box}
+  </div>`;
+}
+```
+
+## Do economists work on their own region?
+
+```{r}
+#| label: places-data
+#| include: false
+
+# Paris is the Paris region: a thesis defended in Paris on Versailles or the "région parisienne" is local
+near_km <- 150
+places <- titles_places |> mutate(where = in_paris(city), near = km < near_km)
+naming <- theses |>
+  mutate(names_place = thesis_id %in% places$thesis_id, where = in_paris(city)) |>
+  summarise(share = mean(names_place), .by = c(where, period))
+
+# What if the places named in the titles of the regions of a period were exchanged at random between these theses?
+set.seed(1984)
+provincial <- places |> filter(where == "Regions")
+km_between <- function(lat_1, lon_1, lat_2, lon_2) {
+  r <- pi / 180
+  h <- sin((lat_2 - lat_1) * r / 2)^2 + cos(lat_1 * r) * cos(lat_2 * r) * sin((lon_2 - lon_1) * r / 2)^2
+  6371 * 2 * asin(pmin(1, sqrt(h)))
+}
+near_by_chance <- mean(replicate(200, {
+  shuffled <- provincial |> mutate(row = sample(n()), new_lat = lat[row], new_lon = lon[row], .by = period)
+  mean(km_between(shuffled$city_lat, shuffled$city_lon, shuffled$new_lat, shuffled$new_lon) < near_km)
+}))
+near_provinces <- mean(provincial$near)
+near_paris <- mean(places$near[places$where == "Paris"])
+naming_in <- function(p) number(100 * naming$share[naming$where == "Regions" & naming$period == p], accuracy = 0.1)
+```
+
+A thesis can also have a geography in its subject: "L'industrie gantière et l'ouvrier gantier à Grenoble" (Dijon, 1903), "Évolution démographique et économique des populations du Gard" (Montpellier, 1949), or a system of tradable driving permits for the city of Montpellier (Montpellier, 2020). We searched the French titles for the names of French *départements*, regions, towns and historical areas, and found `r comma(nrow(places))` theses which name one. For each of them, we measured the distance between this place and the university (@fig-places-map).
+
+```{r}
+#| label: fig-places-map
+#| fig-cap: "French places named in the titles of the theses defended in eight cities, 1899-2026. The cross is the university city; the dashed circle has a radius of 150 km. In colour, the places inside the circle; in grey, the others. The seven regional cities with the most theses on a French place, and the Paris region. Overseas places are not shown."
+#| fig-alt: "Eight small maps of France. For Montpellier, Lille, Rennes, Bordeaux and the other regional cities, nearly all the circles are around the university. For the Paris region, the circles are spread over the whole country."
+#| fig-width: 10
+#| fig-height: 6.2
+
+shown_cities <- c(provincial |> count(city, sort = TRUE) |> slice_head(n = 7) |> pull(city), "Paris")
+panel_names <- set_names(if_else(shown_cities == "Paris", "Paris region", shown_cities), shown_cities)
+places_xy <- places |> st_as_sf(coords = c("lon", "lat"), crs = 4326) |> st_transform(2154)
+places_shown <- places |>
+  mutate(x_place = st_coordinates(places_xy)[, 1], y_place = st_coordinates(places_xy)[, 2]) |>
+  filter(city %in% shown_cities) |>
+  count(city, place, x_place, y_place, near, name = "theses") |>
+  mutate(panel = factor(panel_names[city], panel_names),
+         colour = case_when(!near ~ "far", city == "Paris" ~ "near Paris", .default = "near")) |>
+  arrange(desc(theses))
+centres <- cities |> filter(city %in% shown_cities) |> mutate(panel = factor(panel_names[city], panel_names))
+radius <- centres |> st_as_sf(coords = c("x", "y"), crs = 2154) |> st_buffer(near_km * 1000)
+extent <- st_bbox(france)
+
+ggplot() +
+  geom_sf(data = france, fill = "#f1f1ee", colour = "white", linewidth = 0.2) +
+  geom_sf(data = radius, fill = NA, colour = "grey55", linetype = "dashed", linewidth = 0.35) +
+  geom_point(data = places_shown, aes(x_place, y_place, colour = colour, size = theses), alpha = 0.7) +
+  geom_point(data = centres, aes(x, y), shape = 3, size = 2.6, stroke = 1.1, colour = "black") +
+  facet_wrap(~panel, ncol = 4) +
+  coord_sf(xlim = extent[c(1, 3)], ylim = extent[c(2, 4)]) +
+  scale_colour_manual(values = c("far" = "grey50", "near" = colour_home, "near Paris" = colour_paris), guide = "none") +
+  scale_size_area(max_size = 9, breaks = c(1, 10, 50)) +
+  labs(size = "Number of theses") +
+  theme_map() +
+  theme(legend.position = "bottom")
+```
+
+The contrast is sharp. Around each regional university, the places gather in its region; those of the Paris region are spread over the country. When a thesis defended in the regions names a French place, this place is less than `r near_km` km away from the university in **`r pct(near_provinces)`** of the cases. If the places were exchanged at random between these theses, the figure would be `r pct(near_by_chance)`. Paris, on the contrary, writes on the whole country: only `r pct(near_paris)` of the places named in Parisian theses are in this radius, and most of these are Paris itself. From Paris one writes on France; from elsewhere, on one's region.
+
+```{r}
+#| label: fig-places-time
+#| fig-cap: "Theses defended in the regions: share of the titles which name a French place, and share of these places less than 150 km away from the university"
+#| fig-alt: "Two line charts by period. The share of titles from the regions naming a French place falls from 13 per cent before 1945 to 2 per cent after 2015. The share of these places near the university stays around 80 per cent."
+#| fig-height: 4
+
+period_axis <- list(period_scale(all_periods), theme_geography(),
+                    theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(size = rel(0.8))))
+
+p_naming <- naming |>
+  filter(where == "Regions") |>
+  ggplot(aes(period_middle(period), share)) +
+  geom_line(colour = colour_home, linewidth = 1) +
+  geom_point(colour = colour_home, size = 2.4) +
+  scale_y_continuous(labels = pct, limits = c(0, 0.16), expand = expansion(0)) +
+  labs(title = "Theses on a French place are now rare...", x = NULL, y = "Titles naming a French place") +
+  period_axis
+
+p_near <- provincial |>
+  summarise(near = mean(near), n = n(), .by = period) |>
+  ggplot(aes(period_middle(period), near)) +
+  geom_hline(yintercept = near_by_chance, linetype = "dashed", colour = colour_grey) +
+  annotate("text", x = 1907, y = near_by_chance + 0.05, label = "by chance", hjust = 0, size = 3.8, colour = colour_grey,
+           family = "Source Sans 3") +
+  geom_line(colour = colour_home, linewidth = 1) +
+  geom_point(colour = colour_home, size = 2.4) +
+  scale_y_continuous(labels = pct, limits = c(0, 1), expand = expansion(0)) +
+  labs(title = "... but as local as before", x = NULL, y = "Places less than 150 km away") +
+  period_axis
+
+p_naming + p_near
+```
+
+Over time, two things must be distinguished (@fig-places-time). The local thesis has become rare: `r naming_in("1945-1968")`% of the titles from the regions in 1945-1968 named a French place, and `r naming_in("2015-2026")`% since 2015. But those which remain are as local as a century ago. Titles have also changed: a recent thesis may use data on one region without naming it in its title. And part of the fall around 1969 may come from our data, as the theses in economics are selected by their title before this date, and by their discipline after.[^selection] What we measure is the place as the *announced subject* of the thesis.
+
+
+## Who is more open to the world?
+
+```{r}
+#| label: world-data
+#| include: false
+
+# 1. Foreign countries in the titles. The base is the theses with a French title: we search the French names
+with_title <- theses |>
+  semi_join(texts |> filter(!is.na(title)), by = "thesis_id") |>
+  mutate(where = in_paris(city), names_country = thesis_id %in% titles_countries$thesis_id)
+naming_world <- with_title |> summarise(share = mean(names_country), n = n(), .by = c(where, period))
+
+# 2. Country of the authors in IdRef, when it is known; 3. Language of the theses
+five_years <- function(year) pmin(year %/% 5 * 5, 2020)
+authors <- authors_country |> filter(year >= 2000, !is.na(author_country)) |>
+  mutate(where = in_paris(city), start = five_years(year))
+foreign_authors <- authors |> summarise(share = mean(author_country != "France"), n = n(), .by = c(where, start))
+in_english <- theses |>
+  filter(year >= 1985, !is.na(language)) |>
+  mutate(where = in_paris(city), start = five_years(year)) |>
+  summarise(share = mean(language == "en"), n = n(), .by = c(where, start))
+
+world_in <- function(w, p) pct(naming_world$share[naming_world$where == w & naming_world$period == p])
+authors_in <- function(w, y) pct(foreign_authors$share[foreign_authors$where == w & foreign_authors$start == y])
+english_in <- function(w, y) pct(in_english$share[in_english$where == w & in_english$start == y])
+known_authors <- authors_country |> filter(year >= 2000) |> summarise(p = mean(!is.na(author_country))) |> pull(p)
+joint_in <- function(w) authors_country |> filter(year >= 2015, in_paris(city) == w) |> summarise(p = mean(joint)) |> pull(p) |> pct()
+foreign_by_city <- authors |> filter(year >= 2010) |> summarise(n = n(), share = mean(author_country != "France"), .by = city)
+foreign_in <- function(x) pct(foreign_by_city$share[foreign_by_city$city == x])
+
+# Continents and countries named in the titles
+base <- with_title |> count(where, period, name = "all")
+continents <- titles_countries |>
+  distinct(thesis_id, continent) |>
+  inner_join(with_title |> select(thesis_id, where, period), by = "thesis_id") |>
+  count(where, period, continent) |>
+  complete(where, period, continent, fill = list(n = 0)) |>
+  left_join(base, by = c("where", "period")) |>
+  mutate(share = n / all)
+continent_in <- function(x, w, p) {
+  pct(with(continents, share[continent == x & where == w & period == p]))
+}
+named <- titles_countries |>
+  distinct(thesis_id, country, continent) |>
+  inner_join(with_title |> filter(year >= 1945) |> select(thesis_id, where), by = "thesis_id") |>
+  count(country, continent, where) |>
+  pivot_wider(names_from = where, values_from = n, values_fill = 0) |>
+  mutate(total = Paris + Regions,
+         share_paris = Paris / sum(with_title$year >= 1945 & with_title$where == "Paris"),
+         share_provinces = Regions / sum(with_title$year >= 1945 & with_title$where == "Regions"),
+         ratio = share_paris / share_provinces)
+# Does the author come from a country named in the title? Some names differ between the two sources
+idref_names <- c("Ivory Coast" = "Côte d'Ivoire", "Russia" = "Russia and USSR", "Republic of Türkiye" = "Turkey",
+                 "Republic of Korea" = "Korea", "Congo (DRC)" = "Congo", "Republic of the Congo" = "Congo")
+own <- authors |>
+  mutate(author_country = coalesce(idref_names[author_country], author_country)) |>
+  inner_join(titles_countries |> distinct(thesis_id, country), by = "thesis_id", relationship = "many-to-many") |>
+  summarise(own = any(country == author_country), .by = c(thesis_id, where))
+own_country <- function(w) pct(mean(own$own[own$where == w]))
+ratio_of <- function(x, inverse = FALSE) {
+  r <- named$ratio[named$country == x]
+  number(if (inverse) 1 / r else r, accuracy = 0.1)
+}
+```
+
+After the region, the rest of the world. One would expect the capital to be the place where economics is the most international. The answer depends on what we measure, and on the period. @fig-world compares three measures: the theses whose title names a foreign country,^[We searched the French titles for the names of `r n_distinct(titles_countries$country)` countries, their inhabitants and some former names (Indochina, Upper Volta, USSR). Regions such as "Maghreb" or "Europe" are not counted. We read a sample of 60 matches: one was wrong (the Indian Ocean, taken for India), and we corrected the search.] the authors attached to another country than France,^[The country comes from [IdRef](https://www.idref.fr/), the authority file of French university libraries. It is known for `r pct(known_authors)` of the authors since 2000, and for too few before. It can be the nationality, or the country where the person works.] and the theses written in English.
+
+```{r}
+#| label: fig-world
+#| fig-cap: "Three measures of the openness of the theses, in the Paris region and in the regions. Left: theses with a French title. Middle: authors whose country is known in IdRef. Right: all the theses since 1985. The scale is the same in the three panels."
+#| fig-alt: "Three line charts comparing Paris and the regions. The share of titles naming a foreign country was twice as high in Paris before 1914, is equal from 1969 to 1999, and is lower in Paris since 2000. The share of foreign authors rises everywhere and is higher in the regions since 2005. The share of theses in English is higher in the regions until 2004 and higher in Paris since 2005."
+#| fig-width: 10
+#| fig-height: 4.8
+
+where_colours <- c(Paris = "#C04F00", Regions = colour_home)
+world_panel <- function(data, title, scale, label_at) {
+  ggplot(data, aes(x, share, colour = where)) +
+    geom_line(linewidth = 1) +
+    geom_point(aes(shape = where), size = 2.4) +
+    geom_text(data = label_at, aes(x, y, label = where, hjust = h), size = 4.2, family = "Source Sans 3", fontface = "bold") +
+    scale_colour_manual(values = where_colours, guide = "none") +
+    scale_shape_manual(values = c(Paris = 16, Regions = 17), guide = "none") +
+    scale_y_continuous(labels = pct, limits = c(0, 0.8), breaks = seq(0, 0.8, 0.2), expand = expansion(0)) +
+    scale +
+    coord_cartesian(clip = "off") + # the points at zero are drawn entirely
+    labs(title = title, x = NULL, y = NULL) +
+    theme_geography(13) +
+    theme(panel.grid.major.x = element_blank(), plot.title.position = "panel")
+}
+years_5 <- function(breaks) scale_x_continuous(breaks = breaks, expand = expansion(mult = c(0.05, 0.08)))
+p_countries <- naming_world |>
+  mutate(x = period_middle(period)) |>
+  world_panel("A foreign country\nin the title", scale_x_continuous(breaks = c(1910, 1960, 2010), expand = expansion(mult = 0.05)),
+              tribble(~where, ~x, ~y, ~h, "Paris", 1907, 0.36, 0, "Regions", 1912, 0.12, 0))
+p_authors <- foreign_authors |>
+  mutate(x = start + 2) |>
+  world_panel("An author from\nanother country", years_5(seq(2005, 2020, 5)),
+              tribble(~where, ~x, ~y, ~h, "Paris", 2013, 0.23, 0, "Regions", 2011, 0.43, 1))
+p_english <- in_english |>
+  mutate(x = start + 2) |>
+  world_panel("A thesis written\nin English", years_5(seq(1990, 2020, 10)),
+              tribble(~where, ~x, ~y, ~h, "Paris", 2011, 0.43, 1, "Regions", 2014, 0.28, 0))
+p_countries + p_authors + p_english
+```
+
+**Paris was the more open of the two until the 1960s; today it is the regions, except for the language.** Before 1914, a foreign country appears in the title of `r world_in("Paris", "1899-1914")` of the Parisian theses, twice as often as elsewhere. The two are equal from the 1970s to the 1990s, when almost one thesis out of three is about a foreign country. Then these titles become rarer everywhere, but they fall more in Paris. The authors, whom we can only follow since 2000,[^authors] point in the same direction: since 2020, `r authors_in("Regions", 2020)` of those of the regions are attached to another country than France, against `r authors_in("Paris", 2020)` in Paris. The regions are not all alike: since 2010, the foreign authors are the majority in Toulouse and Clermont-Ferrand, and a minority in Bordeaux. Joint theses with another university (*cotutelles*), most often a foreign one, are also more frequent in the regions.
+
+**Above all, they do not look at the same world.** The regions write on Africa, Paris on the large economies and on Latin America (@fig-continents). Both name African countries less than in the 1980s, but Paris has left it faster: an African country is named in `r continent_in("Africa", "Regions", "2015-2026")` of the titles from the regions since 2015, and in `r continent_in("Africa", "Paris", "2015-2026")` of the Parisian ones. Since 1945, the United States are named about three times more often in Paris, and Burkina Faso `r ratio_of("Burkina Faso", TRUE)` times more often in the regions. Before 1945, the map was different: the foreign country most named in Parisian titles was Romania.
+
+```{r}
+#| label: fig-continents
+#| fig-cap: "Foreign countries named in the titles, as a share of the theses with a French title. Top: share of the titles which name at least one country of the continent, by period; the countries are grouped by continent, and the names of continents or of regions such as \"Africa\" or \"Maghreb\" are not counted (Oceania, nearly absent, is left out). Bottom: the 24 countries most named since 1945, ordered from the most Parisian to the most regional."
+#| fig-alt: "Top: five line charts, one per continent, of the share of titles naming a country of this continent. African countries are named more often in the regions since 1969; Europe, Latin America and North America more often in Paris; Asia equally. Bottom: dumbbell plot of 24 countries. The United States, Romania, Russia and the United Kingdom are more Parisian; Burkina Faso, Lebanon, Congo and Senegal more regional."
+#| fig-width: 10
+#| fig-height: 10
+
+p_continents <- continents |>
+  filter(continent != "Oceania") |>
+  mutate(continent = factor(continent, c("Africa", "Asia", "Europe", "Latin America", "North America"))) |>
+  ggplot(aes(period_middle(period), share, colour = where)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(aes(shape = where), size = 1.8) +
+  geom_text(data = tibble(continent = factor("Africa"), where = c("Paris", "Regions"), x = c(1975, 1968), y = c(0.085, 0.175), h = c(0, 1)),
+            aes(x, y, label = where, hjust = h), size = 4, family = "Source Sans 3", fontface = "bold") +
+  facet_wrap(~continent, nrow = 1) +
+  scale_colour_manual(values = where_colours, guide = "none") +
+  scale_shape_manual(values = c(Paris = 16, Regions = 17), guide = "none") +
+  scale_x_continuous(breaks = c(1920, 1960, 2000), expand = expansion(mult = 0.06)) +
+  scale_y_continuous(labels = pct, limits = c(0, 0.22), expand = expansion(0)) +
+  labs(x = NULL, y = "Share of the titles") +
+  theme_geography(13) +
+  theme(panel.grid.major.x = element_blank(), panel.spacing.x = unit(1, "lines"))
+
+named_most <- named |> slice_max(total, n = 24, with_ties = FALSE) |> mutate(country = fct_reorder(country, ratio))
+p_dumbbell <- ggplot(named_most, aes(y = country)) +
+  geom_segment(aes(x = share_provinces, xend = share_paris, yend = country, colour = if_else(ratio > 1, "Paris", "Regions")),
+               linewidth = 1.1, alpha = 0.45) +
+  geom_point(aes(x = share_provinces, colour = "Regions"), shape = 17, size = 3) +
+  geom_point(aes(x = share_paris, colour = "Paris"), size = 3) +
+  geom_text(data = \(d) slice_max(d, ratio, n = 1), aes(x = share_paris, label = "Paris"), colour = where_colours[["Paris"]],
+            hjust = -0.25, size = 4, family = "Source Sans 3", fontface = "bold") +
+  geom_text(data = \(d) slice_max(d, ratio, n = 1), aes(x = share_provinces, label = "Regions"), colour = where_colours[["Regions"]],
+            hjust = 1.2, size = 4, family = "Source Sans 3", fontface = "bold") +
+  scale_colour_manual(values = where_colours, guide = "none") +
+  scale_x_continuous(labels = pct, limits = c(0, NA), expand = expansion(mult = c(0, 0.04))) +
+  labs(x = "Share of the titles since 1945 which name the country", y = NULL) +
+  theme_geography(13) +
+  theme(panel.grid.major.y = element_line(colour = "grey94"))
+p_continents / p_dumbbell + plot_layout(heights = c(1, 2.6))
+```
+
+Why Africa in the regions? One part of the answer is that many doctoral students write on their own country. Since 2000, when a title names a foreign country and the country of the author is known, `r own_country("Regions")` of the authors in the regions, and `r own_country("Paris")` of the Parisian ones, come from a country named in their title. Some places have made development their speciality, such as Clermont-Ferrand. The rest would need a history of the cooperation between universities, which our data do not contain.
+
+### Where did English come first?
+
+```{r}
+#| label: english-data
+#| include: false
+
+first_english <- theses |> filter(language == "en", year < 2010) |> count(city, year)
+english_total <- function(x, from, to) sum(first_english$n[first_english$city == x & between(first_english$year, from, to)])
+english_share <- theses |>
+  filter(year >= 2015, !is.na(language)) |>
+  summarise(n = n(), share = mean(language == "en"), .by = city) |>
+  filter(n >= 40)
+english_periods <- c("1995-1999", "2000-2004", "2005-2009", "2010-2014", "2015-2019", "2020-2026")
+english_cities <- theses |>
+  filter(year >= 1995, !is.na(language)) |>
+  filter(n() >= 40, .by = city) |>
+  mutate(period = cut(year, c(1994, 1999, 2004, 2009, 2014, 2019, 2026), english_periods))
+english_order <- english_cities |>
+  filter(year >= 2010) |>
+  summarise(share = mean(language == "en"), .by = city) |>
+  arrange(share) |>
+  pull(city)
+english_now <- function(x) pct(english_share$share[english_share$city == x])
+early_share <- function(x) theses |> filter(city == x, between(year, 2000, 2004)) |> summarise(p = mean(language == "en", na.rm = TRUE)) |> pull(p) |> pct()
+```
+
+The first theses written in English in our data are Parisian, but not from the faculties of economics. They were defended at Sciences Po, in 1991 (on the effects of European integration on the new industrial economies of Asia, especially Korea) and in 1993 (on the trade of services seen from India), then at the École polytechnique in 1994. They remain isolated cases. **English becomes a habit in Toulouse first, from 1997, and in Strasbourg from 1999** (@fig-english-number). In 2000-2004, about a quarter of the theses are in English in these two cities,[^english] and almost none in Paris (`r early_share("Paris")`). Paris then catches up quickly, and has passed the average of the regions: `r english_in("Paris", 2020)` since 2020, against `r english_in("Regions", 2020)`.
+
+**Many smaller centres came to English fifteen or twenty years after Toulouse** (@fig-english). Grenoble, Dijon and Brest reach the share of one quarter only after 2020; Reims, Caen and Dunkerque have still not reached it. Size is not the only reason: Bordeaux, one of the largest regional centres, had no thesis in English before 2010 in our data, while Clermont-Ferrand, which is smaller, already had more than a third in 2005-2009. The percentages of the small cities should be read with caution, as they often rest on ten or twenty theses.
+
+::: {.panel-tabset}
+
+#### Number of theses
+
+```{r}
+#| label: fig-english-number
+#| fig-cap: "Number of theses written in English by city and year, 1991-2025. Cities with at least 40 theses since 1995, ordered by the share of their theses in English since 2010."
+#| fig-alt: "Dot plot of 26 cities by year. Paris has isolated theses in English from 1991 and the largest numbers after 2005. Toulouse starts in 1997, Strasbourg in 1999. Most small cities have their first theses in English after 2005 and only a few of them each year."
+#| fig-height: 8
+
+theses |>
+  filter(language == "en", city %in% english_order, year <= 2025) |>
+  count(city, year) |>
+  ggplot(aes(year, factor(city, english_order))) +
+  geom_point(aes(size = n, colour = city == "Paris"), alpha = 0.75) +
+  scale_colour_manual(values = c(`TRUE` = colour_paris, `FALSE` = colour_home), guide = "none") +
+  scale_size_area(max_size = 10, breaks = c(1, 10, 50, 150)) +
+  scale_x_continuous(breaks = seq(1990, 2025, 5), expand = expansion(mult = 0.03)) +
+  labs(x = NULL, y = NULL, size = "Theses in English") +
+  theme_geography()
+```
+
+#### Share of the theses
+
+```{r}
+#| label: fig-english
+#| fig-cap: "Share of the theses written in English, by city and period of five years. Cities with at least 40 theses since 1995, in the same order as in @fig-english-number. Dash: fewer than five theses. Many theses of Toulouse are missing from our source between about 2004 and 2012."
+#| fig-alt: "Heat map of 26 cities and six periods. Toulouse and Strasbourg reach about a quarter of theses in English in 2000-2004. Strasbourg, Toulouse and Clermont-Ferrand pass one half in 2010-2014, Aix-Marseille, Nancy-Metz, Paris and Lyon in 2015-2019. Dijon, Lille, Montpellier, Nantes, Reims, Toulon, Caen, Dunkerque, Poitiers and Amiens never reach 40 per cent."
+#| fig-height: 8
+
+# Black or white text, whichever has the best contrast on the colour of the cell (WCAG luminance)
+english_fill <- scico::scico(101, palette = "oslo", direction = -1, begin = 0.2, end = 0.98)
+text_on <- function(share) {
+  rgb <- t(col2rgb(english_fill[round(100 * share) + 1])) / 255
+  linear <- ifelse(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4) # base ifelse() keeps the matrix
+  luminance <- drop(linear %*% c(0.2126, 0.7152, 0.0722))
+  if_else(1.05 / (luminance + 0.05) > (luminance + 0.05) / 0.06, "white", "grey10")
+}
+
+english_cities |>
+  summarise(n = n(), share = mean(language == "en"), .by = c(city, period)) |>
+  complete(city, period, fill = list(n = 0)) |>
+  mutate(share = if_else(n >= 5, share, NA), city = factor(city, english_order)) |>
+  ggplot(aes(period, city, fill = share)) +
+  geom_tile(colour = "white", linewidth = 0.8) +
+  geom_text(data = \(d) filter(d, is.na(share)), label = "–", colour = "grey55", size = 3.9) +
+  geom_text(data = \(d) filter(d, !is.na(share)), aes(label = pct(share), colour = text_on(share)), size = 3.9, family = "Source Sans 3") +
+  scale_fill_gradientn(colours = english_fill, limits = c(0, 1), na.value = "white", guide = "none") +
+  scale_colour_identity() +
+  scale_x_discrete(position = "top", expand = expansion(0)) +
+  scale_y_discrete(expand = expansion(0)) +
+  labs(x = NULL, y = NULL) +
+  theme_geography() +
+  theme(panel.grid = element_blank())
+```
+
+:::
+
+## Is there a geography of ideas?
+
+The last thing we would like know is whether we can observe a geography of ideas. We look at this from one specific angle: **do two theses defended in the same city look more alike than two theses taken at random?** To answer, we need a way to measure how much two theses look alike. We use a language model.^[[multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), a model of the BERT family which describes each text with 384 numbers, applied to the French titles (and, for @fig-specialities, to the titles and abstracts). A larger model, [BGE-M3](https://huggingface.co/BAAI/bge-m3), gives the same conclusions.] It reads a title and turns it into a point in a space (an *embedding*), as a map turns an address into a point. The model has learnt, from very large collections of texts, to put texts with a close meaning near each other, even when they share no word. The distance between two points thus tells us how similar two titles are.
+
+```{r}
+#| label: language-data
+#| include: false
+
+neighbours <- readRDS(here(geography_path, "neighbours_titles.rds"))
+neighbours_abstracts <- readRDS(here(geography_path, "neighbours_abstracts.rds"))
+example <- readRDS(here(geography_path, "example_neighbours.rds"))
+
+same_city <- function(data) data |> filter(city == neighbour_city, city != "Paris")
+local_index <- function(data) sum(data$observed) / sum(data$expected)
+local_in <- function(p) number(local_index(filter(same_city(neighbours), period == p)), accuracy = 0.1)
+local_abstracts_in <- function(p) number(local_index(filter(same_city(neighbours_abstracts), period == p)), accuracy = 0.1)
+without_places <- local_index(filter(same_city(neighbours), year >= 1985, !thesis_id %in% places$thesis_id))
+
+example_thesis <- example[1, ]
+example_local <- same_city(neighbours) |> filter(thesis_id == example_thesis$thesis_id)
+
+# Pairs of regional cities, both directions together
+similar_pairs <- neighbours |>
+  filter(city != neighbour_city, city != "Paris", neighbour_city != "Paris",
+         city %in% cities$city, neighbour_city %in% cities$city) |>
+  mutate(a = pmin(city, neighbour_city), b = pmax(city, neighbour_city),
+         period = case_when(year < 1969 ~ "1899-1968", year < 2000 ~ "1969-1999", .default = as.character(period))) |>
+  summarise(n = sum(observed), expected = sum(expected), .by = c(a, b, period)) |>
+  # The expected numbers are rescaled to sum to the observed ones, to set apart the pull of one's own city
+  mutate(expected = expected * sum(n) / sum(expected), .by = period)
+similar_index <- function(x, y) {
+  with(filter(similar_pairs, a == x, b == y), number(sum(n) / sum(expected), accuracy = 0.1))
+}
+```
+
+```{r}
+#| label: words-data
+#| include: false
+
+# Distinctive words: share of the theses of the city which use the word, compared with all the other theses
+# (z-score of the difference of two proportions). Accents, plurals and feminines are put together.
+to_stem <- function(x) str_remove(stringi::stri_trans_general(x, "Latin-ASCII"), "(es|e|s|x)$")
+general_words <- to_stem(c(read_lines(here("application", "geography", "general_words.txt")),
+                           stopwords::stopwords("fr", source = "stopwords-iso")))
+recent_texts <- texts |> filter(year >= 1985, !is.na(title), !is.na(abstract))
+words <- recent_texts |>
+  transmute(thesis_id, city, text = paste(title, abstract)) |>
+  tidytext::unnest_tokens(word, text) |>
+  mutate(word = str_remove(word, "^(l|d|qu|s|n|c|j|m|jusqu|lorsqu)['’]")) |>
+  filter(str_detect(word, "^[a-zàâçéèêëîïôûùœ]{4,}$")) |>
+  mutate(stem = to_stem(word)) |>
+  filter(!stem %in% general_words)
+# each group of words is shown under its most frequent form
+word_labels <- words |> count(stem, word) |> slice_max(n, n = 1, by = stem, with_ties = FALSE) |> select(stem, label = word)
+word_scores <- words |>
+  distinct(thesis_id, city, stem) |>
+  count(city, stem) |>
+  mutate(total = sum(n), .by = stem) |>
+  left_join(recent_texts |> count(city, name = "theses"), by = "city") |>
+  mutate(all = nrow(recent_texts), p = total / all,
+         z = (n / theses - (total - n) / (all - theses)) / sqrt(p * (1 - p) * (1 / theses + 1 / (all - theses)))) |>
+  # a word must be used by at least 5% of the theses of the city
+  filter(n >= 8, n / theses >= 0.05) |>
+  left_join(word_labels, by = "stem")
+distinctive_words <- word_scores |>
+  slice_max(z, n = 5, by = city, with_ties = FALSE) |>
+  summarise(words = paste(label, collapse = ", "), .by = city)
+
+word_example <- word_scores |>
+  filter(city == "Limoges") |>
+  slice_max(z, n = 1, with_ties = FALSE) |>
+  mutate(here = n / theses, elsewhere = (total - n) / (all - theses))
+
+# For comparison: the same words ranked by a tf-idf, where each city is one document
+tfidf_overlap <- word_scores |>
+  mutate(idf = log(n_distinct(word_scores$city) / n_distinct(city)), tfidf = n / theses * idf, .by = stem) |>
+  mutate(by_z = rank(-z, ties.method = "first") <= 5, by_tfidf = rank(-tfidf, ties.method = "first") <= 5, .by = city) |>
+  filter(city %in% (same_city(neighbours_abstracts) |> count(city) |> filter(n >= 80) |> pull(city))) |>
+  summarise(common = sum(by_z & by_tfidf) / sum(by_z))
+```
+
+Let us take an example, a thesis defended in Montpellier in `r example_thesis$year` on the price of irrigation water: "`r example_thesis$title`". We compare it with all the theses defended at most four years before or after, in the whole country, and keep the twenty most similar ones. We call them its *neighbours*. @tbl-example gives the first ten.
+
+```{r}
+#| label: tbl-example
+#| tbl-cap: "The ten theses most similar to the example, from the most similar (titles only)"
+
+example[2:11, ] |>
+  transmute(Title = str_squish(title), City = if_else(city == example_thesis$city, paste0("**", city, "**"), city), Year = year) |>
+  kable()
+```
+
+Some neighbours are obvious (water, agriculture, pricing). Others are not: the first one, on social benefits, is probably there because of the word "ressources". With one thesis, the method is rough; over thousands of theses, the errors are likely to average out. What interests us is the second column. Among the twenty neighbours, `r example_local$observed` come from Montpellier. Is it much? Montpellier produces only a small part of the theses of these years: if resemblance had nothing to do with place, we would expect `r number(example_local$expected, accuracy = 0.1)` neighbour out of twenty. The neighbours of this thesis thus come from its own city about `r number(example_local$observed / example_local$expected, accuracy = 1)` times more often than by chance. We chose this example because it displays a clear pattern. In average, In the same years, a thesis of Montpellier has `r number(mean(with(same_city(neighbours), observed[city == example_thesis$city & abs(year - example_thesis$year) <= 4])), accuracy = 0.1)` neighbours from its own city.
+
+We do the same for every thesis, and add up the neighbours observed and the neighbours expected, and build an index dividing the former by the latter. An index of 1 means that the theses of a city are not more similar to each other than to the others; an index of 2, that their neighbours come from the same city twice as often as by chance. Two precautions matter. By comparing only theses of the same years, we do not confuse a place with a period. And we limit the influence of the theses with the same supervisor: a professor who supervises ten theses on the same question does not make a local tradition.[^same]
+
+**Yes, cities have their own specialities.** With the titles, the index of the regional cities is `r local_in("1985-1999")` in 1985-1999 and `r local_in("2015-2026")` since 2015. The titles which name a French place do not explain it: without them, the index since 1985 is still `r number(without_places, accuracy = 0.1)`. With the abstracts, which are richer but exist only since 1985,[^abstracts] the figures are close (`r local_abstracts_in("1985-1999")` and `r local_abstracts_in("2015-2026")`). @fig-specialities gives the index of each city, with its most distinctive words, and many French economists may recognise the laboratories behind them: banks in Limoges, votes and games in Caen, development in Clermont-Ferrand, money and finance in Orléans, education in Dijon, contracts and incentives in Toulouse, agriculture and food in Montpellier, innovation and knowledge in Strasbourg, transport and cities in Lyon. At the bottom of the figure, the theses of Pau and Poitiers are not closer to each other than to those of other cities. Their distinctive words should not be read as a speciality.
+
+The points and the words of @fig-specialities come from **two separate calculations**:
+
+- **The points** come from the neighbours explained above. They tell *how much* a city is specialised, not in what.
+- **The words** come from a simple count, without language model. For each word, we compute the share of the theses of the city which use it in their title or abstract, and the same share in all the other cities. The word is distinctive when the first share is much larger than the second: in Limoges, "`r word_example$label`" is in `r pct(word_example$here)` of the theses, against `r pct(word_example$elsewhere)` elsewhere. We show the five words with the clearest difference. The idea is close to the well-known *tf-idf*, which also looks for words frequent in one place and rare in the others.[^tfidf]
+
+```{r}
+#| label: fig-specialities
+#| fig-cap: "Local specialities since 1985. Points: how many times more often than by chance the most similar theses come from the same city (titles and abstracts; the line is the margin of error at 95%; logarithmic scale). On the right, the number of theses and the most distinctive French words of the titles and abstracts; general academic words (\"étude\", \"résultats\") were removed by hand. Cities with at least 80 theses with an abstract."
+#| fig-alt: "Dot plot of regional cities. Limoges has an index above 10, Caen and Clermont-Ferrand around 4, most other cities between 1.2 and 2.5, and Pau and Poitiers around 1. Distinctive words are written next to each city."
+#| fig-width: 10
+#| fig-height: 7
+
+set.seed(1985)
+city_index <- same_city(neighbours_abstracts) |>
+  filter(city %in% cities$city) |>
+  filter(n() >= 80, .by = city) |>
+  summarise(n = n(), index = sum(observed) / sum(expected),
+            # bootstrap on theses
+            draws = list(replicate(500, {i <- sample(n(), replace = TRUE); sum(observed[i]) / sum(expected[i])})),
+            .by = city) |>
+  mutate(low = map_dbl(draws, quantile, 0.025), high = map_dbl(draws, quantile, 0.975))
+
+city_index |>
+  left_join(distinctive_words, by = "city") |>
+  mutate(city = fct_reorder(city, index)) |>
+  ggplot(aes(index, city)) +
+  geom_segment(aes(x = 0.42, xend = 17.5, yend = city), colour = "grey93", linewidth = 0.5) +
+  geom_vline(xintercept = 1, linetype = "dashed", colour = colour_grey) +
+  geom_segment(aes(x = low, xend = high, yend = city), colour = colour_home, linewidth = 0.9, alpha = 0.45) +
+  geom_point(colour = colour_home, size = 2.8) +
+  geom_text(aes(x = 27, label = n), hjust = 1, size = 4, colour = "grey35", family = "Source Sans 3") +
+  geom_text(aes(x = 32, label = words), hjust = 0, size = 4.1, colour = "grey20", family = "Source Sans 3") +
+  annotate("text", x = c(27, 32), y = n_distinct(city_index$city) + 1, label = c("Theses", "Distinctive words"), hjust = c(1, 0), size = 4.1,
+           fontface = "bold", colour = "grey20", family = "Source Sans 3") +
+  annotate("text", x = 1.06, y = 0.1, label = "as by chance", hjust = 0, size = 3.9, colour = "grey35", family = "Source Sans 3") +
+  scale_x_log10(breaks = c(0.5, 1, 2, 4, 8, 16), labels = c("0.5", "1", "2", "4", "8", "16"), limits = c(0.42, 3200), expand = expansion(0)) +
+  scale_y_discrete(expand = expansion(add = c(1.4, 1.4))) +
+  labs(x = "Neighbours from the same city: observed / expected", y = NULL) +
+  theme_geography() +
+  theme(panel.grid.major.y = element_blank(), panel.grid.major.x = element_blank(), axis.title.x = element_text(hjust = 0))
+```
+
+**But these specialities do not draw a map.** If ideas travelled like people, the theses of two neighbouring cities would look more alike than those of two distant cities. They do not. @fig-distance compares three links between regional cities: the supervisors who left the city of their own thesis, the reviewers invited from another city, and the most similar theses defended in another city. For each of them, we ask the same question: out of 100 links, how many join two cities less than 300 km apart, and how many would do so if distance played no role?[^expected]
+
+```{r}
+#| label: distance-data
+#| include: false
+
+
+# The links: one observation per supervisor, pair of cities and period; one per reviewer and thesis
+career_moves <- careers |>
+  filter(year >= 1969, city != "Paris", phd_city != "Paris", city != phd_city, city %in% cities$city, phd_city %in% cities$city) |>
+  mutate(period = case_when(year < 2000 ~ "1969-1999", year < 2015 ~ "2000-2014", .default = "2015-2026")) |>
+  distinct(entity_id, home = phd_city, city, period)
+review_moves <- located |>
+  filter(city %in% large_cities, home %in% large_cities, city != home) |>
+  transmute(entity_id, home, city, period = if_else(year < 2015, "2010-2014", "2015-2026"))
+
+# The expected numbers are estimated separately for each period, with the cities which have a minimum of links
+expected_flows <- function(moves, minimum) {
+  moves |>
+    count(period, home, city) |>
+    nest(.by = period) |>
+    mutate(data = map(data, \(d) {
+      places <- d |> pivot_longer(c(home, city), names_to = "direction", values_to = "place") |>
+        summarise(total = sum(n), .by = place) |> filter(total >= minimum) |> pull(place)
+      grid <- expand_grid(home = places, city = places) |>
+        filter(home != city) |>
+        left_join(d, by = c("home", "city")) |>
+        replace_na(list(n = 0))
+      # some small cities only send or only receive: their expected number is zero, hence a harmless warning
+      grid |> mutate(expected = fitted(suppressWarnings(glm(n ~ home + city, family = poisson, data = grid))))
+    })) |>
+    unnest(data) |>
+    rename(a = home, b = city)
+}
+# The whole calculation depends on the distance limit: it is a function, run for 150 and 300 km
+near_analysis <- function(near_limit) {
+  city_pairs <- expand_grid(a = cities$city, b = cities$city) |>
+    left_join(cities |> select(a = city, x_a = x, y_a = y), by = "a") |>
+    left_join(cities |> select(b = city, x_b = x, y_b = y), by = "b") |>
+    transmute(a, b, near = sqrt((x_a - x_b)^2 + (y_a - y_b)^2) / 1000 < near_limit)
+  flows <- bind_rows(supervisors = expected_flows(career_moves, 3), reviewers = expected_flows(review_moves, 10),
+                     theses = similar_pairs, .id = "link") |>
+    left_join(city_pairs, by = c("a", "b"))
+
+  # Margin of error: we draw again persons (or theses), and not links, as one person can make several of them
+  near_units <- bind_rows(supervisors = career_moves, reviewers = review_moves, .id = "link") |>
+    rename(a = home, b = city, unit = entity_id) |>
+    semi_join(flows, by = c("link", "period", "a", "b")) |>
+    left_join(city_pairs, by = c("a", "b")) |>
+    transmute(link, period, unit, n = 1, near = as.numeric(near)) |>
+    bind_rows(
+      neighbours |>
+        filter(city != neighbour_city, city != "Paris", neighbour_city != "Paris", city %in% cities$city, neighbour_city %in% cities$city) |>
+        left_join(city_pairs, by = c(city = "a", neighbour_city = "b")) |>
+        transmute(link = "theses", unit = thesis_id, n = observed, near = observed * near,
+                  period = case_when(year < 1969 ~ "1899-1968", year < 2000 ~ "1969-1999", .default = as.character(period)))
+    ) |>
+    summarise(n = sum(n), near = sum(near), .by = c(link, period, unit))
+  set.seed(1985)
+  near_margin <- near_units |>
+    summarise(draws = list(replicate(500, {i <- sample(n(), replace = TRUE); sum(near[i]) / sum(n[i])})), .by = c(link, period)) |>
+    mutate(low = map_dbl(draws, quantile, 0.025), high = map_dbl(draws, quantile, 0.975), draws = NULL)
+  flows |>
+    summarise(observed = sum(n[near]) / sum(n), expected = sum(expected[near]) / sum(expected), n = sum(n), .by = c(link, period)) |>
+    left_join(near_margin, by = c("link", "period"))
+}
+
+near_shares <- near_analysis(300)
+near_shares_150 <- near_analysis(150)
+near_share <- function(l, p, what = "observed") round(100 * near_shares[[what]][near_shares$link == l & near_shares$period == p])
+
+link_names <- c(supervisors = "**Supervisors**<br>who left the city<br>of their own thesis",
+                reviewers = "**Reviewers**<br>invited from<br>another city",
+                theses = "**Similar theses**<br>defended in<br>another city")
+# The periods without data have a line of their own, so that the gap is visible
+no_data <- tribble(~link, ~period, ~why,
+                   "supervisors", "before 1969", "too few supervisors known",
+                   "reviewers", "before 2010", "too few juries known")
+near_figure <- function(shares, near_limit) {
+  near_plot <- bind_rows(shares, no_data) |>
+    mutate(link = factor(link_names[link], link_names),
+           period = fct_rev(factor(period, c("before 1969", "before 2010", "1899-1968", "1969-1999", "2000-2014", "2010-2014", "2015-2026"))))
+  first_row <- near_plot |> filter(link == link_names[["supervisors"]], period == "1969-1999")
+  ggplot(near_plot, aes(y = period)) +
+    geom_segment(aes(x = low, xend = high, yend = period), colour = colour_home, linewidth = 5, alpha = 0.18, na.rm = TRUE) +
+    geom_segment(aes(x = expected, xend = observed, yend = period), colour = colour_home, linewidth = 1, na.rm = TRUE) +
+    geom_point(aes(x = observed), colour = colour_home, size = 3.8, na.rm = TRUE) +
+    geom_point(aes(x = expected), shape = 21, fill = NA, colour = "grey25", size = 3.8, stroke = 1.1, na.rm = TRUE) +
+    geom_text(aes(x = pmax(high, expected) + 0.015, label = paste(round(100 * observed), "in 100")), hjust = 0, size = 4.2,
+              colour = colour_home, fontface = "bold", family = "Source Sans 3", na.rm = TRUE) +
+    geom_text(aes(x = Inf, label = why), hjust = 1, size = 4, fontface = "italic", colour = "grey40", family = "Source Sans 3", na.rm = TRUE) +
+    geom_text(data = first_row, aes(x = expected, label = "expected if distance\nplayed no role"), hjust = 0.9, vjust = -0.45, size = 3.9,
+              lineheight = 0.9, colour = "grey25", family = "Source Sans 3") +
+    geom_text(data = first_row, aes(x = observed, label = "observed"), hjust = 0.1, vjust = -1.1, size = 3.9, colour = colour_home, family = "Source Sans 3") +
+    facet_grid(link ~ ., scales = "free_y", space = "free_y", switch = "y") +
+    # The axis follows the data of each variant, with room for the labels on the right
+    scale_x_continuous(labels = pct, limits = c(0, ceiling(10 * max(shares$high, shares$expected, na.rm = TRUE) + 1) / 10),
+                       expand = expansion(mult = c(0, 0.03))) +
+    scale_y_discrete(expand = expansion(add = c(0.5, 0.8))) +
+    labs(x = paste("Share of the links which join two cities less than", near_limit, "km apart"), y = NULL) +
+    theme_geography() +
+    theme(strip.placement = "outside", panel.grid.major.y = element_blank(), panel.spacing.y = unit(1.1, "lines"),
+          strip.text.y.left = ggtext::element_markdown(angle = 0, hjust = 0, face = "plain", size = 13, lineheight = 1.15))
+}
+```
+
+::: {.panel-tabset}
+
+#### 300 km
+
+```{r}
+#| label: fig-distance
+#| fig-cap: "Out of 100 links between two regional cities, how many join cities less than 300 km apart? Full point: what we observe, with its margin of error (95%). Empty point: what we would observe if distance played no role, given the size of each city. The longer the line, the more distance matters."
+#| fig-alt: "Dumbbell plot in three blocks, by period. Between 52 and 58 per cent of the supervisors who changed city moved less than 300 km, against 30 to 36 per cent expected. 41 then 35 per cent of the reviewers come from less than 300 km, against 32 and 27 per cent expected. For similar theses, observed and expected shares are the same in the four periods since 1899."
+#| fig-width: 10
+#| fig-height: 6.2
+
+near_figure(near_shares, 300)
+```
+
+#### 150 km
+
+```{r}
+#| label: fig-distance-150
+#| fig-cap: "Out of 100 links between two regional cities, how many join cities less than 150 km apart? Full point: what we observe, with its margin of error (95%). Empty point: what we would observe if distance played no role, given the size of each city. The longer the line, the more distance matters."
+#| fig-alt: "The same dumbbell plot with a limit of 150 km."
+#| fig-width: 10
+#| fig-height: 6.2
+
+near_figure(near_shares_150, 150)
+```
+
+:::
+
+Since 2015, `r near_share("supervisors", "2015-2026")` out of 100 supervisors who left the city of their thesis for another regional city work less than 300 km away from it; `r near_share("supervisors", "2015-2026", "expected")` would have done so if distance played no role. For the reviewers, the gap is smaller but clear: `r near_share("reviewers", "2015-2026")` instead of `r near_share("reviewers", "2015-2026", "expected")`. For the similar theses, there is no gap: `r near_share("theses", "2015-2026")` and `r near_share("theses", "2015-2026", "expected")`. **This holds in every period for which we have data**:[^periods] fast trains and video conferences have not made distance less important for persons, and distance has never mattered for the subjects of the theses, which we can follow since 1899. Two empty lines remind us of what we do not know: the supervisors are too rarely recorded before 1969, and the juries before 2010.
+
+People move and meet along the geography of France; the specialities of their theses do not. They look like islands, linked to one city, and probably to the history of its laboratories, and not like regions. Some pairs of cities share both people and specialities, such as Orléans and Clermont-Ferrand, which exchange `r link_index("Clermont-Ferrand", "Orléans")` times more reviews than expected, and whose theses are also more similar than expected (index of `r similar_index("Clermont-Ferrand", "Orléans")`). They are exceptions.
+
+### A map of cities by their ideas
+
+```{r}
+#| label: space-data
+#| include: false
+
+city_space <- readRDS(here(geography_path, "city_space.rds"))
+space <- city_space$abstracts
+space_changes <- space$pairs |>
+  pivot_wider(names_from = period, values_from = distance) |>
+  left_join(space$changes, by = c("a", "b")) |>
+  mutate(change = `2015-2026` - `1985-1999`, clear = abs(change) > 2 * se)
+mean_distance <- function(p) number(mean(space$pairs$distance[space$pairs$period == p]), accuracy = 0.1)
+```
+
+We can also turn the question around, and draw a map where two cities are close when their theses are *similar*, and not when a short road joins them. Remember that the language model places each thesis in a space, where similar theses are neighbours. A city is a cloud of points in this space, and we keep the centre of the cloud: the average thesis of the city, so to speak. We do this for three periods. As economics itself changes, we first remove what is common to all the theses of a year: a city moves on the map only when its theses change differently from the others.
+
+```{r}
+#| label: space-map-data
+#| include: false
+
+periods_space <- levels(space$points$period)
+# Words of the axes: one list for each period, with the theses of this period only
+axis_words <- words |>
+  distinct(thesis_id, stem) |>
+  inner_join(space$theses, by = "thesis_id") |>
+  left_join(recent_texts |> select(thesis_id, year), by = "thesis_id") |>
+  mutate(period = cut(year, c(1984, 1999, 2014, 2026), periods_space)) |>
+  filter(n() >= 60, .by = c(stem, period)) |>
+  # mean position of the theses which use the word; with sqrt(n), a word used once by chance does not win
+  summarise(across(c(x, y), \(v) mean(v) * sqrt(n())), .by = c(stem, period)) |>
+  left_join(word_labels, by = "stem")
+end_words <- function(p, axis, side) {
+  here <- axis_words |> filter(period == p)
+  paste(head(here$label[order(-side * here[[axis]])], 5), collapse = ", ")
+}
+axis_list <- expand_grid(period = periods_space, axis = c("x", "y"), side = c(-1, 1))
+axis_list$words <- pmap_chr(axis_list, \(period, axis, side) end_words(period, axis, side))
+# For the box of each city: its closest city, in the whole space and not only on the two axes of the map
+closest <- bind_rows(space$pairs, space$pairs |> rename(a = b, b = a)) |>
+  slice_min(distance, n = 2, by = c(a, period), with_ties = FALSE) |>
+  arrange(distance) |>
+  summarise(closest = paste(b, collapse = " and "), .by = c(a, period))
+space_map <- space$points |> left_join(closest, by = c(city = "a", "period")) |> arrange(city, period) |>
+  mutate(period = as.character(period)) |> select(city, period, n, x, y, closest)
+ojs_define(space_map = space_map, axis_list = axis_list, space_periods = periods_space)
+```
+
+How to read the map? Only the distances between the cities matter; the directions are not the north or the south. To give them a meaning, we write at the four ends the words most typical of each side: on the right, for instance, the theses speak more of money, banks and countries, and on the left more of innovation and organisation. Press "Play" to see the cities move from one period to the next, and put the mouse on a city to isolate its path.
+
+```{ojs}
+//| echo: false
+space_view = {
+  const width = 760, height = 620, margin = {left: 158, right: 72, top: 62, bottom: 58};
+  const rows = transpose(space_map), axes = transpose(axis_list), tip = tooltip();
+  // the same scale on both axes: a distance means the same thing in all directions
+  const ex = d3.extent(rows, d => d.x), ey = d3.extent(rows, d => d.y);
+  const unit = Math.min((width - margin.left - margin.right) / (ex[1] - ex[0]), (height - margin.top - margin.bottom) / (ey[1] - ey[0]));
+  const px = v => margin.left + (v - ex[0]) * unit, py = v => margin.top + (ey[1] - v) * unit;
+  const svg = d3.create("svg").attr("viewBox", `0 0 ${width} ${height}`).attr("role", "img")
+    .attr("aria-label", "Moving map of 15 cities placed by the similarity of their theses, in three periods. Clermont-Ferrand and Orléans stay on the right, Montpellier at the top, Paris near the centre.")
+    .style("width", "100%").style("max-width", "820px").style("font-family", "'Source Sans 3',sans-serif");
+  const lines = svg.append("g").attr("stroke", "#e2e2e2").attr("stroke-width", 1.5);
+  lines.append("line").attr("x1", 4).attr("x2", width - 4).attr("y1", py(0)).attr("y2", py(0));
+  lines.append("line").attr("x1", px(0)).attr("x2", px(0)).attr("y1", 4).attr("y2", height - 4);
+  const big = svg.append("text").attr("x", width - 8).attr("y", 34).attr("text-anchor", "end").attr("font-size", 30)
+    .attr("font-weight", 700).attr("fill", "#8a8a8a");
+  // words at the ends of the axes, on several lines
+  const ends = [
+    {axis: "x", side: -1, x: 4, y: py(0) - 8, anchor: "start", per: 1, up: true},
+    {axis: "x", side: 1, x: width - 4, y: py(0) + 19, anchor: "end", per: 1, up: false},
+    {axis: "y", side: 1, x: px(0) + 8, y: 20, anchor: "start", per: 3, up: false},
+    {axis: "y", side: -1, x: px(0) + 8, y: height - 8, anchor: "start", per: 3, up: true}
+  ].map(d => ({...d, node: svg.append("text").attr("text-anchor", d.anchor).attr("font-size", 15).attr("font-style", "italic").attr("fill", "#555")}));
+  const write_axes = k => ends.forEach(d => {
+    const all = axes.find(a => a.period === space_periods[k] && a.axis === d.axis && a.side === d.side).words.split(", ");
+    const text = d3.range(0, all.length, d.per).map(i => all.slice(i, i + d.per).join(", "));
+    d.node.selectAll("tspan").data(text).join("tspan").attr("x", d.x)
+      .attr("y", (_, i) => d.up ? d.y - (text.length - 1 - i) * 18 : d.y + i * 18).text(s => s);
+    d.node.interrupt().attr("opacity", 0).transition().duration(600).attr("opacity", 1);
+  });
+  const cities = d3.groups(rows, d => d.city).map(([city, steps]) => ({
+    city, steps: space_periods.map(p => steps.find(s => s.period === p)).map(s => ({...s, px: px(s.x), py: py(s.y)})),
+    colour: city === "Paris" ? "#C04F00" : "#0072B2"}));
+  // place of the names: for each period, the side of the point where they cover the fewest other names and points
+  const sides = [[0, -12, "middle"], [0, 24, "middle"], [11, 5, "start"], [-11, 5, "end"]];
+  const box = (c, k, s) => {
+    const w = c.city.length * 8.2, a = sides[s], x = c.steps[k].px + a[0] - (a[2] === "middle" ? w / 2 : a[2] === "end" ? w : 0);
+    return [x, c.steps[k].py + a[1] - 13, x + w, c.steps[k].py + a[1] + 4];
+  };
+  const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+  cities.forEach(c => { c.side = [0, 0, 0]; });
+  d3.range(3).forEach(k => d3.range(4).forEach(() => cities.forEach(c => {
+    c.side[k] = d3.least(d3.range(4), s => d3.sum(cities.filter(o => o !== c), o => {
+      const p = o.steps[k];
+      return overlap(box(c, k, s), box(o, k, o.side[k])) + 2 * overlap(box(c, k, s), [p.px - 7, p.py - 7, p.px + 7, p.py + 7]);
+    }) + s);
+  })));
+  // centre of the name, so that it slides from one side to the other
+  const name_at = (c, k) => { const b = box(c, k, c.side[k]); return [(b[0] + b[2]) / 2, b[3] - 4]; };
+  const mark = svg.append("g").selectAll("g").data(cities).join("g").style("cursor", "pointer");
+  const trail = mark.append("path").attr("fill", d => d.colour).attr("fill-opacity", 0.28);
+  const old = mark.append("g").attr("fill", d => d.colour).attr("font-size", 12.5).attr("opacity", 0);
+  old.selectAll("g").data(d => d.steps).join("g").each(function (s, i) {
+    if (i === 2) return;
+    d3.select(this).append("circle").attr("cx", s.px).attr("cy", s.py).attr("r", 3.5);
+    d3.select(this).append("text").attr("x", s.px + 7).attr("y", s.py + 14).attr("stroke", "white").attr("stroke-width", 3)
+      .attr("paint-order", "stroke").text(s.period);
+  });
+  const dot = mark.append("circle").attr("r", 7).attr("fill", d => d.colour).attr("stroke", "white").attr("stroke-width", 1);
+  const name = mark.append("text").attr("text-anchor", "middle").attr("font-size", 16).attr("font-weight", 700)
+    .attr("fill", d => d.colour).attr("stroke", "white").attr("stroke-width", 3.5).attr("paint-order", "stroke").text(d => d.city);
+  let at = 0, goal = 0, timer = null, playing = false;
+  // a trail is a wedge, thin in the past and thick near the point: it gives the direction of the movement
+  const wedge = (a, b, wa, wb) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+    if (l < 0.5) return "";
+    const nx = -dy / l, ny = dx / l;
+    return `M${a[0] + nx * wa},${a[1] + ny * wa}L${b[0] + nx * wb},${b[1] + ny * wb}L${b[0] - nx * wb},${b[1] - ny * wb}L${a[0] - nx * wa},${a[1] - ny * wa}Z`;
+  };
+  const draw = () => {
+    const k = Math.min(1, Math.floor(at)), f = at - k;
+    const mix = (a, b) => a + (b - a) * f;
+    const now = c => [mix(c.steps[k].px, c.steps[k + 1].px), mix(c.steps[k].py, c.steps[k + 1].py)];
+    dot.attr("cx", c => now(c)[0]).attr("cy", c => now(c)[1]);
+    name.attr("x", c => mix(name_at(c, k)[0], name_at(c, k + 1)[0])).attr("y", c => mix(name_at(c, k)[1], name_at(c, k + 1)[1]));
+    trail.attr("d", c => {
+      const s = c.steps.map(p => [p.px, p.py]);
+      return k === 0 ? wedge(s[0], now(c), 0.4, 3.5) : wedge(s[0], s[1], 0.3, 1.8) + wedge(s[1], now(c), 1.8, 3.5);
+    });
+  };
+  const buttons = space_periods.map((p, i) => {
+    const b = htl.html`<button type="button" style="padding:.25rem .8rem;border:1px solid #999;border-radius:4px">${p}</button>`;
+    b.onclick = () => { playing = false; go(i); };
+    return b;
+  });
+  const play = htl.html`<button type="button" style="min-width:6.2rem;padding:.25rem .8rem;border:1px solid #999;border-radius:4px;background:white;color:#222"></button>`;
+  const label = () => {
+    play.textContent = playing ? "Pause" : "▶︎ Play";
+    buttons.forEach((b, i) => { b.style.background = i === goal ? "#0072B2" : "white"; b.style.color = i === goal ? "white" : "#222"; b.setAttribute("aria-pressed", i === goal); });
+  };
+  let waiting = null;
+  const next = () => { if (playing) { if (goal < 2) go(goal + 1); else { playing = false; label(); } } };
+  const go = i => {
+    if (timer) timer.stop();
+    clearTimeout(waiting);
+    const from = at, length = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1800 * Math.min(1, Math.abs(i - from));
+    goal = i; label(); big.text(space_periods[i]); write_axes(i); tip.refresh();
+    const arrive = () => { at = i; draw(); if (playing) waiting = setTimeout(next, 1500); };
+    if (!length) return arrive();
+    timer = d3.timer(elapsed => {
+      const u = Math.min(1, elapsed / length);
+      at = from + (i - from) * d3.easeCubicInOut(u); draw();
+      if (u === 1) { timer.stop(); arrive(); }
+    });
+  };
+  play.onclick = () => {
+    if (playing) { playing = false; clearTimeout(waiting); return label(); }
+    playing = true;
+    if (goal === 2) { if (timer) timer.stop(); at = 0; goal = 0; draw(); big.text(space_periods[0]); write_axes(0); label(); waiting = setTimeout(next, 900); }
+    else next();
+  };
+  mark.each(function (c) {
+    tip.attach(this, () => {
+      const s = c.steps[goal];
+      return htl.html`<div><div style="font-weight:700;font-size:1.02rem">${c.city}</div>
+        <div><b>${s.period}</b>: ${s.n.toLocaleString("en")} theses with an abstract</div><div>Most similar cities: ${s.closest}</div></div>`;
+    });
+  }).on("pointerenter", (_, c) => {
+    mark.transition().duration(200).attr("opacity", d => d === c ? 1 : 0.15);
+    old.filter(d => d === c).attr("opacity", 1);
+  }).on("pointerleave", () => { mark.transition().duration(200).attr("opacity", 1); old.attr("opacity", 0); });
+  invalidation.then(() => { if (timer) timer.stop(); clearTimeout(waiting); });
+  draw(); label(); big.text(space_periods[0]); write_axes(0);
+  return htl.html`<div style="font-family:'Source Sans 3',sans-serif;color:#222">
+    <div style="display:flex;flex-wrap:wrap;gap:.6rem;margin:.4rem 0 .6rem">${play}${buttons}</div>${svg.node()}${tip.box}</div>`;
+}
+```
+
+*Each point is the mean position of the theses of a city (titles and abstracts). Two cities are close when their theses are similar. The trail behind a point shows where it comes from. Cities with at least 40 theses with an abstract in each period.*[^space]
+
+```{r}
+#| label: fig-space-cities
+#| fig-cap: "The same paths, city by city, from 1985-1999 (small point) through 2000-2014 to 2015-2026 (arrow). In grey, all the cities in 2015-2026. The most distant cities from the mean of all the theses come first."
+#| fig-alt: "Fifteen small maps, one for each city, with its path over three periods. The path of Paris is very short. Clermont-Ferrand and Orléans stay on the right, Clermont-Ferrand coming closer to the centre at each period. Most other cities stay on the left half, with short paths without a common direction."
+#| fig-width: 10
+#| fig-height: 8.6
+
+space_points <- space$points |> mutate(kind = if_else(city == "Paris", "Paris", "other"))
+space_points |>
+  mutate(city = fct_reorder(city, to_centre, mean, .desc = TRUE)) |>
+  ggplot(aes(x, y)) +
+  geom_hline(yintercept = 0, colour = "grey90") +
+  geom_vline(xintercept = 0, colour = "grey90") +
+  geom_point(data = space_points |> filter(period == "2015-2026") |> select(x, y), colour = "grey78", size = 1.2) +
+  geom_path(aes(colour = kind), linewidth = 0.9, arrow = arrow(length = unit(2.2, "mm"), type = "closed")) +
+  geom_point(data = \(d) filter(d, period == "1985-1999"), aes(colour = kind), size = 1.9) +
+  facet_wrap(~city, ncol = 4) +
+  scale_colour_manual(values = c(Paris = "#C04F00", other = colour_home), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = 0.06)) +
+  scale_y_continuous(expand = expansion(mult = 0.06)) +
+  coord_equal() +
+  labs(x = NULL, y = NULL) +
+  theme_geography(13) +
+  theme(axis.text = element_blank(), panel.grid = element_blank(), panel.border = element_rect(colour = "grey85", fill = NA))
+```
+
+**The cities mostly keep their place.** In `r sum(space$itself)` cases out of `r length(space$itself)`, the city which is closest to a given city in the next period is this city itself. Clermont-Ferrand and Orléans are the most singular, at all periods: money, banking and finance in Orléans, with development in Clermont-Ferrand. Paris hardly moves and stays near the middle, but this is partly arithmetic: with half of the theses, it makes the average to which the others are compared.
+
+**Are they becoming closer?** Not in a continuous way. If the average distance between two cities over the three periods is 1, it is `r mean_distance("1985-1999")` in 1985-1999, `r mean_distance("2000-2014")` in 2000-2014 and `r mean_distance("2015-2026")` since 2015. The cities thus seem to have come closer, then to have moved apart a little, but the second movement is within the margin of error.
+
+**We should not say more about each pair of cities.** Between the first and the last period, only `r sum(space_changes$clear)` pairs out of `r nrow(space_changes)` change their distance by more than twice the margin of error: about what chance alone would give. The movements on the map are tempting to read one by one, but many of them are no more than the effect of a few theses. The map is good at showing who is singular, not who follows whom.
+
+## What we cannot see
+
+- **Before 1969, some theses are probably missing**, either because their title did not let us recognise them as economics, or because they are absent from the Sudoc, and maybe not to the same degree in Paris and in the regions: the catalogues of university libraries are more or less complete. The movements of @fig-paris-share before 1969 should be read with caution. The stability since 1970 is solid.
+- **Persons are followed only when they appear in the database.** Supervisors with a foreign doctorate, and foreign reviewers, are the main blind spot. The openness to the world that we measure is that of the theses and their authors, not that of the professors.
+- **Some years are incomplete, in general or in some places.** This is the case of the years 1989-1993, and of Toulouse between about 2004 and 2012. The footnotes give the details.
+- **Supervisors and juries are known late.** More than half of the theses defended before 1985 have no supervisor in our data, and few theses have a jury before 2010. Everything which depends on persons therefore describes the recent decades.
+- **A city hides its universities.** Except on the first map, nothing here distinguishes Paris 1 from Paris Dauphine, or the universities of Aix-Marseille before 2012.
+- **Some institutions have several sites.** Their theses are counted in the main one (for instance Dijon for the Université Bourgogne Franche-Comté), which slightly reduces the weight of cities such as Besançon or Rouen.
+
+[^coverage]: Two periods are incomplete in our sources. Before 1969, theses in economics were often recorded as theses in law, and we had to select them by their title. We did this selection carefully, but a thesis with a vague title can escape it, and a thesis absent from the Sudoc cannot be found at all: some theses are probably missing. For 1989-1993, we have about 60% of the number of theses given by published statistics [@marcoCorporation2024, pp. 43-44]. The same dip is in the raw data of theses.fr, and we do not know its cause. The shares are correct only if the missing theses are spread in the same way between Paris and the regions, which we cannot check.
+
+[^toulouse]: A part of the theses in economics of the Université Toulouse 1 is missing from our sources between about 2004 and 2012. We have `r toulouse_count(2006, 2010)` theses in economics defended in Toulouse in 2006-2010, against `r toulouse_count(1999, 2003)` in 1999-2003. The same gap is in the raw data of theses.fr. It does not affect law and management in the same university, nor the other universities of the city. These theses exist: among 31 economists who declare in the [RePEc Genealogy](https://edirc.repec.org/data/tsetofr.html) a doctorate from Toulouse obtained in 2006-2010, we find only two in theses.fr, both registered at the EHESS, in Paris. The missing theses seem to come mostly from what is now the Toulouse School of Economics. We do not know the cause. The weight of Toulouse is underestimated in these years, and that of Paris slightly overestimated (by two or three percentage points if about twenty theses a year are missing).
+
+[^names]: For instance, the Université de Bourgogne became the Université Bourgogne Europe in 2025, and the Université de Nice became the Université Côte d'Azur. We use the names and the dates of IdRef. Some theses are also attached to a university which did not exist yet: for about 125 theses defended before 1969, mostly in Caen and Dijon, the library catalogue gives the later university (the Université de Bourgogne, founded in 1970, for a thesis defended in Dijon in 1929). The city is right, except for at least three theses, and the figures by city are not affected. We will correct these cases in a later version of the database.
+
+[^supervisors]: The supervisor is rarely recorded for old theses: we know at least one for `r known_supervisor(1899, 1968)` of the theses defended before 1969, `r known_supervisor(1969, 1974)` in 1969-1974, `r known_supervisor(1975, 1984)` in 1975-1984, and nearly all of them after 1985. In total, more than half of the theses before 1985 have no supervisor in our data. This is why the analysis starts in 1969, and its first period mostly describes the years 1975-1984.
+
+[^careers]: The thesis of a supervisor can also be missing from our sources. This can concern some supervisors trained before 1969, when a part of the theses in economics may have escaped our selection, and more of those trained in 1989-1993 or in Toulouse between about 2004 and 2012. Since 2015, we find the thesis of only one supervisor out of two in Toulouse, Lille or Montpellier. This said, the evolution shown here is the same without Toulouse.
+
+[^juries]: The reviewers are known for `r known_reviewers(2000, 2009)` of the theses defended in 2000-2009, `r known_reviewers(2010, 2014)` in 2010-2014, and `r known_reviewers(2015, 2026)` since 2015. In 2010-2014, they are better known in the regions (`r known_reviewers(2010, 2014, FALSE)`) than in Paris (`r known_reviewers(2010, 2014, TRUE)`). Our results on reviewers thus mostly describe the years after 2015, and the universities which record their juries well.
+
+[^selection]: Before 1969, a thesis in economics with a vague title can be missing. If titles with a place were easier (or more difficult) to recognise as economics, their share would be biased before this date.
+
+[^authors]: The country is missing for about 15% of these authors, and we do not know if they are more often French or foreign. The differences of a few points between Paris and the regions should therefore not be overinterpreted.
+
+[^english]: These shares rest on small numbers: in 2000-2004, we have `r toulouse_count(2000, 2004)` theses for Toulouse and `r sum(theses$city == "Strasbourg" & between(theses$year, 2000, 2004))` for Strasbourg. As many theses of Toulouse are missing from 2004 on, and as they seem to come from the group which wrote most in English, the place of Toulouse, and the average of the regions, are probably underestimated after this date. The first years of English in Toulouse, before 2004, are not affected.
+
+[^same]: This is possible only when the supervisor is known, which is rare before the middle of the 1970s (see above). For this reason, the index of the cities is given only since 1985. Before this date, it could reflect the students of one professor.
+
+[^tfidf]: More precisely, the words are ranked by the $z$-score of the difference between two proportions, $z = (p_{city} - p_{other}) / \sqrt{p(1-p)(1/n_{city} + 1/n_{other})}$, where $p$ is the share of the theses which use the word and $n$ the number of theses. We prefer it to the tf-idf, which gives a weight of zero to a word as soon as all the cities use it, even when one city uses it ten times more than the others. The choice matters: a tf-idf would keep `r pct(tfidf_overlap$common)` of the words of the figure, and replace the others. The same word in the singular, plural or feminine is counted once. A word must be used in at least 5% of the theses of the city, and by at least eight of them. We also removed general academic words, such as "étude" or "résultats".
+
+[^abstracts]: We have an abstract for `r known_abstract(1985, 1989)` of the theses defended in 1985-1989, and for `r known_abstract(1990, 2026)` since 1990. The theses without a French title are left out: they are few, but more frequent in Toulouse.
+
+[^space]: The two axes come from a principal component analysis of the positions of the cities. They keep `r pct(sum(space$variance))` of the differences between them: two cities close on the figure can be different on another dimension. The distances quoted in the text are computed in the whole space, and corrected for the number of theses and for the weight of each supervisor. We use the abstracts, and not the titles alone, because many recent theses, especially in Toulouse, have a general title ("Essais en économie publique"), which makes them look alike.
+
+[^periods]: The periods do not rest on the same data. For the supervisors, the first period rests on `r near_shares$n[near_shares$link == "supervisors" & near_shares$period == "1969-1999"]` moves only, hence its wide margin of error: the supervisor is often unknown before 1985, we must also find the supervisor's own thesis, and most supervisors came from Paris or stayed in their city. For the reviewers, we have a few juries before 2010, but three quarters of those which we could use here come from Bordeaux alone. Between 2010 and 2014, the jury is known for one thesis out of two. For the similar theses, the first period relies on the theses that we could find before 1969.
+
+[^expected]: A large city sends and receives more persons than a small one, and some cities have many neighbours while others have none. The expected number takes this into account: it distributes the links between cities in proportion to what each of them sends and receives in the period (the same model as for @fig-links). For the similar theses, it is the number of theses which each city defended in the same years. The result does not depend much on the limit of 300 km: below 150 km, the supervisors are about two and a half times more numerous than expected, the reviewers 1.7 times, and the similar theses slightly fewer than expected.
+
+The data are on [Zenodo](https://doi.org/10.5281/zenodo.14541426), and the script `prepare_geography.R`, next to this page in the repository of the website, gives the city of each institution and all the steps before the figures. If you know one of these places from the inside, and if our maps surprise you, [tell us](https://codeberg.org/tdelcey/becoming_economists/issues).

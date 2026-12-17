@@ -9,12 +9,10 @@
     ]
   },
   {
-    "listing": "/documentation.html",
+    "listing": "/application.html",
     "items": [
-      "/documentation/belgium/index.html",
-      "/documentation/french/index.html",
-      "/documentation/UK/index.html",
-      "/documentation/US/index.html"
+      "/application/stm_title/index.html",
+      "/application/stm_abstract/index.html"
     ]
   },
   {
@@ -24,10 +22,12 @@
     ]
   },
   {
-    "listing": "/application.html",
+    "listing": "/documentation.html",
     "items": [
-      "/application/stm_title/index.html",
-      "/application/stm_abstract/index.html"
+      "/documentation/belgium/index.html",
+      "/documentation/french/index.html",
+      "/documentation/UK/index.html",
+      "/documentation/US/index.html"
     ]
   },
   {

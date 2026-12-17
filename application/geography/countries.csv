@@ -1,0 +1,124 @@
+country,continent,pattern
+Algeria,Africa,\balger
+Morocco,Africa,\bmaroc
+Tunisia,Africa,\btunis
+Egypt,Africa,\begypt
+Libya,Africa,\blibye|\blibyen
+Sudan,Africa,\bsoudan
+Senegal,Africa,senegal
+Mali,Africa,\bmali(en|ens|enne|ennes)?\b
+Mauritania,Africa,mauritani
+Niger,Africa,\bniger(ien|iens|ienne|iennes)?\b
+Nigeria,Africa,nigeria
+Burkina Faso,Africa,burkina|haute[- ]volta|voltaique
+Côte d'Ivoire,Africa,cote[- ]d'ivoire|\bivoirien
+Ghana,Africa,\bghan(a|een)
+Togo,Africa,\btogo
+Benin,Africa,\bbenin|dahomey
+Guinea,Africa,(?<!nouvelle[- ])\bguinee(n|ns|nne|nnes)?\b(?![- ]bissau)(?! equat)
+Cameroon,Africa,\bcamerou
+Gabon,Africa,\bgabon
+Congo,Africa,\bcongo|\bzair
+Chad,Africa,\btchad
+Central African Republic,Africa,centrafri(que|cain)|oubangui
+Rwanda,Africa,\brwanda
+Burundi,Africa,burundi
+Madagascar,Africa,madagascar|\bmalgache
+Comoros,Africa,\bcomor(es|ien)
+Mauritius,Africa,ile maurice\b|\bmauricien
+Djibouti,Africa,djibouti
+Ethiopia,Africa,ethiopi
+Kenya,Africa,\bkenya
+Tanzania,Africa,tanzani
+Uganda,Africa,\bouganda|\buganda
+South Africa,Africa,afrique du sud|\bsud-africain
+Mozambique,Africa,mozambi
+Angola,Africa,\bangola
+Cape Verde,Africa,cap[- ]vert
+China,Asia,(?<!indo)(?<!indo-)\bchin(e|ois|oise|oises)\b
+Taiwan,Asia,\btaiwan|formose
+Japan,Asia,\bjapon
+Korea,Asia,\bcoree
+Vietnam,Asia,viet[- ]?nam|\bannam|tonkin|cochinchin
+Indochina,Asia,indo[- ]?chin
+Cambodia,Asia,\bcambodg
+Laos,Asia,\blaos\b|\blaotien
+Thailand,Asia,thailand|\bsiam
+Indonesia,Asia,indonesi|indes neerland
+Malaysia,Asia,malaisi
+Singapore,Asia,singapour
+Philippines,Asia,philippin
+India,Asia,\binde\b|(?<!ocean[ -])\bindien(s|ne|nes)?\b
+Pakistan,Asia,pakistan
+Bangladesh,Asia,bangladesh
+Sri Lanka,Asia,sri[- ]lanka|\bceylan
+Nepal,Asia,\bnepal
+Afghanistan,Asia,afghan
+Iran,Asia,\biran|\bperse\b
+Iraq,Asia,\biraq|\birak
+Syria,Asia,\bsyrie
+Lebanon,Asia,\bliban
+Israel,Asia,\bisrael
+Palestine,Asia,palestin
+Jordan,Asia,\bjordani
+Saudi Arabia,Asia,arabie|\bsaoudi
+Kuwait,Asia,\bkow?eit|\bkuwait
+United Arab Emirates,Asia,emirats
+Yemen,Asia,\byemen
+Turkey,Asia,\bturqui|\bturc(s|que|ques)?\b|empire ottoman
+Kazakhstan,Asia,kazakh
+Uzbekistan,Asia,ouzb[ek]
+Mongolia,Asia,mongoli
+Hong Kong,Asia,hong[- ]kong
+United Kingdom,Europe,royaume[- ]uni|angleterre|\banglais(?! et)|grande[- ]bretagne|britannique
+Ireland,Europe,\birland(e|ais)
+Germany,Europe,allemagne|\ballemand|\brfa\b|\brda\b
+Austria,Europe,\bautrich
+Switzerland,Europe,\bsuisse
+Belgium,Europe,\bbelg(e|es|ique)\b
+Netherlands,Europe,pays[- ]bas\b|holland|neerlandais
+Luxembourg,Europe,luxembourg
+Italy,Europe,\bitali
+Spain,Europe,\bespagn
+Portugal,Europe,portug(al|ais)
+Greece,Europe,\bgrece|\bgrec(s|que|ques)?\b|hellenique
+Cyprus,Europe,\bchypr
+Sweden,Europe,\bsued
+Norway,Europe,\bnorveg
+Denmark,Europe,danemark|\bdanois
+Finland,Europe,finland
+Poland,Europe,\bpologne|\bpolonais
+Czechoslovakia and successors,Europe,tcheco|\btcheque|slovaqui
+Hungary,Europe,\bhongr
+Romania,Europe,\broumain|\broumani
+Bulgaria,Europe,\bbulgar
+Yugoslavia and successors,Europe,yougosl|\bserbie|\bserbe|croatie|\bcroate|slovenie|bosnie|macedoin|kosovo|montenegr
+Albania,Europe,\balbani
+Russia and USSR,Europe,\brussi|\brusse|\burss\b|sovieti
+Ukraine,Europe,ukrain
+Baltic States,Europe,lituani|lettoni|estoni|pays baltes
+Iceland,Europe,\bisland(e|ais)
+United States,North America,etats[- ]unis|(?<![a-z][- ])(?<!amerique )\bamericain(e|s|es)?\b
+Canada,North America,\bcanad|\bquebec
+Mexico,Latin America,\bmexi(que|cain)
+Brazil,Latin America,\bbresil
+Argentina,Latin America,\bargentin
+Chile,Latin America,\bchili
+Peru,Latin America,\bperou|\bperuvien
+Bolivia,Latin America,\bbolivi
+Colombia,Latin America,\bcolombi(e\b|en)
+Venezuela,Latin America,venezuel
+Ecuador,Latin America,\bequateur\b|equatorien
+Uruguay,Latin America,uruguay
+Paraguay,Latin America,paraguay
+Haiti,Latin America,\bhaiti
+Cuba,Latin America,\bcuba
+Costa Rica,Latin America,costa[- ]rica
+Guatemala,Latin America,guatemal
+Nicaragua,Latin America,nicaragua
+Honduras,Latin America,hondur
+El Salvador,Latin America,\bsalvador
+Dominican Republic,Latin America,republique dominicaine
+Panama,Latin America,\bpanama
+Australia,Oceania,austral(ie\b|ien)
+New Zealand,Oceania,nouvelle[- ]zelande
