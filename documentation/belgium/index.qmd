@@ -1,0 +1,50 @@
+---
+title: "Documentation: the Belgian database (work in progress)"
+author:
+  - name: "Thomas Delcey"
+    affiliation: "Université Bourgogne Europe"
+    email: "Thomas.delcey@u-bourgogne.fr"
+  - name: "Aurelien Goutsmedt"
+    affiliation: "UC Louvain; ICHEC"
+    email: "aurelien.goutsmedt[at]uclouvain.be"
+format: html
+page-layout: full
+image: "../../assets/belgian_logo.png"
+toc: true
+toc_float: true
+date: last-modified
+date-format: long
+---
+
+::: {.column-margin}
+![](../../assets/belgian_logo.png)
+:::
+
+# Work in progress
+
+The Belgian database will be a collection of doctoral theses in economics defended in Belgian universities, built with the same structure as the [French database](../french/): theses, authors, supervisors, jury members and institutions, with the values of the sources kept next to the cleaned ones.
+
+Belgium has no single national list of doctoral theses, so the database combines a census and the repositories of each university.
+
+## French-speaking universities
+
+The [Periscops](https://periscops.be/) portal of the Fonds de la Recherche Scientifique (FNRS) lists the doctoral theses of the universities of the Fédération Wallonie-Bruxelles: UCLouvain, Université libre de Bruxelles, Université de Liège, Université de Mons and Université de Namur. We use it as the census, and complete each thesis with the record of its university repository, which gives supervisors, jury members and departments:
+
+  - UCLouvain (with Saint-Louis Bruxelles and the former FUCaM): DIAL;
+  - Université libre de Bruxelles: DI-fusion;
+  - Université de Liège and Université de Mons: ORBi and ORBi UMONS;
+  - Université de Namur: its research portal.
+
+## Dutch-speaking universities
+
+No equivalent census exists for the Flemish universities. Their repositories are harvested one by one, and their coverage will be checked against other counts of doctorates:
+
+  - Ghent University: Biblio;
+  - KU Leuven: Lirias;
+  - Vrije Universiteit Brussel: its research portal;
+  - University of Antwerp: IRUA;
+  - Hasselt University: its document server (still to collect).
+
+## Next steps
+
+University repositories cover recent decades well, older theses less so: library catalogues will be needed for the twentieth century. The history of the institutions also has to be taken into account, for instance the split of the University of Louvain in 1968, or the merger of UFSIA, RUCA and UIA into the University of Antwerp in 2003. Theses in economics will then be selected among all the doctoral theses, as for the French database.

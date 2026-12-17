@@ -11,6 +11,7 @@
   {
     "listing": "/documentation.html",
     "items": [
+      "/documentation/belgium/index.html",
       "/documentation/french/index.html",
       "/documentation/UK/index.html",
       "/documentation/US/index.html"

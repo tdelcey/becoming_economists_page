@@ -15,11 +15,111 @@ listing:
 Welcome in the website of the project "Becoming Economists". This project is dedicated to the collection and analysis of bibliometric data on theses in economics in the 20th and 21st centuries across different countries. It is led by [Thomas Delcey](https://thomasdelcey.com/) and [Aurélien Goutsmedt](https://aurelien-goutsmedt.com/). Alexandre Truc contributed to an early stage of this project.
 
 
-At this point, the project focuses on three countries:
+At this point, the project focuses on four countries:
 
   - [France](./documentation/french/), collecting data from the Sudoc and Theses.fr databases;
   - The [United States](./documentation/US/), collecting data from the list of PhD granted in US universities, published each year by the American Economic Review and then the Journal of Economic Literature;
-  - The [United Kingdom](./documentation/UK), collecting data from the EThOS catalogue.
+  - The [United Kingdom](./documentation/UK), collecting data from the EThOS catalogue;
+  - [Belgium](./documentation/belgium/), collecting data from the Periscops portal of the FNRS and from the repositories of each university.
+
+We plan to extend the project to Brazil, Colombia and Switzerland in the near future. The map below summarises where things stand, and also shows the countries covered by similar projects led by other teams. Zoom with the mouse wheel or the buttons, and click on a country to open its documentation.
+
+```{r}
+#| label: coverage-map
+#| echo: false
+#| warning: false
+#| message: false
+
+# Interactive map of the countries covered by the project (leaflet: zoom, drag,
+# a popup with a link on click). To update it, edit the `status` table: one row
+# per country, with its ISO 3166-1 alpha-3 code, its category, a short
+# description and a link (a page of this site, or the website of another
+# project), left empty if there is none yet.
+
+pacman::p_load(tidyverse, sf, rnaturalearth, leaflet, htmltools)
+
+status_levels <- c("Database available",
+                   "Database in construction",
+                   "Planned",
+                   "Similar project by another team")
+
+status <- tribble(
+  ~iso_a3, ~country,         ~status,                           ~details,                                                         ~url,
+  "FRA",   "France",         "Database available",              "Sudoc and theses.fr, 1899 to today",                             "documentation/french/",
+  "USA",   "United States",  "Database in construction",        "AER and JEL lists of PhDs granted",                              "documentation/US/",
+  "GBR",   "United Kingdom", "Database in construction",        "EThOS catalogue",                                                "documentation/UK/",
+  "BEL",   "Belgium",        "Database in construction",        "Periscops (FNRS) and university repositories",                   "documentation/belgium/",
+  "BRA",   "Brazil",         "Planned",                         "",                                                               "",
+  "COL",   "Colombia",       "Planned",                         "",                                                               "",
+  "CHE",   "Switzerland",    "Planned",                         "",                                                               "",
+  "POL",   "Poland",         "Similar project by another team", "Academic Genealogy in Polish Economic Sciences (R. Kotkowski)", "https://rkotkowski.github.io/ekongen/"
+) |>
+  mutate(status = factor(status, levels = status_levels),
+         external = str_starts(url, "http"),
+         link_text = if_else(external, "Visit the project", "Read the documentation"),
+         # Popup shown on click; external links open in a new tab
+         popup = paste0(
+           "<b>", htmlEscape(country), "</b><br>", status,
+           if_else(details == "", "", paste0("<br>", htmlEscape(details))),
+           if_else(url == "", "",
+                   paste0("<br><a href='", url, "'",
+                          if_else(external, " target='_blank' rel='noopener'", ""),
+                          ">", link_text, " &rarr;</a>"))),
+         label = paste0(country, ": ", status))
+
+# Natural Earth countries; `iso_a3_eh` is more complete than `iso_a3` (France
+# and Norway are coded -99 in the latter). No basemap tiles: free tile
+# providers now need an API key, and drawing the world ourselves keeps the page
+# free of third-party requests. The grey world uses the light 1:110m map, the
+# coloured countries the more precise 1:50m one.
+world <- ne_countries(scale = "small", returnclass = "sf") |>
+  filter(continent != "Antarctica")
+countries <- ne_countries(scale = "medium", returnclass = "sf") |>
+  select(iso_a3 = iso_a3_eh) |>
+  inner_join(status, by = "iso_a3")
+
+# Belgium and Switzerland are hard to click at world scale: a marker is added
+# on small countries (under 100,000 km2), with the same popup
+small_countries <- countries |>
+  filter(as.numeric(st_area(geometry)) < 1e11) |>
+  st_point_on_surface() |>
+  suppressWarnings()
+
+# Sequential blues for the project's own stages, a contrasting orange for
+# projects by other teams
+palette <- colorFactor(c("#08306B", "#2171B5", "#9ECAE1", "#E69F00"),
+                       levels = status_levels)
+
+leaflet(countries, height = 520,
+        options = leafletOptions(minZoom = 1, maxZoom = 7, worldCopyJump = FALSE,
+                                 attributionControl = FALSE)) |>
+  setView(lng = 0, lat = 25, zoom = 2) |>
+  addPolygons(data = world, fillColor = "#DDDDDD", fillOpacity = 1,
+              color = "white", weight = 0.5, label = ~name,
+              options = pathOptions(interactive = FALSE)) |>
+  addPolygons(fillColor = ~palette(status), fillOpacity = 0.85,
+              color = "white", weight = 1,
+              label = ~label, popup = ~popup,
+              highlightOptions = highlightOptions(weight = 2, color = "black",
+                                                  bringToFront = TRUE)) |>
+  addCircleMarkers(data = small_countries, radius = 6,
+                   fillColor = ~palette(status), fillOpacity = 1,
+                   color = "white", weight = 1.5,
+                   label = ~label, popup = ~popup) |>
+  addLegend(position = "bottomleft", pal = palette, values = ~status,
+            title = NULL, opacity = 0.85) |>
+  # Light blue sea instead of leaflet's default grey background
+  htmlwidgets::prependContent(tags$style(".leaflet-container { background: #F2F6FA; }"))
+```
+
+# Similar projects
+
+Other projects trace economists' doctorates and the ties between supervisors and students:
+
+  - [Academic Genealogy in Polish Economic Sciences](https://rkotkowski.github.io/ekongen/), developed by Radosław Kotkowski (Institute of Economics, Polish Academy of Sciences). It traces the links between supervisors and their doctoral students in Poland, and also collects information on the theses themselves (titles, reviewers, institutions, habilitations).
+  - [RePEc Genealogy](https://genealogy.repec.org/), a crowdsourced wiki of RePEc that records who supervised whom in economics, and when and where, across all countries.
+
+If you are developing a similar project, please contact us.
 
 # Latest news
 
