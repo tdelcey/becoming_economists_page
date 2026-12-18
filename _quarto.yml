@@ -9,6 +9,7 @@ website:
   repo-url: https://codeberg.org/tdelcey/becoming_economists
   repo-actions: [issue]
   site-url: https://tdelcey.github.io/becoming_economists_page/
+  draft-mode: unlinked
   # navbar:
   #   tools:
   #     - icon: git
