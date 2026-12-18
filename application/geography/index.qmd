@@ -4,7 +4,7 @@ description: "Half of the theses in economics are defended in Paris, today as in
 categories:
   - French data
 image: "/application/geography/preview.png"
-draft: true # to remove for publication; `quarto preview` shows the drafts
+draft: false # to remove for publication; `quarto preview` shows the drafts
 bibliography: references.bib
 ---
 
@@ -1490,16 +1490,16 @@ space_points |>
 
 **Are they becoming closer?** Not in a continuous way. If the average distance between two cities over the three periods is 1, it is `r mean_distance("1985-1999")` in 1985-1999, `r mean_distance("2000-2014")` in 2000-2014 and `r mean_distance("2015-2026")` since 2015. The cities thus seem to have come closer, then to have moved apart a little, but the second movement is within the margin of error.
 
-**We should not say more about each pair of cities.** Between the first and the last period, only `r sum(space_changes$clear)` pairs out of `r nrow(space_changes)` change their distance by more than twice the margin of error: about what chance alone would give. The movements on the map are tempting to read one by one, but many of them are no more than the effect of a few theses. The map is good at showing who is singular, not who follows whom.
 
-## What we cannot see
+::: {.callout-note}
 
-- **Before 1969, some theses are probably missing**, either because their title did not let us recognise them as economics, or because they are absent from the Sudoc, and maybe not to the same degree in Paris and in the regions: the catalogues of university libraries are more or less complete. The movements of @fig-paris-share before 1969 should be read with caution. The stability since 1970 is solid.
-- **Persons are followed only when they appear in the database.** Supervisors with a foreign doctorate, and foreign reviewers, are the main blind spot. The openness to the world that we measure is that of the theses and their authors, not that of the professors.
-- **Some years are incomplete, in general or in some places.** This is the case of the years 1989-1993, and of Toulouse between about 2004 and 2012. The footnotes give the details.
-- **Supervisors and juries are known late.** More than half of the theses defended before 1985 have no supervisor in our data, and few theses have a jury before 2010. Everything which depends on persons therefore describes the recent decades.
-- **A city hides its universities.** Except on the first map, nothing here distinguishes Paris 1 from Paris Dauphine, or the universities of Aix-Marseille before 2012.
-- **Some institutions have several sites.** Their theses are counted in the main one (for instance Dijon for the Université Bourgogne Franche-Comté), which slightly reduces the weight of cities such as Besançon or Rouen.
+### Data, code and use of Claude
+
+The data are on [Zenodo](https://doi.org/10.5281/zenodo.14541426), and the script `prepare_geography.R`, next to this page in the repository of the website, gives the city of each institution and all the steps before the figures. If you know one of these places from the inside, and if our maps or an error surprise you, do not hesitate to write to [Aurélien](mailto:aurelien.goutsmedt@ichec.be) or [Thomas](mailto:Thomas.delcey@u-bourgogne.fr).
+
+We used Claude (Anthropic's AI assistant) to produce the results of this page (the code, the tables and the figures) and to write a part of the text. We chose the questions and the definitions ourselves, and we checked the code, the results and the text against the data. We take responsibility for what is written here.
+
+:::
 
 [^coverage]: Two periods are incomplete in our sources. Before 1969, theses in economics were often recorded as theses in law, and we had to select them by their title. We did this selection carefully, but a thesis with a vague title can escape it, and a thesis absent from the Sudoc cannot be found at all: some theses are probably missing. For 1989-1993, we have about 60% of the number of theses given by published statistics [@marcoCorporation2024, pp. 43-44]. The same dip is in the raw data of theses.fr, and we do not know its cause. The shares are correct only if the missing theses are spread in the same way between Paris and the regions, which we cannot check.
 
@@ -1530,5 +1530,3 @@ space_points |>
 [^periods]: The periods do not rest on the same data. For the supervisors, the first period rests on `r near_shares$n[near_shares$link == "supervisors" & near_shares$period == "1969-1999"]` moves only, hence its wide margin of error: the supervisor is often unknown before 1985, we must also find the supervisor's own thesis, and most supervisors came from Paris or stayed in their city. For the reviewers, we have a few juries before 2010, but three quarters of those which we could use here come from Bordeaux alone. Between 2010 and 2014, the jury is known for one thesis out of two. For the similar theses, the first period relies on the theses that we could find before 1969.
 
 [^expected]: A large city sends and receives more persons than a small one, and some cities have many neighbours while others have none. The expected number takes this into account: it distributes the links between cities in proportion to what each of them sends and receives in the period (the same model as for @fig-links). For the similar theses, it is the number of theses which each city defended in the same years. The result does not depend much on the limit of 300 km: below 150 km, the supervisors are about two and a half times more numerous than expected, the reviewers 1.7 times, and the similar theses slightly fewer than expected.
-
-The data are on [Zenodo](https://doi.org/10.5281/zenodo.14541426), and the script `prepare_geography.R`, next to this page in the repository of the website, gives the city of each institution and all the steps before the figures. If you know one of these places from the inside, and if our maps surprise you, [tell us](https://codeberg.org/tdelcey/becoming_economists/issues).

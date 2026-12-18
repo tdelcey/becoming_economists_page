@@ -2,6 +2,7 @@
   {
     "listing": "/index.html",
     "items": [
+      "/application/geography/index.html",
       "/news/french_release_2/index.html",
       "/application/stm_title/index.html",
       "/application/stm_abstract/index.html",
@@ -11,6 +12,7 @@
   {
     "listing": "/application.html",
     "items": [
+      "/application/geography/index.html",
       "/application/stm_title/index.html",
       "/application/stm_abstract/index.html"
     ]
