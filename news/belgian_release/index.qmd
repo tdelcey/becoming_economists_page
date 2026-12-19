@@ -1,0 +1,86 @@
+---
+title: "The Belgian Ph.D. database: version 1.0"
+description: "A first database of the doctoral theses in economics defended in Belgium, from the repositories of the universities"
+date: 2026-12-18
+draft: true
+---
+
+<!--
+DRAFT, prepared on 2026-12-18 (figures of the production run of 2026-12-19). Before publishing:
+- replace every DOI_TO_COME by the DOI of the Zenodo record (badge and links), and set the date;
+- check the figures against the final run (thesis_metadata, preferred_record) and the documentation link;
+- remove `draft: true`.
+-->
+
+::: {.column-margin}
+![](../../assets/belgian_logo.png)
+:::
+
+[![](https://zenodo.org/badge/DOI/DOI_TO_COME.svg)](https://doi.org/DOI_TO_COME){fig-align=center}
+
+We are happy to release the first version of the Belgian database of Ph.D. theses in economics. It contains 3,653 doctoral theses in economics defended in Belgian universities (3,819 records, duplicates included), from 1895 to 2026, with their authors, supervisors, jury members and institutions: 6,525 persons in all. It is built with the same structure as the [French database](../french_release_2/), so that the two countries can be studied together.
+
+## The project in a few words
+
+[Becoming Economists](../../) collects data on the Ph.D. theses in economics of the 20th and 21st centuries, country by country, to study who became an economist, where, with whom and on what subjects. After France, Belgium is the second country released; the [United States](../../documentation/US/) and the [United Kingdom](../../documentation/UK) are in progress. Everything is open:
+
+- the data, as `.csv` files and a DuckDB file, on [Zenodo](https://doi.org/DOI_TO_COME) (licence CC BY 4.0);
+- the [documentation](../../documentation/belgium/);
+- every decision taken by hand or by a language model, with its reason, in the same deposit.
+
+## Where do the theses come from?
+
+Belgium has no national register of theses, like theses.fr in France. We collected the records of the repositories of the universities, one by one:
+
+- on the French-speaking side, [DIAL](https://dial.uclouvain.be/) (UCLouvain, with Saint-Louis and the former FUCaM), [DI-fusion](https://difusion.ulb.ac.be/) (ULB), [ORBi](https://orbi.uliege.be/) (ULiège), [ORBi UMONS](https://orbi.umons.ac.be/) and the [research portal of UNamur](https://researchportal.unamur.be/), matched with [Periscops](https://periscops.be/), the census of the theses of the Fédération Wallonie-Bruxelles;
+- on the Dutch-speaking side, [Lirias](https://lirias.kuleuven.be/) (KU Leuven), [Biblio](https://biblio.ugent.be/) (UGent), [IRUA](https://repository.uantwerpen.be/) (UAntwerpen) and the [research portal of the VUB](https://researchportal.vub.be/) (for now its Faculty of Economic and Social Sciences and Solvay Business School only).
+
+The theses of UHasselt are not included yet, because we could not reach its repository, the [Document Server](https://documentserver.uhasselt.be/). The university has temporarily closed it to external users, after automated traffic from web crawlers and AI services made it unstable. We will add these theses when we have access to them.
+
+**The counts before the 1990s are incomplete.** The repositories were set up to record the recent research of the universities: an older thesis is there only if someone added its record afterwards, and each university has done this to a different extent. At KU Leuven, for instance, Lirias holds about 15,900 theses in all disciplines, but fewer than 300 defended before 2000. Many older theses are probably recorded only in library catalogues, which we have not collected yet. Fewer than 500 theses of the database were defended before 1990: this low number reflects the sources as well as the history of the discipline, and should not be read as a measure of how many doctorates were awarded.
+
+| Main universities | Theses |
+|---|---:|
+| UCLouvain | 884 |
+| KU Leuven | 754 |
+| UGent | 682 |
+| ULB | 540 |
+| UAntwerpen (with UFSIA, RUCA and UIA) | 394 |
+| ULiège | 186 |
+| UNamur | 104 |
+| VUB | 64 |
+
+<!-- Figures: institution_thesis_name of the preferred records, run of 2026-12-19; UCLouvain and ULB include their units before 1970. Check them before publishing. -->
+
+## What is a thesis in economics?
+
+The repositories hold the theses of every discipline, and none of them gives a list of the theses in economics that we could simply take. In France, theses.fr records a discipline for each thesis. In Belgium, what we know depends on the repository:
+
+- **sometimes nothing**: Lirias (KU Leuven) gives neither the discipline nor the faculty or department in the records we can collect;
+- **sometimes a subject, but a broad or incomplete one**: Biblio (UGent) has a single category for "Business and Economics", and no subject for about one thesis in five; DI-fusion (ULB) classifies some theses precisely ("Microéconomie") and others only under "Sciences sociales";
+- **sometimes only a degree, a faculty or a department**, which often covers more than economics: at UCLouvain, one faculty brings together economics, social and political sciences; at the VUB, economics shares its faculty with political science and communication.
+
+These labels are also written differently in each university, and change over time with the names of the faculties. Selecting the theses with them would mean a different definition of economics for each university, and no selection at all for KU Leuven. We keep them in the database (column `field` and table `thesis_classification`), but they do not decide alone which theses are included.
+
+We therefore built a **large net**: a language model, trained on labelled theses, scores every record, and the theses above a low threshold are kept, as well as theses labelled in economics after a reading of their title. About two in three theses of the net are obviously in economics; the others are border cases, often in neighbouring disciplines.
+
+The table `thesis_selection` gives, for each thesis, the score of the model and what the faculty or department, the vocabulary of the title and the supervisors say. Users can thus choose a stricter definition of economics for their own question.
+
+## How to use the database
+
+The easiest way is to download `BE.duckdb` from [Zenodo](https://doi.org/DOI_TO_COME), a single file with all the tables, and to query it with [DuckDB](https://duckdb.org/) from R, Python or the command line. In R, for instance:
+
+```r
+con <- DBI::dbConnect(duckdb::duckdb(), "BE.duckdb", read_only = TRUE)
+theses <- DBI::dbGetQuery(con, "SELECT * FROM thesis_metadata WHERE preferred_record") # one record per thesis
+```
+
+If you prefer, download the `.csv` files you need: they are the same tables, which you can join with `thesis_id` (the thesis) and `entity_id` (a person or an institution). The file `codebook.csv` describes every column.
+
+## Persons, and the links with France
+
+Most persons have no official identifier in the Belgian repositories. The mentions of one name are grouped when the dates fit one career and the theses share a university, a colleague or the discipline; persons who share a name but not a career share a `homonym_group`. Many Belgian economists also supervised or sat on juries of French theses: when a person appears in the French database, the Belgian record gets the same IdRef identifier, which links the two databases.
+
+## Every decision is published
+
+What no written rule decides (a correction of a record, a year, two records of one thesis, the name of an institution, two persons with the same name, a link with a French record) is a decision. Each one was taken by one of us, or by a language model with written instructions: two independent readings, and only the answers on which both agree are kept. A decision taken by hand replaces the one of the model. The decisions are published with the data (`disambiguation.zip`), with who decided, the reason and the date. All the changes are listed in the [changelog](../changelog/).
