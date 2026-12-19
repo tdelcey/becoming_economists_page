@@ -398,6 +398,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
       .on("keydown", (event, n) => { if (event.key === "Enter") select(event, n); });
     labels.style("cursor", "pointer").on("mouseenter", enter).on("mouseleave", leave).on("click", select);
     highlight(state.selected);
+    if (root.node().isConnected) window.scrollTo(0, state.selected ? pageFor(svg.node(), y(state.selected)) : 0);
     svg.on("dblclick", (event) => { if (!event.target.closest(".node, .label")) resetView(); });
   }
 
@@ -447,6 +448,11 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
   // From any view to the students of a person: the mark clicked goes to the centre of the next view,
   // with the size it has there, while the rest of the view grows and fades. The last image of the
   // transition is the first one of the next view.
+  // Position of the page which puts a height of the figure in the middle of the window
+  const pageFor = (svg, y) => {
+    const box = svg.getBoundingClientRect();
+    return Math.max(0, scrollY + box.top + (y * box.width) / svg.viewBox.baseVal.width - innerHeight / 2);
+  };
   let travelling = false;
   let trip = 0; // a click on a button during the transition cancels it
   async function travel(person, { svg, world, W, H, from, size }) {
@@ -464,13 +470,17 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     const mark = drawCentre(svg, person, size).attr("transform", `translate(${start})`);
     const place = d3.interpolateArray(start, to), grow = d3.interpolateNumber(size, next.areaHere(person));
     const tall = d3.interpolateNumber(H, next.H), K = 4;
-    const top = svg.node().getBoundingClientRect().top;
-    if (top < 0) root.node().scrollIntoView({ behavior: STILL ? "auto" : "smooth", block: "start" });
+    // The page scrolls with the mark, which ends in the middle of the window
+    const s = stage.node();
+    const down = d3.interpolateNumber(scrollY, pageFor(svg.node(), next.H / 2));
+    const side = d3.interpolateNumber(s.scrollLeft, (s.scrollWidth - s.clientWidth) / 2);
     svg.transition().duration(ZOOM_TIME).ease(d3.easeCubicInOut)
       .tween("travel", () => (t) => {
         const [x, y] = place(t);
         const k = K ** t;
         svg.attr("viewBox", [0, 0, W, tall(t)]);
+        window.scrollTo(0, down(t));
+        s.scrollLeft = side(t);
         world.attr("transform", `translate(${x},${y}) scale(${k}) translate(${-from[0]},${-from[1]})`)
           .attr("opacity", Math.max(0, 1 - 1.25 * t));
         mark.attr("transform", `translate(${x},${y})`).attr("d", symbol(grow(t)));
@@ -485,6 +495,8 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     clear({ family: person.family, selected: person, person });
     personHeader(person, students);
     drawPerson(person, students);
+    const svg = stage.select("svg").node();
+    window.scrollTo(0, pageFor(svg, svg.viewBox.baseVal.height / 2));
     // on a small screen, the stage scrolls sideways: start from the middle
     const s = stage.node();
     s.scrollLeft = (s.scrollWidth - s.clientWidth) / 2;
@@ -499,7 +511,10 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
       .attr("role", "group").attr("aria-label", `The students of ${person.name}`);
     const world = svg.append("g");
     const g = world.append("g");
-    const zoom = d3.zoom().filter(twoFingers).scaleExtent([1, 6]).translateExtent([[0, 0], [W, H]])
+    // Zooming out stops when the whole figure is in the window
+    const box = svg.node().getBoundingClientRect();
+    const whole = Math.min(1, (0.97 * innerHeight) / box.height, stage.node().clientWidth / box.width);
+    const zoom = d3.zoom().filter(twoFingers).scaleExtent([whole, 6]).translateExtent([[0, 0], [W, H]])
       .on("zoom", ({ transform }) => { svg.style("touch-action", touchAction(transform.k)); g.attr("transform", transform); tip.style("opacity", 0); });
     svg.style("touch-action", touchAction(1)).call(zoom).on("dblclick.zoom", (event) => { if (!event.target.closest(".student")) resetView(); });
     const centre = g.append("g").attr("transform", `translate(${W / 2},${H / 2})`);
