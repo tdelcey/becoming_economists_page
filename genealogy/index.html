@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!-- Exploration tool: the genealogy of the thesis supervisors (figure: genealogy.js; data: prepare_genealogy.R,
+     to rerun after each version of the database). Presented in application/genealogy/index.qmd -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>A genealogy of French Ph.D. supervisors in economics</title>
+<style>
+  html { scrollbar-gutter: stable; }
+  body { margin: 0; padding: 8px 14px; background: #fff; color: #222; font-family: "Source Sans 3", system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 18px; margin-bottom: 4px; }
+  h1 { font-size: 19px; margin: 0; }
+  .back { border: 1px solid #333; border-radius: 4px; padding: 3px 10px; font-size: 13px; color: #222; text-decoration: none; }
+  .back:hover { background: #333; color: #fff; }
+  header span { font-size: 13px; color: #555; }
+  #open-about { font: inherit; font-weight: 700; border: 1px solid #c79100; background: #fff; color: #7a5200; border-radius: 4px;
+    padding: 3px 10px; margin-left: 6px; cursor: pointer; }
+  #open-about:hover { background: #fff6d6; }
+  dialog { max-width: 520px; border: 1px solid #c79100; border-radius: 6px; padding: 16px 20px; font-size: 14px; line-height: 1.45; }
+  dialog strong { font-size: 16px; }
+  dialog button { font: inherit; border: 1px solid #bbb; background: #fff; border-radius: 4px; padding: 3px 12px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="../index.html">← Back to the website</a>
+  <h1>A genealogy of French Ph.D. supervisors in economics</h1>
+  <span class="source">Source: <a href="https://tdelcey.github.io/becoming_economists_page/">Becoming Economists</a>, French database (version 2.0)
+    <button id="open-about">⚠ About the data</button></span>
+</header>
+<dialog id="about" aria-labelledby="about-title">
+  <strong id="about-title">⚠ About the data</strong>
+  <p>Economics Ph.D. theses defended in France, 1899–2026 (<a href="https://tdelcey.github.io/becoming_economists_page/">Becoming Economists</a>,
+    French database, version 2.0, December 2026). Before 1969, many of them are theses in law. Theses defended abroad are not included.</p>
+  <p>The supervisor is the one recorded by the library catalogues. It is missing for about 9 theses in 10 before 1970, a third in
+    the 1970s, and almost none after 1985. The founder of a family is therefore the first supervisor we know, and the size of a
+    family depends on the sources.</p>
+  <p>A few people may appear twice, or be confused with a namesake. Recent graduates have had little time to supervise.</p>
+  <p>Missing a name or see an error? <a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" target="_blank" rel="noopener">Open
+    an issue on Codeberg</a> (an account is needed).</p>
+  <button autofocus>Close</button>
+</dialog>
+<div id="figure">Loading…</div>
+<script src="d3.min.js"></script>
+<script type="module">
+import { genealogy } from "./genealogy.js";
+
+const about = document.getElementById("about");
+document.getElementById("open-about").addEventListener("click", () => about.showModal());
+about.addEventListener("click", (event) => { if (event.target === about || event.target.tagName === "BUTTON") about.close(); });
+const figure = document.getElementById("figure");
+async function read(file) {
+  const response = await fetch(file);
+  if (!response.ok) throw new Error(`${file}: ${response.status}`);
+  return response.json();
+}
+const data = await read("genealogy.json").catch((error) => {
+  figure.textContent = "The data could not be loaded. Please reload the page.";
+  throw error;
+});
+
+function draw() {
+  const height = Math.max(520, window.innerHeight - 150); // the rest is for the title, the buttons and the legend
+  figure.replaceChildren(genealogy(window.d3, data, () => read("students.json"), { width: figure.clientWidth, height }));
+}
+draw();
+let timer, lastWidth = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === lastWidth) return; // on a phone, the height changes while scrolling
+  lastWidth = window.innerWidth;
+  clearTimeout(timer);
+  timer = setTimeout(draw, 200);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+---
+title: "Who supervised whom? A genealogy of French Ph.D. supervisors in economics"
+description: "A tool to explore the families of French thesis supervisors in economics, presented through the family of Hubert Brochier."
+categories:
+  - French data
+draft: true
+image: "/application/genealogy/preview.png"
+---
+
+<!-- The tool is in the folder genealogy/ at the root of the website (data: genealogy/prepare_genealogy.R).
+     The images of this page are screenshots of the tool. -->
+
+Many supervisors of Ph.D. theses in economics were themselves the students of a supervisor of our [French database](/documentation/french/). Linking them gives family trees. We built a tool to explore them:
+
+[Open the genealogy of supervisors](../../genealogy/index.html){.btn .btn-primary target="_blank"}
+
+A person appears in the tool if they supervised at least one thesis: 4,408 supervisors. The tool has three views, which we present with the family of Hubert Brochier, the largest one in the current data.
+
+### All the families
+
+![Families with 40 theses or more. Time runs from the centre to the edge.](preview.png){#fig-circle fig-alt="Circular chart of 110 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women."}
+
+The tool opens on a circle. Each sector is a family, named after its founder: the first supervisor we know. Each point is a supervisor, placed at the year of their own thesis. Its colour gives the gender, and its size the number of theses supervised. By default, only families whose members supervised 40 theses or more are shown; a menu changes this threshold. Some families have a single supervisor: Jacques Austruy supervised 46 theses, but none of his students supervised in turn, as far as we know. Scroll to zoom in and read the names.
+
+### One family
+
+![The family of Hubert Brochier.](family.png){#fig-family fig-alt="Family tree from left to right, from Hubert Brochier, whose thesis dates from 1949, to his students who became supervisors, and to their own students."}
+
+Choose a name in the list to see a family from left to right. The family of Hubert Brochier supervised 485 theses. He supervised 69 of them, and 16 of these students became supervisors. The line above the tree shows where the family grew: the largest branches are those of David Encaoua (12 people) and Claude Ménard (10). Hover a person to highlight their lineage and read the title of their thesis. A dashed line shows another supervisor of the same person, when both are in the family.
+
+### The students of a supervisor
+
+![The students of Hubert Brochier.](students.png){#fig-students fig-alt="Hubert Brochier at the centre, surrounded by his 69 students with the year of their thesis. The 16 who became supervisors are in bold."}
+
+Click on a person, in any view, to see all their students, including those who never supervised a thesis. Names in bold became supervisors: click on them to move to the next generation. The address of the page follows what you see, so you can share a link to [the family of Hubert Brochier](../../genealogy/index.html#family=058150129) or to [his students](../../genealogy/index.html#person=058150129).
+
+### What to keep in mind
+
+- **Many supervisors are missing.** The supervisor is the one recorded by the library catalogues. It is missing for about 9 theses in 10 before 1970, a third in the 1970s, and almost none after 1985. A founder is therefore the first supervisor we know, and the size of a family depends on the sources.
+- **The scope is France.** Theses defended abroad are not included. Before 1969, many of the theses are theses in law.
+- **Some errors remain.** A few people appear twice, or are confused with a namesake. We list these errors and correct them in the next versions of the database.
+- **One supervisor per person in the trees.** A person with several theses is placed under the supervisor of the last one defended before they supervised; if this thesis has several supervisors, under the one who supervised the most theses.
+- **Gender** comes from IdRef. When it is missing, it is guessed from the first name using INSEE data (see the [documentation of the French database](/documentation/french/index.qmd#sec-cleaning-individuals)).
+
+If a name is missing or if you see an error, [tell us](https://codeberg.org/tdelcey/becoming_economists/issues/new) (a Codeberg account is needed).

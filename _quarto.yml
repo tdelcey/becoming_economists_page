@@ -5,6 +5,13 @@ project:
     - "*.qmd"
   #  - "!application/stm_abstract/index.qmd" # To avoid running the topic model that was not working for me
 
+  resources: # exploration tool, outside the pages of the website
+    - genealogy/index.html
+    - genealogy/d3.min.js
+    - genealogy/genealogy.js
+    - genealogy/genealogy.json
+    - genealogy/students.json
+
 website:
   repo-url: https://codeberg.org/tdelcey/becoming_economists
   repo-actions: [issue]
