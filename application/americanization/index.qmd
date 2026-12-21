@@ -91,15 +91,15 @@ After 1945, the United States became the centre of economics. The history of the
 
 1. **The form of the thesis**: its language and its format.
 2. **The proximity of the titles**: are French titles closer and closer to American ones, and the reverse?
-3. **The topics**: which ones are shared, which ones are specific to a country, and did France take up American topics?
+3. **The topics**: which ones are shared, which ones are specific to a country, and when did each country study them?
 
 ::: {.callout-tip icon=false}
 ## In short
 
 - **The form has become American.** `r form_value("France", 2020, english)` of the French theses of 2020–2025 are written in English, against almost none before 2000. `r form_value("France", 2020, essays)` announce several essays, the American level of the early 2000s.
 - **French titles have come closer to American ones, but not the reverse.** The theses written in English are as close to American theses as to French ones.
-- **The main subjects were already shared a century ago.** The two countries came closer mainly because French economists write less about places: the Maghreb, Africa, French regions.
-- **France took up some American topics, not the whole agenda.** Banking, electricity or corporate governance came later in France; econometrics or the economics of the family grew in the United States without France following.
+- **The topics of the two countries overlap more and more, through the theses written in English.** Those written in French move away from American topics.
+- **France did not follow the whole American agenda.** Some American topics, such as electricity or corporate governance, weighed later in France; others, such as econometrics, grew in the United States without France following; and France kept longer some topics that the United States left.
 :::
 
 ## The data
@@ -278,7 +278,7 @@ import {proximityChart} from "./interactive/proximity.js"
 proximityChart(d3, transpose(proximity_lines), {width, alt: "Line chart by period of five years, with two buttons for the two directions. From France, the share of American titles among the closest rises over the century, with a dip in the 1980s; since 2000, the theses written in English are close to 50%, those written in French lower. From the United States, the share of French titles rises until the late 1960s and falls after the 1990s."})
 ```
 
-**French titles have come closer to American ones.** The share of American titles among the closest is `r close_value("France", 1920)` in the early 1920s, `r close_value("France", 1970)` in the early 1970s, and `r close_value("France", 2020)` in 2020–2025. It fell in the 1980s; the topics, in the next part, will show why. Since 2000, the theses written in English have been completely mixed with American ones. Those written in French remain further away, and have changed little.
+**French titles have come closer to American ones.** The share of American titles among the closest is `r close_value("France", 1920)` in the early 1920s, `r close_value("France", 1970)` in the early 1970s, and `r close_value("France", 2020)` in 2020–2025. It fell in the 1980s. Since 2000, the theses written in English have been completely mixed with American ones. Those written in French remain further away, and have changed little.
 
 **The reverse is not true.** Seen from the United States, the share of French titles among the closest rises until the late 1960s (`r close_value("United States", 1965)`), stays close to this level until the 1990s except for a dip in the 1980s, and then falls, to `r close_value("United States", 2020)` today. French theses have entered the space of American economics, but a growing part of this space has no French equivalent. This is consistent with a country that moves towards a centre, rather than with two countries that meet halfway.
 
@@ -386,7 +386,7 @@ In the United States, the decline since the 1990s is also general, and the most 
 
 Proximity says *how much* the two countries look alike, not *on what*. The map of the titles already suggests an answer: its dense areas gather theses on a common subject, some blue, some orange, many purple. But these areas are only seen by eye. Nobody has said where one ends and the next begins, nor what each is about, and an area that looks clear on the map may come from the drawing, which distorts the distances.
 
-We now draw explicit boundaries. An algorithm divides all the titles into clusters, the *topics*, each with a precise list of theses. We can then count the theses of each country in a topic, name it, and follow it over time: which topics do the two countries share, and did France take up American ones?
+We now draw explicit boundaries. An algorithm divides all the titles into clusters, the *topics*, each with a precise list of theses. We can then count the theses of each country in a topic, name it, and follow it over time: which topics do the two countries share, and when did each country study them?
 
 ### Shared topics, and topics specific to a country
 
@@ -428,9 +428,7 @@ $$
 
 where $\text{tf}_{w,k}$ is the frequency of the word in the titles of the topic, $f_w$ its number of occurrences in all the titles, and $A$ the mean number of words per topic. The second term is large for a word that is rare in general. We named each topic from these words and from its titles.
 
-**6. Types.** Each topic has a type: a *place* (a country or a region, such as "Maghreb" or "French agriculture"), a *field* (titles that only name a field, such as "Labor economics"), or a *subject* (all the others).
-
-**7. Effect of the translation.** Some French theses also have an English title written by their author. For each one, we take the 15 titles of the database closest to this English title, and their most frequent fine topic. The share given in the text is the share of these theses for which this topic is the one found from our translation.
+**6. Effect of the translation.** Some French theses also have an English title written by their author. For each one, we take the 15 titles of the database closest to this English title, and their most frequent fine topic. The share given in the text is the share of these theses for which this topic is the one found from our translation.
 :::
 
 @fig-map is the same map as before, now with the topics found by Leiden. The dense areas seen by eye on the first map and the topics do not always coincide: an area can be split into several topics, and a topic can be spread over several areas. Each topic is named on the map, and the colour is now that of the topic, its *French share*: from orange (the topic is only American) to blue (only French). By default, each country has the same weight, as if both had the same number of theses. Hover or click a node to explore a topic. **Choose the number of topics with the buttons**: the map opens on the `r n_topics[["medium"]]` medium topics, easier to read; the fine level is the one used in the rest of this part.
@@ -458,7 +456,22 @@ For example, a topic with 2% of the French theses and 1% of the American theses 
 - $F_k = 0.5$: the topic weighs as much in both countries.
 - $F_k = 1$: no American thesis has this topic.
 
-A topic is *mostly French* if $F_k \geq 2/3$, that is if its share is at least twice as large in France, *mostly American* if $F_k \leq 1/3$, and *shared* in between.
+**The classes.** A topic is *mostly French* if its share is at least twice as large in France ($F_k \geq 2/3$), *mostly American* if it is at least twice as large in the United States ($F_k \leq 1/3$), and *shared* in between. But a share is computed from a limited number of theses: with a few theses more or less, a small topic could cross these thresholds. We therefore classify a topic only when we are sure of its side.
+
+We compare the two shares by their ratio, $R_k = p_{FR,k} / p_{US,k}$: $R_k = 2$ when the topic weighs twice as much in France, $1$ when it weighs as much in both countries, $1/2$ when it weighs twice as much in the United States. Its logarithm, $r_k = \log R_k$, puts the two countries at the same distance from 0 ($\log 2 = 0.69$, $\log 1/2 = -0.69$), and its standard error has a simple form:
+
+$$
+\text{se}_k = \sqrt{\frac{1}{n_{FR,k}} - \frac{1}{N_{FR}} + \frac{1}{n_{US,k}} - \frac{1}{N_{US}}}
+$$
+
+It is large when one of the two counts is small. The 95% interval of the ratio goes from $e^{r_k - 1.96\,\text{se}_k}$ to $e^{r_k + 1.96\,\text{se}_k}$: the ratios compatible with the numbers of theses observed. Then:
+
+- *mostly French*: the whole interval is above 2;
+- *mostly American*: the whole interval is below 1/2;
+- *shared*: the whole interval is between 1/2 and 2;
+- *uncertain*: the interval crosses 2 or 1/2, and the theses are too few to decide.
+
+For example, a topic with 60 French and 58 American theses has $R_k = 3.0$ and an interval from 2.1 to 4.3: it is mostly French. A topic with 600 French and 800 American theses has $R_k = 2.2$, but an interval from 1.95 to 2.4: it is uncertain.
 
 The map also offers the **unweighted share**, $n_{FR,k} / (n_{FR,k} + n_{US,k})$: the share of French theses among the theses of the topic. As there are more American theses, it is lower for most topics.
 :::
@@ -479,28 +492,35 @@ Map of the topics: one node per thesis, coloured by the French share of its topi
 #| label: topic-classes
 
 # Weighted French share of a topic: its share among French theses / (its share among French
-# theses + its share among American theses)
+# theses + its share among American theses). Class: from the 95% interval of the ratio of the
+# two shares (log scale, standard error sqrt(1/a - 1/N_FR + 1/b - 1/N_US))
 topic_shares <- theses %>%
   count(country, topic, label, type) %>%
-  mutate(share = n / sum(n), .by = country) %>%
-  select(-n) %>%
-  pivot_wider(names_from = country, values_from = share, values_fill = 0) %>%
-  mutate(frenchness = France / (France + `United States`),
-         class = case_when(frenchness >= 2/3 ~ "Mostly French",
-                           frenchness <= 1/3 ~ "Mostly American",
-                           TRUE ~ "Shared") %>%
-           factor(levels = c("Mostly French", "Shared", "Mostly American")))
+  mutate(share = n / sum(n), total = sum(n), .by = country) %>%
+  mutate(country = if_else(country == "France", "fr", "us")) %>%
+  pivot_wider(names_from = country, values_from = c(n, share, total), values_fill = 0) %>%
+  mutate(total_fr = max(total_fr), total_us = max(total_us)) %>%
+  mutate(France = share_fr, `United States` = share_us,
+         frenchness = France / (France + `United States`),
+         ratio_se = sqrt(1 / n_fr - 1 / total_fr + 1 / n_us - 1 / total_us),
+         ratio_low = exp(log(France / `United States`) - 1.96 * ratio_se),
+         ratio_high = exp(log(France / `United States`) + 1.96 * ratio_se),
+         class = case_when(ratio_low > 2 ~ "Mostly French",
+                           ratio_high < 1/2 ~ "Mostly American",
+                           ratio_low >= 1/2 & ratio_high <= 2 ~ "Shared",
+                           TRUE ~ "Uncertain") %>%
+           factor(levels = c("Mostly French", "Shared", "Mostly American", "Uncertain")))
 n_class <- count(topic_shares, class) %>% deframe()
-n_place_french <- topic_shares %>% filter(class == "Mostly French") %>% summarise(sum(type == "place")) %>% pull()
 ```
 
-Over the whole period, of the `r n_topics[["fine"]]` fine topics on which we focus, `r n_class[["Mostly French"]]` are mostly French (they weigh more than twice as much in France), `r n_class[["Mostly American"]]` are mostly American, and `r n_class[["Shared"]]` are shared. @fig-top-topics shows the ten largest of each class; **the buttons choose the class**, and hovering a row gives the two shares. **What is typically French is first of all a place**: `r n_place_french` of the `r n_class[["Mostly French"]]` mostly French topics are about a country or a region, starting with France itself, the Maghreb and Francophone Africa. Typically American topics are subjects: education, econometrics, labor markets, trade unions, the stock market.
+Over the whole period, of the `r n_topics[["fine"]]` fine topics on which we focus, `r n_class[["Mostly French"]]` are surely mostly French (they weigh more than twice as much in France), `r n_class[["Mostly American"]]` are surely mostly American, and `r n_class[["Shared"]]` are surely shared. For the other `r n_class[["Uncertain"]]`, the theses are too few to decide: most of them have few theses in one of the two countries. @fig-top-topics shows the ten largest of each class; **the buttons choose the class**, and hovering a row gives the two shares.
 
 ```{r}
 #| label: top-topics-data
 # For each class, the ten largest topics, by their share in the country where they weigh most
 top_topics <- topic_shares %>%
   mutate(size = pmax(France, `United States`)) %>%
+  filter(class != "Uncertain") %>%
   slice_max(size, n = 10, with_ties = FALSE, by = class) %>%
   arrange(class, desc(size)) %>%
   mutate(rank = row_number() - 1, .by = class) %>%
@@ -517,7 +537,7 @@ import {topicsChart} from "./interactive/topics.js"
 //| label: fig-top-topics
 //| fig-cap: "The ten largest topics that are mostly French, shared, and mostly American, 1905-2025"
 //| echo: false
-topicsChart(d3, transpose(top_topics), {width, alt: "Dot plot of ten topics, with buttons for the three classes. For each topic, a blue dot gives its share among French theses and an orange dot its share among American theses. Mostly French topics are mainly places, such as the Maghreb and Francophone Africa; shared topics include banking, housing and international trade; mostly American topics include education, econometric estimation and labor markets."})
+topicsChart(d3, transpose(top_topics), {width, alt: "Dot plot of ten topics, with buttons for the three classes. For each topic, a blue dot gives its share among French theses and an orange dot its share among American theses. Mostly French topics include the French economy and Francophone Africa; shared topics include banking, housing and international trade; mostly American topics include education, econometric estimation and labor markets."})
 ```
 
 ::: {.callout-note collapse="true" icon=false}
@@ -550,11 +570,11 @@ spelling <- c(labour = "labor", behaviour = "behavior", centre = "center", progr
               modelling = "modeling", organisation = "organization", organisations = "organizations", globalisation = "globalization",
               liberalisation = "liberalization")
 
-# In each class of topics (mostly French, shared, mostly American), the nine subjects with
+# In each class of topics (mostly French, shared, mostly American), the nine topics with
 # the most theses in the country that has the fewest
 compared_topics <- theses %>%
-  filter(type == "subject") %>%
   inner_join(select(topic_shares, topic, class), by = "topic") %>%
+  filter(class != "Uncertain") %>%
   count(class, label, country) %>%
   pivot_wider(names_from = country, values_from = n, values_fill = 0) %>%
   slice_max(pmin(France, `United States`), n = 9, with_ties = FALSE, by = class) %>%
@@ -608,7 +628,7 @@ Take the topic "Banking", and the word *risk*. It appears `r word_n("risk", "Fra
 
 This ratio is not enough, because it is fragile for rare words. *Prudential* has a larger ratio than *risk*, but it appears only `r word_n("prudential", "France") + word_n("prudential", "United States")` times in all: a few more titles would change it. So we give each word a score that takes both into account: **it is high when the gap between the two countries is large *and* rests on many occurrences.** *Risk* gets `r word_score("risk")`, *prudential* `r word_score("prudential")`, *commercial* `r word_score("commercial")`. The sign gives the country: positive for France, negative for the United States. Beyond 2 or −2, the gap is unlikely to come from chance alone.
 
-@fig-shared-words shows the words with the highest scores on each side, for nine subjects. The buttons choose the class of topics (@fig-top-topics): mostly French, shared, or mostly American. In each class, we take the nine subjects with the most theses in the country that has the fewest, so that both sides rest on at least about a hundred titles. The figure opens on the shared topics. **Hover a bar to read the counts.**
+@fig-shared-words shows the words with the highest scores on each side, for nine topics. The buttons choose the class of topics (@fig-top-topics): mostly French, shared, or mostly American. In each class, we take the nine topics with the most theses in the country that has the fewest, so that both sides rest on at least about a hundred titles.  The figure opens on the shared topics. **Hover a bar to read the counts.**
 
 ::: {.callout-note collapse="true" icon=false}
 ## Definition: words specific to a country
@@ -661,11 +681,11 @@ wordsChart(d3, transpose(word_lists), {width, alt: "Nine small bar charts, one p
 
 In the shared topics, three differences come back in several topics:
 
-- **Markets and effects.** American titles speak more often of "markets", "demand" and "effects", on health care as on exchange rates or oil: the vocabulary of applied microeconomics. French titles speak of "system", "processes", "dynamics" and "cooperation".
-- **Europe.** It appears among the most specific French words on banking, with "prudential" and "risk", and on oil and gas. American titles on banking speak of commercial and savings banks, deposits and lending.
-- **Theory and the South.** "Theoretical" is a French word in several topics: exchange rates, innovation, international trade. On trade, French titles speak of the South and of specialization; American titles of trade policy, growth and welfare.
+- **Markets and effects.** American titles speak more often of "markets", "demand" and "effects", on health care, exchange rates or oil and gas: the vocabulary of applied microeconomics. French titles speak of "system", "processes", "dynamics" and "cooperation".
+- **Europe.** It appears among the most specific French words on banking, with "prudential" and "risk", on oil and gas and on China and Taiwan. American titles on banking speak of commercial and savings banks, deposits and lending.
+- **Theory.** "Theoretical" is a French word on exchange rates and on innovation.
 
-**The same contrast holds in the other two classes.** In the topics studied mostly in France, such as energy, climate change or health in developing countries, French titles speak of "transition", "sustainable", "systems" and "inequalities", American titles of "markets", "demand", "policy" and "evidence". In the topics studied mostly in the United States, such as education, the family or econometrics, French titles speak of "system", "development", "inequalities" and "methodology", American titles of "outcomes", "effects", "data" and "estimation". In all three classes, American titles more often announce a measured effect, French titles a system or a development.
+**The other two classes show part of the same contrast.** In the topics studied mostly in France, such as energy, climate change or health in developing countries, French titles speak of "development", "inequalities", "sustainable" and "transition", American titles of "demand", "markets", "policy" and "industry". In the topics studied mostly in the United States, such as education, econometrics or trade unions, the American words are those of each subject ("price", "industry", "labor"), but one French word comes back in seven of the nine topics: "development". In all three classes, French titles describe a development more often than American ones.
 
 Some differences come only from the translation or from usage, and say nothing about economics: "currency" for *monnaie*, "external" trade for *commerce extérieur*, or "agri" for *agro-alimentaire*.
 
@@ -703,14 +723,12 @@ Example with two topics: if the French theses are 80% in topic 1 and 20% in topi
 
 Large topics weigh more than small ones, since they are the ones in which two theses most often meet. As $\lambda_{FR}$ and $\lambda_{US}$ draw two *different* theses, the index does not depend on the number of theses.
 
-**Without the places.** The theses whose topic has the type *place* are removed from both countries, and the index is computed on the others.
-
 **By language of the thesis.** The French theses of each decade are split into two sets, those written in French and those written in English, and each set is compared with *all* the American theses of the same decade: in the formula, the French theses are replaced by those written in French, or by those written in English. The line of all the French theses is not the average of the other two: two sets of theses that each study a different part of the American topics can, together, look more like the United States than either of them. The theses written in English appear from the 2000s; they are few in that decade (`r overlaps %>% filter(variant == "In English", decade == 2000, comparison == "same_date") %>% pull(n_fr)`), hence the wide interval. Both sets are compared through the English translation of their French title: the language of the title plays no role.
 
 **Interval.** The 95% interval shows how much the index would vary with other theses. We compute the index again without each thesis in turn: the more these values differ from one another, the less precise the index. This is the jackknife; the interval is the index plus or minus 1.96 times the standard error it gives. It does not include the uncertainty of the topics themselves.
 :::
 
-@fig-overlap shows the index by decade. **The buttons choose the theses compared**: all of them, the theses without topics about a place, or the French theses split by the language in which they are written, with or without the places. The lines slide to their new values; the vertical scale stays the same. Hover a point to read the index, its interval and the numbers of theses.
+@fig-overlap shows the index by decade for all the French theses, and for the French theses split by the language in which they are written. Each of these sets is compared with all the American theses of the same decade. Hover a point to read the index, its interval and the numbers of theses.
 
 ```{r}
 #| label: overlap-data
@@ -718,20 +736,16 @@ Large topics weigh more than small ones, since they are the ones in which two th
 # One line per set of French theses, compared with the American theses of the same decade;
 # before the 1990s, all the French theses are written in French: the two lines would be the same
 overlap_sets <- tribble(
-  ~variant,                     ~set,                 ~views,
-  "All theses",                 "All French theses",  c("all", "language"),
-  "Without places",             "All French theses",  c("without_places", "language_without_places"),
-  "In French",                  "Written in French",  "language",
-  "In English",                 "Written in English", "language",
-  "In French, without places",  "Written in French",  "language_without_places",
-  "In English, without places", "Written in English", "language_without_places"
-) %>%
-  unnest(views) %>%
-  rename(view = views)
+  ~variant,     ~set,
+  "All theses", "All French theses",
+  "In French",  "Written in French",
+  "In English", "Written in English"
+)
 overlap_lines <- overlaps %>%
   filter(comparison == "same_date", decade >= 1920) %>%
-  inner_join(overlap_sets, by = "variant", relationship = "many-to-many") %>%
+  inner_join(overlap_sets, by = "variant") %>%
   filter(!(set == "Written in French" & decade < 1990)) %>%
+  mutate(view = "language") %>%
   select(view, set, decade, overlap, se, n_fr, n_us)
 ojs_define(overlap_lines = overlap_lines)
 ```
@@ -745,25 +759,16 @@ import {overlapChart} from "./interactive/overlap.js"
 //| label: fig-overlap
 //| fig-cap: "Overlap between the topics of French and American theses, by decade, 1920s-2020s. Morisita's index on the fine topics; 95% intervals"
 //| echo: false
-overlapChart(d3, transpose(overlap_lines), {width, alt: "Line chart by decade from the 1920s to the 2020s, with four buttons. With all the theses, the overlap rises from the 1920s to the 1970s, falls in the 1980s and rises again to its highest level in the 2020s. Without the topics about a place, it is high and stable over the whole century. By language, the theses written in French move away from the American topics after the 2000s, while those written in English stay closer."})
+overlapChart(d3, transpose(overlap_lines), {width, alt: "Line chart by decade from the 1920s to the 2020s, with three lines. For all the French theses, the overlap with the American theses rises from the 1920s to the 1970s, falls in the 1980s and rises again to its highest level in the 2020s. The theses written in French move away from the American topics after the 2000s, while those written in English stay closer."})
 ```
 
-```{r}
-#| label: place-share
-place_share <- function(the_country, the_decade) {
-  theses %>% filter(country == the_country, decade == the_decade) %>% summarise(mean(type == "place")) %>% pull() %>% pct()
-}
-```
+**With all the theses, the two countries come closer.** The overlap goes from `r overlap_value(1920)` in the 1920s to `r overlap_value(1970)` in the 1970s, falls to `r overlap_value(1980)` in the 1980s, and rises to `r overlap_value(2020)` in the 2020s.
 
-With all the theses, the two countries do come closer: the overlap goes from `r overlap_value(1920)` in the 1920s to `r overlap_value(1970)` in the 1970s and `r overlap_value(2020)` in the 2020s.
+**This does not depend on how fine the topics are.** From the 1980s to the 2020s, the overlap goes from `r overlap_value(1980, the_level = "broad")` to `r overlap_value(2020, the_level = "broad")` with the broad topics, and from `r overlap_value(1980, the_level = "medium")` to `r overlap_value(2020, the_level = "medium")` with the medium ones. The level is higher, since it is easier to share a broad topic, but the movement is the same.
 
-But **without the topics about a place, the overlap is already `r overlap_value(1920, "Without places")` in the 1920s, and still `r overlap_value(2020, "Without places")` in the 2020s.** The two countries already shared their main subjects a century ago. The low point of the 1980s, already visible in the proximity of the titles, comes from the many French theses on Africa and the Maghreb. What has brought the two countries together is the decline of theses about places: from `r place_share("France", 1980)` of the French theses in the 1980s to `r place_share("France", 2020)` in the 2020s. They declined in the United States too, from a lower level (`r place_share("United States", 1980)` to `r place_share("United States", 2020)`).
+**This convergence hides a division inside France.** The topics of the theses written in French *move away* from the United States, from `r overlap_value(2000, "In French")` in the 2000s to `r overlap_value(2020, "In French")` in the 2020s. The theses written in English are closer (`r overlap_value(2000, "In English")` in the 2000s, `r overlap_value(2020, "In English")` in the 2020s). Neither set moves towards the United States: the recent convergence of the whole comes from the growing share of theses written in English. This does not mean that the authors who write in French changed their interests: the theses closest to American economics were probably the first to switch to English, and those still written in French are increasingly the others.
 
-**This does not depend on how fine the topics are.** Without the places, the overlap goes from `r overlap_value(1920, "Without places", the_level = "broad")` in the 1920s to `r overlap_value(2020, "Without places", the_level = "broad")` in the 2020s with the broad topics, and from `r overlap_value(1920, "Without places", the_level = "medium")` to `r overlap_value(2020, "Without places", the_level = "medium")` with the medium ones. The level is higher, since it is easier to share a broad topic, but there is no convergence either.
-
-This average hides a division inside France: the buttons "By language" separate the theses written in French from those written in English. The topics of the theses written in French *move away* from the United States, from `r overlap_value(2000, "In French")` in the 2000s to `r overlap_value(2020, "In French")` in the 2020s, and places are not the reason: without them, the fall is from `r overlap_value(2000, "In French, without places")` to `r overlap_value(2020, "In French, without places")`. The theses written in English are closer (`r overlap_value(2000, "In English")` in the 2000s, `r overlap_value(2020, "In English")` in the 2020s). Neither set moves towards the United States: the recent convergence of the whole comes from the growing share of theses written in English. This does not mean that the authors who write in French changed their interests: the theses closest to American economics were probably the first to switch to English, and those still written in French are increasingly the others.
-
-### Did France take up American topics?
+### When did each country study each topic?
 
 ```{r}
 #| label: dates-data
@@ -777,7 +782,9 @@ dates <- read_parquet(here(website_data_path, "topic_dates.parquet")) %>%
 n_order <- count(dates, order) %>% deframe()
 ```
 
-The overlap compares the two countries decade by decade; it does not say which country came first to a topic. If France follows the United States, the topics studied by American economists should appear in France some years later. For each topic, we compute its mean date in each country since 1950: early for a topic that was studied mostly in the 1950s, late for a recent one. @fig-dates compares the two countries.
+The overlap compares the two countries decade by decade. Here we look at the timing of each topic: for each topic, we compute its mean date in each country since 1950, the moment around which the topic weighed in the theses of the country. It is early for a topic studied mostly in the 1950s, late for a recent one. @fig-dates compares the two countries.
+
+This date does not say which country came *first* to a topic. A topic can be centred later in France for two reasons: France took it up later, or France kept studying it after the United States had left it. The mean date cannot separate the two cases; we separate them below by looking at the shares of each topic decade by decade.
 
 ::: {.callout-note collapse="true" icon=false}
 ## Definition: mean date of a topic
@@ -794,16 +801,16 @@ $$
 
 where $m_d$ is the middle of decade $d$ (1954.5 for the 1950s; 2022.5 for 2020–2025). For example, a topic with a share of 2% in the 1960s, 1% in the 1970s and nothing after has a mean date of $(2 \times 1964.5 + 1 \times 1974.5)/3$, around 1968.
 
-**The delay of France** is $D_{FR,k} - D_{US,k}$: positive if the topic was studied later in France.
+**The gap** is $D_{FR,k} - D_{US,k}$: positive if the weight of the topic is centred later in France. It is not a delay: a topic that both countries studied in the 1950s, and that the United States left earlier, also has a positive gap.
 
-**Which theses.** The shares are computed among the theses on a *subject*, without the theses about a place or that only name a field. In France, theses about places declined; in the United States, titles that only name a field grew. Both changes would make every French subject look later.
+**Which theses.** The shares are computed among all the theses of the country. As they add up to one, a topic that declines makes the others look more recent: the dates of a country are read relative to each other.
 
-**Which differences are clear.** The shares are estimated from a limited number of theses, so the dates are uncertain. The standard error of a share $p$ computed on $N$ theses is $\sqrt{p(1-p)/N}$; we combine those of all the decades to get that of the delay. A delay is called clear if it is more than 1.96 times its standard error away from zero. With `r nrow(dates)` topics, around `r round(0.05 * nrow(dates))` would pass this threshold by chance. We keep the topics with at least 40 theses in each country since 1950.
+**Which differences are clear.** The shares are estimated from a limited number of theses, so the dates are uncertain. The standard error of a share $p$ computed on $N$ theses is $\sqrt{p(1-p)/N}$; we combine those of all the decades to get that of the gap. A gap is called clear if it is more than 1.96 times its standard error away from zero. With `r nrow(dates)` topics, around `r round(0.05 * nrow(dates))` would pass this threshold by chance. We keep the topics with at least 40 theses in each country since 1950.
 
-A delay does not prove an influence: a topic can come later in France because France met the same question later.
+Even when a topic did come later in France, this does not prove an influence: France may have met the same question later.
 :::
 
-Each node is a topic, placed by its mean date in the United States (horizontal) and in France (vertical). A topic above the dashed line was studied later in France. **The buttons choose which topics are named**; hover a node to read its dates, the delay of France and its standard error. Scroll to zoom on a crowded area.
+Each node is a topic, placed by its mean date in the United States (horizontal) and in France (vertical). A topic above the dashed line is centred later in France. **The buttons choose which topics are named**; hover a node to read its dates, the gap and its standard error. Scroll to zoom on a crowded area.
 
 ```{r}
 #| label: dates-to-ojs
@@ -817,32 +824,33 @@ import {datesChart} from "./interactive/dates.js"
 
 ```{ojs}
 //| label: fig-dates
-//| fig-cap: "Mean date of each topic in the United States and in France, since 1950. Fine topics on a subject with at least 40 theses in each country; size: number of French theses. The nodes are pushed slightly apart so that they do not overlap"
+//| fig-cap: "Mean date of each topic in the United States and in France, since 1950. Fine topics with at least 40 theses in each country; size: number of French theses. The nodes are pushed slightly apart so that they do not overlap"
 //| echo: false
-datesChart(d3, transpose(topic_dates), {width, alt: "Scatter plot of the topics, with the mean date in American theses on the horizontal axis and in French theses on the vertical axis, and buttons that choose which topics are named. Most topics are close to the diagonal. Above it, in orange, the topics studied later in France, such as insurance, electricity, water resources and telecommunications; below it, in blue, the topics studied earlier in France, such as economic theory, regional economics and macroeconomic models."})
+datesChart(d3, transpose(topic_dates), {width, alt: "Scatter plot of the topics, with the mean date in American theses on the horizontal axis and in French theses on the vertical axis, and buttons that choose which topics are named. Most topics are close to the diagonal. Above it, in orange, the topics centred later in France, such as insurance, electricity, water resources and telecommunications; below it, in blue, the topics centred earlier in France, such as economic theory, regional economics and macroeconomic models."})
 ```
 
-**There is no general delay.** Out of `r nrow(dates)` topics, `r n_order[["Later in France"]]` are later in France, `r n_order[["Earlier in France"]]` are earlier, and the others have no clear difference. The mean delay is close to zero (`r number(mean(dates$delay), accuracy = 0.1)` year).
+**The weight of most topics is centred a few years later in France.** Out of `r nrow(dates)` topics, `r n_order[["Later in France"]]` are centred later in France, `r n_order[["Earlier in France"]]` earlier, and the others have no clear difference. The mean gap is `r number(mean(dates$delay), accuracy = 0.1)` years. This is not a general delay: part of it comes from topics that France kept longer.
 
-Among the topics with a clear difference, three situations appear.
+Among the topics with a clear difference, four situations appear.
 
 - **Topics carried by the United States, then taken up in France.** Water, electricity, telecommunications, firm organization, corporate governance and unemployment were first American topics. Their share grew in France while it was falling, or had already fallen, in the United States. This is the pattern one expects from an Americanization. But it can also have local causes: French theses on electricity and telecommunications grow in the 1990s, when these sectors were opened to competition in Europe, and those on unemployment in the 1980s, when mass unemployment settled in France.
+- **Topics that both countries studied, and that France kept longer.** The French economy, European integration, Russia and Eastern Europe were studied in both countries in the 1950s. They declined everywhere, but almost disappeared from American theses: their weight is centred later in France without France having followed anyone.
 - **Topics that France studied first, then gave up.** Regional economics, urban economics and economic theory were strong in France in the 1950s to 1970s, and then declined towards the American level.
-- **American topics that France did not take up.** Econometric estimation and the economics of the family have grown strongly in the United States since the 1970s, and little in France. Their mean date is earlier in France only because the recent growth did not take place there.
+- **American topics that France did not take up.** Econometric estimation and the economics of the family have grown strongly in the United States since the 1970s, and little in France. Their mean date is slightly earlier in France, only because the recent growth did not take place there.
 
-France thus did not simply follow an American agenda. It took up some of its topics, ignored others, and gave up some of its own.
+The mean dates thus do not show France simply following an American agenda. It took up some American topics, kept some topics that the United States left, ignored others, and gave up some of its own.
 
 ## Limits
 
 - **A title is not a thesis.** Titles say little about methods. France may have adopted American methods, such as causal inference or structural models, without it showing here.
-- **Convergence or Americanization?** With two countries, we cannot separate the influence of the United States from a change common to all of economics. The decline of places happens in both countries.
-- **The authors changed as well.** Many French theses on Africa and the Maghreb may have been written by students from these countries. Their decline could come from who does a doctorate in France as much as from the interests of economists. We have not tested it.
+- **Convergence or Americanization?** With two countries, we cannot separate the influence of the United States from a change common to all of economics.
+- **The authors changed as well.** Who does a doctorate in France has changed: foreign students, then economists trained abroad. The changes of topics could come from who writes the theses as much as from the interests of economists. We have not tested it.
 - **Language matters.** We translated all the French titles. With the titles in the language of each thesis, the share of American titles closest to French ones would rise from `r close_value("France", 1970, filter(proximity, version == "original"))` in the early 1970s to `r close_value("France", 2020, filter(proximity, version == "original"))` today, instead of `r close_value("France", 1970)` to `r close_value("France", 2020)`: a large part of this convergence would only be the switch to English.
-- **The topics are named by hand**, from their words and titles, and so is the distinction between places, fields and subjects.
+- **The topics are named by hand**, from their words and titles.
 
 ## Conclusion
 
-Has French economics become American? **In its form, largely**: French economists now mostly write in English, and more and more in essays, about twenty years after the Americans. **In its titles, partly**: they have come closer to American ones, while American economics has developed areas that have no French equivalent. This concerns above all the theses written in English; those written in French follow another path. **In its topics, less than it seems**: the two countries already shared their main subjects a century ago, and came closer by giving up the study of places. France took up some American topics later, and left others aside. It moved towards the American centre without following its whole agenda.
+Has French economics become American? **In its form, largely**: French economists now mostly write in English, and more and more in essays, about twenty years after the Americans. **In its titles, partly**: they have come closer to American ones, while American economics has developed areas that have no French equivalent. This concerns above all the theses written in English; those written in French follow another path. **In its topics, through English**: the topics of the two countries overlap more and more, but only because more French theses are written in English; those written in French move away. France took up many American topics a few years later, and left others aside. It moved towards the American centre without following its whole agenda.
 
 ::: {.callout-note collapse="true" icon=false}
 ## Data and code

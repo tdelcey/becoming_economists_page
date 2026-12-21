@@ -8,10 +8,9 @@
 #
 # At each level of the topics (broad, medium, fine). Three comparisons for each decade d: the two countries at the same date; France in d and
 # the United States 20 years before; the United States in d and France 20 years before.
-# Variants: without the topics about a place (topic_labels.csv), without the topics that
-# only name a field, by language of the French theses (in English: since 2000).
+# Variants: by language of the French theses (in English: since 2000).
 #
-# Input : website_data/americanization/corpus.parquet, doc_topic.parquet; topic_labels.csv
+# Input : website_data/americanization/corpus.parquet, doc_topic.parquet
 # Output: website_data/americanization/topic_overlap.parquet
 #         (level, variant, decade, comparison, overlap, se, n_fr, n_us)
 
@@ -22,21 +21,14 @@ website_data_path <- here(data_path, "website_data", "americanization")
 theses <- read_parquet(here(website_data_path, "corpus.parquet")) %>%
   inner_join(read_parquet(here(website_data_path, "doc_topic.parquet")), by = "thesis_id") %>%
   pivot_longer(c(broad, medium, fine), names_to = "level", values_to = "topic") %>%
-  left_join(read_csv(here("application", "americanization", "topic_labels.csv"), show_col_types = FALSE),
-            by = c("level", "topic")) %>%
   mutate(decade = floor(year / 10) * 10,
          french = country == "France",
          in_english = french & thesis_language %in% "en")
 
 variants <- list(
   "All theses" = theses,
-  "Without places" = filter(theses, type != "place"),
-  "Without fields" = filter(theses, type != "field"),
-  "Subjects only" = filter(theses, type == "subject"),
   "In French" = filter(theses, !in_english),
-  "In French, without places" = filter(theses, !in_english, type != "place"),
-  "In English" = filter(theses, decade >= 2000, !french | in_english),
-  "In English, without places" = filter(theses, decade >= 2000, !french | in_english, type != "place")
+  "In English" = filter(theses, decade >= 2000, !french | in_english)
 )
 
 morisita <- function(a, b) {

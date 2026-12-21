@@ -1,14 +1,11 @@
-// Overlap between the topics of French and American theses, by decade (index.qmd). Buttons
-// choose the theses compared: all of them, without the topics about a place, or the French
-// theses split by language, with or without the places. Each set of French theses keeps its
-// line from one view to the next: the line slides to its new values, the others fade in and out.
+// Overlap between the topics of French and American theses, by decade (index.qmd): all the
+// French theses, and the French theses split by language, each compared with all the American
+// theses of the same decade. With several views, buttons choose the view; each set of theses
+// keeps its line from one view to the next: the line slides to its new values.
 // rows: {view, set, decade, overlap, se, n_fr, n_us} (Morisita's index and its jackknife standard error)
 
 const VIEWS = [
-  ["all", "All theses", "All the topics"],
-  ["without_places", "Without topics about a place", "Without the topics about a place"],
-  ["language", "By language", "All the topics, French theses by language"],
-  ["language_without_places", "By language, without places", "Without the topics about a place, French theses by language"],
+  ["language", "French theses by language", "French theses, by language, compared with all the American theses"],
 ];
 const COLOURS = { "All French theses": "#737373", "Written in French": "#0072B2", "Written in English": "#CC79A7" };
 
@@ -19,11 +16,11 @@ export function overlapChart(d3, rows, { width = 900, alt } = {}) {
   // the same scale for all the views, wide enough for every interval
   const low = Math.floor(10 * d3.min(rows, (d) => d.overlap - 1.96 * d.se)) / 10;
   const y = d3.scaleLinear().domain([Math.min(low, 0.3), 1]).range([height - margin.bottom, margin.top]);
-  const state = { view: "all" };
+  const state = { view: VIEWS[0][0] };
   const fmt = d3.format(".2f");
 
   const root = d3.create("div").style("font-size", "12px").style("position", "relative");
-  const buttons = root.append("div").style("margin", "4px 0 6px").selectAll("button").data(VIEWS).join("button")
+  const buttons = root.append("div").style("margin", "4px 0 6px").selectAll("button").data(VIEWS.length > 1 ? VIEWS : []).join("button")
     .text((d) => d[1]).style("margin", "0 6px 4px 0").style("padding", "3px 10px").style("border-radius", "4px")
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px");
   const svg = root.append("svg").attr("width", width).attr("height", height)

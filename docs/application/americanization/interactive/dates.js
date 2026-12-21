@@ -32,8 +32,8 @@ export function datesChart(d3, rows, { width = 900, alt } = {}) {
     .text((d) => d[1]).style("margin", "0 6px 4px 0").style("padding", "3px 10px").style("border-radius", "4px")
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px");
   root.append("div").style("color", "#444").style("margin-bottom", "4px")
-    .html(`<span style="color:${COLOURS["Later in France"]}">●</span> later in France &nbsp; ` +
-      `<span style="color:${COLOURS["Earlier in France"]}">●</span> earlier in France &nbsp; ` +
+    .html(`<span style="color:${COLOURS["Later in France"]}">●</span> centred later in France &nbsp; ` +
+      `<span style="color:${COLOURS["Earlier in France"]}">●</span> centred earlier in France &nbsp; ` +
       `<span style="color:${COLOURS["No clear difference"]}">●</span> no clear difference. Size: number of French theses. Hover a node to read its values; scroll to zoom, drag to move.`);
   const svg = root.append("svg").attr("width", width).attr("height", height)
     .attr("role", "img").attr("aria-label", alt ?? "Scatter plot of the mean date of each topic in American theses (horizontal) and in French theses (vertical)");
@@ -74,7 +74,7 @@ export function datesChart(d3, rows, { width = 900, alt } = {}) {
     .on("mousemove", (event, d) => {
       const [mx, my] = d3.pointer(event, root.node());
       tip.html(`<strong>${d.label}</strong><br>Mean date: ${year(d.date_us)} in the United States (± ${year(1.96 * d.se_us)}), ` +
-        `${year(d.date_fr)} in France (± ${year(1.96 * d.se_fr)})<br>Delay of France: ${d.delay >= 0 ? "+" : "−"}${year(Math.abs(d.delay))} years ` +
+        `${year(d.date_fr)} in France (± ${year(1.96 * d.se_fr)})<br>Gap, France − United States: ${d.delay >= 0 ? "+" : "−"}${year(Math.abs(d.delay))} years ` +
         `(standard error ${year(d.delay_se)}): ${{ "Later in France": "later in France", "Earlier in France": "earlier in France", "No clear difference": "no clear difference" }[d.order]}<br>${d3.format(",")(d.n_fr)} French and ${d3.format(",")(d.n_us)} American theses since 1950`)
         .style("left", `${Math.min(mx + 12, width - 330)}px`).style("top", `${my + 12}px`).style("opacity", 1);
       d3.select(event.currentTarget).attr("stroke", "#000");

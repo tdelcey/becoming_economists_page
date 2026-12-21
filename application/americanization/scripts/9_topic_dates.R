@@ -3,9 +3,7 @@
 # For each topic k and country c, the mean date of the topic since 1950:
 #   date = sum_d(d * p_d) / sum_d(p_d), with p_d the share of the topic among the theses of
 #   the country in decade d (middle of the decade).
-# Topics of the fine level. Only the topics of type "subject", and shares among these theses: otherwise, the decline
-# of the French theses about places and the growth of the American titles that only name a
-# field would make every French subject look later.
+# Topics of the fine level, all the theses.
 # Shares, and not numbers of theses: the mean date does not depend on the growth of the
 # number of theses. Difference between the two countries > 0: France studied it later.
 # Standard error: delta method, with the binomial variance of each share.
@@ -14,7 +12,7 @@
 # Output: website_data/americanization/topic_dates.parquet
 #         (topic, label; for each country n, date, se; delay of France and its se)
 #         website_data/americanization/topic_shares.parquet
-#         (country, decade, middle, topic, label, n, share p among the subjects)
+#         (country, decade, middle, topic, label, n, share p)
 
 source(here::here("paths_and_packages.R"))
 library(arrow)
@@ -25,7 +23,7 @@ topic_shares <- read_parquet(here(website_data_path, "corpus.parquet")) %>%
   inner_join(read_csv(here("application", "americanization", "topic_labels.csv"), show_col_types = FALSE) %>%
                filter(level == "fine"),
              by = c("fine" = "topic")) %>%
-  filter(year >= 1950, type == "subject") %>%
+  filter(year >= 1950) %>%
   # middle of the decade; the last one is 2020-2025
   mutate(decade = floor(year / 10) * 10, middle = if_else(decade == 2020, 2022.5, decade + 4.5)) %>%
   count(country, decade, middle, topic = fine, label) %>%
