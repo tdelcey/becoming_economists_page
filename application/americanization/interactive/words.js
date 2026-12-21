@@ -6,7 +6,7 @@
 // American values are negative: their bars point to the left.
 
 const COLOURS = { France: "#0072B2", "United States": "#D55E00" };
-const CLASSES = [["Mostly French", "Mostly French topics"], ["Shared", "Shared topics"], ["Mostly American", "Mostly American topics"]];
+const CLASSES = [["Shared", "Shared topics"]]; // with several classes, buttons choose the class
 
 export function wordsChart(d3, rows, { width = 900, alt } = {}) {
   const labelsOf = (cls) => [...new Set(rows.filter((d) => d.class === cls).map((d) => d.label))];
@@ -19,7 +19,7 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
   const state = { cls: "Shared" };
 
   const root = d3.create("div").style("font-size", "12px");
-  const buttons = root.append("div").style("margin", "4px 0 8px").selectAll("button").data(CLASSES).join("button")
+  const buttons = root.append("div").style("margin", "4px 0 8px").selectAll("button").data(CLASSES.length > 1 ? CLASSES : []).join("button")
     .text((d) => d[1]).style("margin-right", "6px").style("padding", "3px 10px").style("border-radius", "4px")
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px");
   const legend = root.append("div").style("color", "#444").style("margin-bottom", "4px");

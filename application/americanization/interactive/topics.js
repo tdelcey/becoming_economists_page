@@ -9,7 +9,7 @@
 
 const COLOURS = { France: "#0072B2", us: "#D55E00" };
 const CLASSES = [["Mostly French", "Mostly French topics"], ["Shared", "Shared topics"], ["Mostly American", "Mostly American topics"]];
-const ORDERS = [["size_rank", "Largest"], ["typical_rank", "Most typical of the class"]];
+const ORDERS = [["size_rank", "Largest"]]; // with several orders, buttons choose the order
 
 export function topicsChart(d3, rows, { width = 900, n = 20, alt } = {}) {
   const labelWidth = Math.min(280, width * 0.4), rowHeight = 22, top = 8;
@@ -18,7 +18,7 @@ export function topicsChart(d3, rows, { width = 900, n = 20, alt } = {}) {
   const fmt = d3.format(".1%"), num = d3.format(","), r2 = d3.format(".2f");
 
   const root = d3.create("div").style("font-size", "12px").style("position", "relative");
-  const makeButtons = (data, key) => root.append("div").style("margin", "4px 0 6px").selectAll("button").data(data).join("button")
+  const makeButtons = (data, key) => root.append("div").style("margin", "4px 0 6px").selectAll("button").data(data.length > 1 ? data : []).join("button")
     .text((d) => d[1]).style("margin-right", "6px").style("padding", "3px 10px").style("border-radius", "4px")
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px")
     .on("click", (event, d) => { if (state[key] !== d[0]) { state[key] = d[0]; tip.style("opacity", 0); draw(true); } });
