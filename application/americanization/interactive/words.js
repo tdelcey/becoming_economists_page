@@ -35,8 +35,11 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
   const x = d3.scaleLinear().range([wordWidth + 4, panelWidth - 14]);
   const zero = panels.append("line").attr("y1", top - 4).attr("y2", top + perPanel * rowHeight).attr("stroke", "#666");
   const axes = panels.append("g").attr("transform", `translate(0,${top + perPanel * rowHeight + 2})`).attr("color", "#666");
-  svg.append("text").attr("x", width / 2).attr("y", height - 6).attr("text-anchor", "middle").attr("fill", "#333")
-    .text("Score (right: more specific to French titles; left: to American titles)");
+  // legend of the score: an arrow to each side, in the colour of the country
+  const scoreLegend = svg.append("g").attr("transform", `translate(${width / 2},${height - 8})`).attr("font-weight", "bold");
+  scoreLegend.append("text").attr("text-anchor", "middle").attr("fill", "#333").attr("font-weight", "normal").text("Score");
+  scoreLegend.append("text").attr("x", -28).attr("text-anchor", "end").attr("fill", COLOURS["United States"]).text("← more American");
+  scoreLegend.append("text").attr("x", 28).attr("fill", COLOURS.France).text("more French →");
   const bars = panels.append("g"), words = panels.append("g");
 
   // the same scale for the three classes: bars can be compared from one class to the next

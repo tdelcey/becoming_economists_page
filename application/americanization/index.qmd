@@ -456,9 +456,9 @@ For example, a topic with 2% of the French theses and 1% of the American theses 
 - $F_k = 0.5$: the topic weighs as much in both countries.
 - $F_k = 1$: no American thesis has this topic.
 
-**The classes.** A topic is *mostly French* if its share is at least twice as large in France ($F_k \geq 2/3$), *mostly American* if it is at least twice as large in the United States ($F_k \leq 1/3$), and *shared* in between. But a share is computed from a limited number of theses: with a few theses more or less, a small topic could cross these thresholds. We therefore classify a topic only when we are sure of its side.
+**The classes.** A topic is *mostly French* if its share is at least 1.5 times as large in France ($F_k \geq 0.6$), *mostly American* if it is at least 1.5 times as large in the United States ($F_k \leq 0.4$), and *shared* in between. But a share is computed from a limited number of theses: with a few theses more or less, a small topic could cross these thresholds. We therefore classify a topic only when we are sure of its side.
 
-We compare the two shares by their ratio, $R_k = p_{FR,k} / p_{US,k}$: $R_k = 2$ when the topic weighs twice as much in France, $1$ when it weighs as much in both countries, $1/2$ when it weighs twice as much in the United States. Its logarithm, $r_k = \log R_k$, puts the two countries at the same distance from 0 ($\log 2 = 0.69$, $\log 1/2 = -0.69$), and its standard error has a simple form:
+We compare the two shares by their ratio, $R_k = p_{FR,k} / p_{US,k}$: $R_k = 1.5$ when the topic weighs 1.5 times as much in France, $1$ when it weighs as much in both countries, $1/1.5 = 0.67$ when it weighs 1.5 times as much in the United States. Its logarithm, $r_k = \log R_k$, puts the two countries at the same distance from 0 ($\log 1.5 = 0.41$, $\log 0.67 = -0.41$), and its standard error has a simple form:
 
 $$
 \text{se}_k = \sqrt{\frac{1}{n_{FR,k}} - \frac{1}{N_{FR}} + \frac{1}{n_{US,k}} - \frac{1}{N_{US}}}
@@ -466,12 +466,12 @@ $$
 
 It is large when one of the two counts is small. The 95% interval of the ratio goes from $e^{r_k - 1.96\,\text{se}_k}$ to $e^{r_k + 1.96\,\text{se}_k}$: the ratios compatible with the numbers of theses observed. Then:
 
-- *mostly French*: the whole interval is above 2;
-- *mostly American*: the whole interval is below 1/2;
-- *shared*: the whole interval is between 1/2 and 2;
-- *uncertain*: the interval crosses 2 or 1/2, and the theses are too few to decide.
+- *mostly French*: the whole interval is above 1.5;
+- *mostly American*: the whole interval is below 0.67;
+- *shared*: the whole interval is between 0.67 and 1.5;
+- *uncertain*: the interval crosses 1.5 or 0.67, and the theses are too few to decide.
 
-For example, a topic with 60 French and 58 American theses has $R_k = 3.0$ and an interval from 2.1 to 4.3: it is mostly French. A topic with 600 French and 800 American theses has $R_k = 2.2$, but an interval from 1.95 to 2.4: it is uncertain.
+For example, a topic with 60 French and 58 American theses has $R_k = 3.0$ and an interval from 2.1 to 4.3: it is mostly French. A topic with 300 French and 870 American theses has $R_k = 1.0$ and an interval from 0.87 to 1.13: it is shared. A topic with 40 French and 60 American theses has $R_k = 1.9$, but an interval from 1.3 to 2.9: it is uncertain.
 
 The map also offers the **unweighted share**, $n_{FR,k} / (n_{FR,k} + n_{US,k})$: the share of French theses among the theses of the topic. As there are more American theses, it is lower for most topics.
 :::
@@ -505,26 +505,31 @@ topic_shares <- theses %>%
          ratio_se = sqrt(1 / n_fr - 1 / total_fr + 1 / n_us - 1 / total_us),
          ratio_low = exp(log(France / `United States`) - 1.96 * ratio_se),
          ratio_high = exp(log(France / `United States`) + 1.96 * ratio_se),
-         class = case_when(ratio_low > 2 ~ "Mostly French",
-                           ratio_high < 1/2 ~ "Mostly American",
-                           ratio_low >= 1/2 & ratio_high <= 2 ~ "Shared",
+         class = case_when(ratio_low > 1.5 ~ "Mostly French",
+                           ratio_high < 1/1.5 ~ "Mostly American",
+                           ratio_low >= 1/1.5 & ratio_high <= 1.5 ~ "Shared",
                            TRUE ~ "Uncertain") %>%
            factor(levels = c("Mostly French", "Shared", "Mostly American", "Uncertain")))
 n_class <- count(topic_shares, class) %>% deframe()
 ```
 
-Over the whole period, of the `r n_topics[["fine"]]` fine topics on which we focus, `r n_class[["Mostly French"]]` are surely mostly French (they weigh more than twice as much in France), `r n_class[["Mostly American"]]` are surely mostly American, and `r n_class[["Shared"]]` are surely shared. For the other `r n_class[["Uncertain"]]`, the theses are too few to decide: most of them have few theses in one of the two countries. @fig-top-topics shows the ten largest of each class; **the buttons choose the class**, and hovering a row gives the two shares.
+Over the whole period, of the `r n_topics[["fine"]]` fine topics on which we focus, `r n_class[["Mostly French"]]` are surely mostly French (they weigh at least 1.5 times as much in France), `r n_class[["Mostly American"]]` are surely mostly American, and `r n_class[["Shared"]]` are surely shared. For the other `r n_class[["Uncertain"]]`, the theses are too few to decide: most of them have few theses in one of the two countries. @fig-top-topics shows twenty topics of each class. **The first buttons choose the class, the second the order**: the largest topics, or the most typical of the class, that is those with the highest ratio of shares for the French class, the lowest for the American class, and the closest to 1 for the shared class. Hovering a row gives the numbers of theses and the ratio with its interval.
 
 ```{r}
 #| label: top-topics-data
-# For each class, the ten largest topics, by their share in the country where they weigh most
+# For each class, the topics among the twenty largest (by their share in the country where
+# they weigh most) or the twenty most typical (highest ratio for the French class, lowest for
+# the American class, closest to 1 for the shared class)
 top_topics <- topic_shares %>%
-  mutate(size = pmax(France, `United States`)) %>%
   filter(class != "Uncertain") %>%
-  slice_max(size, n = 10, with_ties = FALSE, by = class) %>%
-  arrange(class, desc(size)) %>%
-  mutate(rank = row_number() - 1, .by = class) %>%
-  select(class, label, rank, France, us = `United States`)
+  mutate(ratio = France / `United States`,
+         typical = case_when(class == "Mostly French" ~ -ratio,
+                             class == "Mostly American" ~ ratio,
+                             TRUE ~ abs(log(ratio))),
+         size_rank = rank(-pmax(France, `United States`), ties.method = "first") - 1,
+         typical_rank = rank(typical, ties.method = "first") - 1, .by = class) %>%
+  filter(size_rank < 20 | typical_rank < 20) %>%
+  select(class, label, France, us = `United States`, n_fr, n_us, ratio, low = ratio_low, high = ratio_high, size_rank, typical_rank)
 ojs_define(top_topics = top_topics)
 ```
 
@@ -535,9 +540,9 @@ import {topicsChart} from "./interactive/topics.js"
 
 ```{ojs}
 //| label: fig-top-topics
-//| fig-cap: "The ten largest topics that are mostly French, shared, and mostly American, 1905-2025"
+//| fig-cap: "Twenty topics of each class, mostly French, shared, and mostly American, 1905-2025: the largest, or the most typical of the class"
 //| echo: false
-topicsChart(d3, transpose(top_topics), {width, alt: "Dot plot of ten topics, with buttons for the three classes. For each topic, a blue dot gives its share among French theses and an orange dot its share among American theses. Mostly French topics include the French economy and Francophone Africa; shared topics include banking, housing and international trade; mostly American topics include education, econometric estimation and labor markets."})
+topicsChart(d3, transpose(top_topics), {width, alt: "Dot plot of twenty topics, with buttons for the three classes and for the order (largest or most typical). For each topic, a blue dot gives its share among French theses and an orange dot its share among American theses. Mostly French topics include the French economy, the Maghreb and Francophone Africa; shared topics include Latin America, health care and agriculture; mostly American topics include education, housing and econometric estimation."})
 ```
 
 ::: {.callout-note collapse="true" icon=false}
@@ -592,7 +597,8 @@ words <- theses %>%
 prior <- words %>% count(word) %>% mutate(alpha = 1000 * n / sum(n)) %>% select(word, alpha)
 
 specific_words <- words %>%
-  filter(label %in% compared_topics$label) %>%
+  # the topics of the figure, and "Banking" for the example of the text
+  filter(label %in% c(compared_topics$label, "Banking")) %>%
   count(label, country, word) %>%
   pivot_wider(names_from = country, values_from = n, values_fill = 0) %>%
   inner_join(prior, by = "word") %>%
@@ -681,11 +687,11 @@ wordsChart(d3, transpose(word_lists), {width, alt: "Nine small bar charts, one p
 
 In the shared topics, three differences come back in several topics:
 
-- **Markets and effects.** American titles speak more often of "markets", "demand" and "effects", on health care, exchange rates or oil and gas: the vocabulary of applied microeconomics. French titles speak of "system", "processes", "dynamics" and "cooperation".
-- **Europe.** It appears among the most specific French words on banking, with "prudential" and "risk", on oil and gas and on China and Taiwan. American titles on banking speak of commercial and savings banks, deposits and lending.
-- **Theory.** "Theoretical" is a French word on exchange rates and on innovation.
+- **Markets and effects.** American titles speak more often of "markets", "demand", "effects" and "evidence", on health care, unemployment, China or Latin America: the vocabulary of applied microeconomics. French titles speak of "system", "assessment", "policies" and "crisis".
+- **The social side.** "Social" is a French word on environmental policy, health care, Latin America and multinational firms.
+- **Europe.** "European" is among the most specific French words on China and Taiwan, and on coal and steel.
 
-**The other two classes show part of the same contrast.** In the topics studied mostly in France, such as energy, climate change or health in developing countries, French titles speak of "development", "inequalities", "sustainable" and "transition", American titles of "demand", "markets", "policy" and "industry". In the topics studied mostly in the United States, such as education, econometrics or trade unions, the American words are those of each subject ("price", "industry", "labor"), but one French word comes back in seven of the nine topics: "development". In all three classes, French titles describe a development more often than American ones.
+**The other two classes show the same contrast.** In the topics studied mostly in France, such as energy, climate change or regional economics, French titles speak of "development", "sustainable", "transition" and "territories", American titles of "markets", "demand", "policy" and "model". In the topics studied mostly in the United States, such as education, labor markets or econometrics, American titles speak of "effects", "outcomes", "markets" and "data", French titles of "system", "social", "inequalities" and "development". In all three classes, American titles more often name a market or a measured effect, French titles a system, a social side or a development.
 
 Some differences come only from the translation or from usage, and say nothing about economics: "currency" for *monnaie*, "external" trade for *commerce extérieur*, or "agri" for *agro-alimentaire*.
 
