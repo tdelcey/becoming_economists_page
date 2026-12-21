@@ -1,5 +1,0 @@
-# Period of the analysis: the years covered by both countries (first and last
-# American lists we have). Change year_max when the American data after 1994
-# arrive, then run 3_bertopic.py and 3b_map_2d.py again and render the post.
-year_min: 1905
-year_max: 1994

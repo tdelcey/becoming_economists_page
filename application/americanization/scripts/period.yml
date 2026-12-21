@@ -1,0 +1,4 @@
+# Period of the analysis: from the first American list to the last complete year.
+# After a change, run the scripts again in order and render the post.
+year_min: 1905
+year_max: 2025

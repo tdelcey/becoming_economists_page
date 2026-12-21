@@ -1,0 +1,282 @@
+level,topic,label,type
+broad,0,"Money, banking and finance",subject
+broad,1,"Firms, markets and innovation",subject
+broad,2,"Agriculture, food and land",subject
+broad,3,Labor and income,subject
+broad,4,"Trade, investment and Asia",subject
+broad,5,"Africa, Maghreb and Middle East",place
+broad,6,Econometrics and economic theory,subject
+broad,7,History of thought and Europe,place
+broad,8,Public finance and politics,subject
+broad,9,"Education, family and gender",subject
+broad,10,"Energy, industry and environment",subject
+broad,11,Health and ageing,subject
+broad,12,"Housing, cities and regions",subject
+broad,13,Transport and defense,subject
+broad,14,Latin America,place
+broad,15,Textile industry,subject
+broad,16,Game theory,subject
+broad,17,Microeconomics (field),field
+broad,18,Macroeconomics (field),field
+broad,19,Industrial organization (field),field
+broad,20,Financial economics (field),field
+broad,21,International economics (field),field
+medium,0,Agriculture and food,subject
+medium,1,Labor markets and unions,subject
+medium,2,"Consumers, prices and marketing",subject
+medium,3,Banking and credit,subject
+medium,4,Health and insurance,subject
+medium,5,Econometrics,subject
+medium,6,Asia and foreign investment,place
+medium,7,Exchange rates and monetary policy,subject
+medium,8,Sub-Saharan Africa,place
+medium,9,"Family, women and children",subject
+medium,10,"Firms, contracts and governance",subject
+medium,11,Latin America and inflation,place
+medium,12,History of economic thought,subject
+medium,13,Asset pricing and stock markets,subject
+medium,14,International trade,subject
+medium,15,Education,subject
+medium,16,France and Europe,place
+medium,17,Oil and the Middle East,place
+medium,18,Housing and property,subject
+medium,19,Government and public goods,subject
+medium,20,Environment and climate,subject
+medium,21,Electricity and energy,subject
+medium,22,Innovation and entrepreneurship,subject
+medium,23,Railroads and transport,subject
+medium,24,"Income, inequality and aid",subject
+medium,25,Cities and regions,subject
+medium,26,"Water, ports and fisheries",subject
+medium,27,Risk and decisions,subject
+medium,28,Taxation,subject
+medium,29,Human capital and capital flows,subject
+medium,30,"Networks, telecommunications and patents",subject
+medium,31,"Crime, law and alcohol",subject
+medium,32,"Eastern Europe, Russia and Turkey",place
+medium,33,Maghreb,place
+medium,34,Retirement and saving,subject
+medium,35,Livestock and dairy,subject
+medium,36,Information,subject
+medium,37,Growth and productivity,subject
+medium,38,Debt,subject
+medium,39,Games and auctions,subject
+medium,40,Migration,subject
+medium,41,Business cycles,subject
+medium,42,"Coal, steel and metals",subject
+medium,43,Air transport and defense,subject
+medium,44,Forests and natural resources,subject
+medium,45,Cotton and textiles,subject
+medium,46,Accounting and financial economics,subject
+medium,47,Development and institutions,subject
+medium,48,Open economies,subject
+medium,49,Financial development,subject
+medium,50,Canada,place
+medium,51,Labor economics (field),field
+medium,52,Macroeconomics (field),field
+medium,53,Applied microeconomics (field),field
+medium,54,Tourism,subject
+medium,55,Microeconomic theory (field),field
+medium,56,Industrial organization (field),field
+medium,57,Sugar,subject
+medium,58,International economics (field),field
+medium,59,Public economics (field),field
+fine,0,Banking,subject
+fine,1,Education,subject
+fine,2,Latin America,place
+fine,3,Housing,subject
+fine,4,French economy,place
+fine,5,International trade,subject
+fine,6,Exchange rates,subject
+fine,7,Health care,subject
+fine,8,Agriculture and farmers,subject
+fine,9,Taxation,subject
+fine,10,Econometric estimation,subject
+fine,11,Francophone Africa,place
+fine,12,Innovation and technology,subject
+fine,13,History of economic thought,subject
+fine,14,Labor markets,subject
+fine,15,Trade unions,subject
+fine,16,Prices and price discrimination,subject
+fine,17,China and Taiwan,place
+fine,18,Migration,subject
+fine,19,Maghreb,place
+fine,20,Children and family,subject
+fine,21,Oil and gas,subject
+fine,22,Stock markets,subject
+fine,23,Retirement and pensions,subject
+fine,24,Electricity and utilities,subject
+fine,25,Russia and Eastern Europe,place
+fine,26,Environmental policy,subject
+fine,27,African agriculture,place
+fine,28,Women and gender,subject
+fine,29,Unemployment,subject
+fine,30,Roads and urban transport,subject
+fine,31,"Coal, steel and metals",subject
+fine,32,Water resources,subject
+fine,33,Energy,subject
+fine,34,Capital and capital flows,subject
+fine,35,Monetary policy,subject
+fine,36,Farms and farm labor,subject
+fine,37,Wages,subject
+fine,38,Production and inventories,subject
+fine,39,Firm organization,subject
+fine,40,Multinational firms and exports,subject
+fine,41,Monopoly and competition,subject
+fine,42,Urban economics,subject
+fine,43,Insurance,subject
+fine,44,Income inequality,subject
+fine,45,Human capital,subject
+fine,46,Credit,subject
+fine,47,Investment decisions,subject
+fine,48,Livestock,subject
+fine,49,Railroads,subject
+fine,50,Consumer behavior,subject
+fine,51,Voting and politics,subject
+fine,52,Local government finance,subject
+fine,53,Egypt and Middle East,place
+fine,54,Cotton and textiles,subject
+fine,55,Mergers and firm growth,subject
+fine,56,Debt,subject
+fine,57,Consumption and saving,subject
+fine,58,Foreign direct investment,subject
+fine,59,Food and nutrition,subject
+fine,60,Information,subject
+fine,61,Regional economics,subject
+fine,62,Asymmetric information,subject
+fine,63,Land use,subject
+fine,64,European integration,place
+fine,65,Grain crops,subject
+fine,66,Religion and colonial history,subject
+fine,67,Interest rates and bonds,subject
+fine,68,Retail trade,subject
+fine,69,Game theory,subject
+fine,70,Latin American agriculture,place
+fine,71,Public spending and fiscal policy,subject
+fine,72,Fertility and child health,subject
+fine,73,Corporate governance,subject
+fine,74,India,place
+fine,75,Defense and conflict,subject
+fine,76,Social choice and interactions,subject
+fine,77,Decision and uncertainty,subject
+fine,78,Business cycles,subject
+fine,79,Dairy,subject
+fine,80,Macroeconomic models and forecasting,subject
+fine,81,Southeast Asia,place
+fine,82,Inflation,subject
+fine,83,Risk,subject
+fine,84,Commodity and futures markets,subject
+fine,85,Telecommunications,subject
+fine,86,Race and discrimination,subject
+fine,87,Cooperatives,subject
+fine,88,Air transport,subject
+fine,89,Networks,subject
+fine,90,French labor market,place
+fine,91,Economic theory and method,subject
+fine,92,Money demand,subject
+fine,93,Econometrics (field),field
+fine,94,Marketing and advertising,subject
+fine,95,Auctions and bargaining,subject
+fine,96,Asset pricing,subject
+fine,97,Entrepreneurship,subject
+fine,98,Automobile industry,subject
+fine,99,Climate change,subject
+fine,100,Health in developing countries,subject
+fine,101,Growth theory,subject
+fine,102,Forests,subject
+fine,103,American states,place
+fine,104,Korea,place
+fine,105,Crime and justice,subject
+fine,106,Property tax,subject
+fine,107,Contract theory,subject
+fine,108,Learning and knowledge,subject
+fine,109,Pharmaceutical industry,subject
+fine,110,Japan,place
+fine,111,Emerging and developing economies,subject
+fine,112,Natural resources,subject
+fine,113,Law and economics,subject
+fine,114,Tourism and recreation,subject
+fine,115,Accounting,subject
+fine,116,Ports and shipping,subject
+fine,117,Macroeconomics (field),field
+fine,118,Vocational training,subject
+fine,119,International monetary system,subject
+fine,120,General equilibrium,subject
+fine,121,Financial economics (field),field
+fine,122,Fisheries,subject
+fine,123,Stabilization and planning,subject
+fine,124,Industrial location,subject
+fine,125,Greece and Italy,place
+fine,126,Fruit and vegetables,subject
+fine,127,Welfare and poverty,subject
+fine,128,Agricultural credit,subject
+fine,129,French agriculture,place
+fine,130,Financial development,subject
+fine,131,Labor economics (field),field
+fine,132,"Syria, Lebanon and Iraq",place
+fine,133,Wine and beer,subject
+fine,134,Open economies,subject
+fine,135,Time series,subject
+fine,136,Canada,place
+fine,137,Education and development,subject
+fine,138,Expectations,subject
+fine,139,Public goods and giving,subject
+fine,140,Balance of payments and sterling,subject
+fine,141,Caribbean,place
+fine,142,Iran,place
+fine,143,Work accidents and safety,subject
+fine,144,Productivity,subject
+fine,145,Development economics (field),field
+fine,146,Intellectual property,subject
+fine,147,Trade and labor,subject
+fine,148,Health economics (field),field
+fine,149,Institutions,subject
+fine,150,Research and science,subject
+fine,151,Applied microeconomics (field),field
+fine,152,"Germany, Austria and Sweden",place
+fine,153,Sugar and biofuels,subject
+fine,154,Foreign aid and South Asia,place
+fine,155,Industrial regulation,subject
+fine,156,Federal Reserve,subject
+fine,157,Tariffs and customs unions,subject
+fine,158,Agriculture in the Maghreb,place
+fine,159,Financial intermediation,subject
+fine,160,Turkey,place
+fine,161,Population and bubbles,subject
+fine,162,"Nigeria, cocoa and coffee",place
+fine,163,Rice,subject
+fine,164,Public policy and privatization,subject
+fine,165,Biodiversity and pests,subject
+fine,166,Behavioral economics,subject
+fine,167,Paper and press,subject
+fine,168,Trade and environment,subject
+fine,169,Health and labor (field),field
+fine,170,Liquidity,subject
+fine,171,International economics (field),field
+fine,172,Decentralization,subject
+fine,173,Film and culture,subject
+fine,174,Madagascar and microfinance,place
+fine,175,Philippines and South Africa,place
+fine,176,Industrial organization (field),field
+fine,177,Antitrust,subject
+fine,178,Tobacco,subject
+fine,179,Financial crises,subject
+fine,180,Corporate finance,subject
+fine,181,Contagion and disease,subject
+fine,182,Incentives,subject
+fine,183,Corruption and tax evasion,subject
+fine,184,Economics of education (field),field
+fine,185,Automation and leasing,subject
+fine,186,Shocks and disasters,subject
+fine,187,Microeconomic theory (field),field
+fine,188,Waste and recycling,subject
+fine,189,Intergenerational mobility,subject
+fine,190,Construction and cement,subject
+fine,191,Macroeconomic policy,subject
+fine,192,Microeconomics (mixed field),field
+fine,193,Macroeconomics and finance (field),field
+fine,194,Matching and heterogeneity,subject
+fine,195,Public economics (field),field
+fine,196,Sports,subject
+fine,197,Household finance,subject
+fine,198,Gold standard,subject
