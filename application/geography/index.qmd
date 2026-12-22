@@ -6,6 +6,8 @@ categories:
 image: "/application/geography/preview.png"
 draft: false # to remove for publication; `quarto preview` shows the drafts
 bibliography: references.bib
+date: 2026-12-18
+date-modified: 2026-12-22
 ---
 
 ```{r}
@@ -98,7 +100,7 @@ reviewers <- juries |> filter(entity_role == "reviewer", year >= 2010)
 located <- reviewers |> filter(!is.na(home))
 ```
 
-In 1947, the French geographer Jean-François Gravier published *Paris et le désert français* ("Paris and the French desert") [@gravierParis1947], which highlighted French centralisation and regional imbalances; the debate on the weight of the capital has never stopped since. What about economists? A thesis is defended somewhere, under the supervision of someone who was trained somewhere, in front of a jury whose members come from other places, and sometimes on a subject which is itself a place. Our database of PhD in economics in France makes it possible to follow these geographies. In its [version 2.0](../../news/french_release_2/), most institutions have a single identifier, and each faculty is linked to its university. This matters, as French universities were split after 1968, and many of them have merged since 2009: in our data, the theses defended in Grenoble are spread over six institutions. Our database thus allows us to follow the theses in economics defended in France since 1899, to associate each thesis with a city and to see how Paris and the regions have changed their relations over time.
+In 1947, the French geographer Jean-François Gravier published *Paris et le désert français* ("Paris and the French desert") [@gravierParis1947], which highlighted French centralisation and regional imbalances; the debate on the weight of the capital has never stopped since. What about economists? A thesis is defended somewhere, under the supervision of someone who was trained somewhere, in front of a jury whose members come from other places, and sometimes on a subject which is itself a place. Our database of PhD in economics in France makes it possible to follow these geographies. Since its [version 2.0](../../news/french_release_2/), most institutions have a single identifier, and each faculty is linked to its university. This matters, as French universities were split after 1968, and many of them have merged since 2009: in our data, the theses defended in Grenoble are spread over six institutions. Our database thus allows us to follow the theses in economics defended in France since 1899, to associate each thesis with a city and to see how Paris and the regions have changed their relations over time.
 
 ::: {.callout-note}
 
@@ -117,6 +119,8 @@ Six results stand out of our exploration of these issues:
 4. **Theses on a French place are written close to it.** When a thesis defended outside Paris names a French place in its title, this place is nearly always near the university, in 1900 as today, whereas Parisian theses write about the whole country. But titles which name a French place have become rare.
 5. **Paris is no longer the more international of the two, except for the language.** Today, the regions have more foreign doctoral students and more theses on foreign countries, above all in Africa. English became a habit in Toulouse and Strasbourg first, but it is now more frequent in Paris.
 6. **Cities have their own specialities, but not regions.** Banking in Limoges, agriculture in Montpellier, development in Clermont-Ferrand: neighbouring cities exchange professors and reviewers, but their theses are not more similar than those of distant cities.
+
+*Updated on 22 December 2026: the figures are computed again with [version 2.1](../../news/changelog/) of the database, which corrects some institutions; the results change very little.*
 
 A word of caution on our results: this is a blog post, not a research article. It is meant to illustrate what the database makes possible. The results below are first explorations. They rest on choices that we explain along the way, and on sources that are incomplete for some periods and places (see the footnotes and the last section). They should be read as leads to be confirmed, not as established facts.
 
@@ -1505,7 +1509,7 @@ We used Claude (Anthropic's AI assistant) to produce the results of this page (t
 
 [^toulouse]: A part of the theses in economics of the Université Toulouse 1 is missing from our sources between about 2004 and 2012. We have `r toulouse_count(2006, 2010)` theses in economics defended in Toulouse in 2006-2010, against `r toulouse_count(1999, 2003)` in 1999-2003. The same gap is in the raw data of theses.fr. It does not affect law and management in the same university, nor the other universities of the city. These theses exist: among 31 economists who declare in the [RePEc Genealogy](https://edirc.repec.org/data/tsetofr.html) a doctorate from Toulouse obtained in 2006-2010, we find only two in theses.fr, both registered at the EHESS, in Paris. The missing theses seem to come mostly from what is now the Toulouse School of Economics. We do not know the cause. The weight of Toulouse is underestimated in these years, and that of Paris slightly overestimated (by two or three percentage points if about twenty theses a year are missing).
 
-[^names]: For instance, the Université de Bourgogne became the Université Bourgogne Europe in 2025, and the Université de Nice became the Université Côte d'Azur. We use the names and the dates of IdRef. Some theses are also attached to a university which did not exist yet: for about 125 theses defended before 1969, mostly in Caen and Dijon, the library catalogue gives the later university (the Université de Bourgogne, founded in 1970, for a thesis defended in Dijon in 1929). The city is right, except for at least three theses, and the figures by city are not affected. We will correct these cases in a later version of the database.
+[^names]: For instance, the Université de Bourgogne became the Université Bourgogne Europe in 2025, and the Université de Nice became the Université Côte d'Azur. We use the names and the dates of IdRef. Some theses were also attached to a university which did not exist yet, because the library catalogue gives the later university (the Université de Bourgogne, founded in 1970, for a thesis defended in Dijon in 1929). Since version 2.1 of the database, they have the institution of their time when it can be found. The theses defended in Caen before 1971 (about 90) keep the present Université de Caen Normandie, as IdRef has no record of the former university. The city was right, except for at least three theses, and the figures by city are not affected.
 
 [^supervisors]: The supervisor is rarely recorded for old theses: we know at least one for `r known_supervisor(1899, 1968)` of the theses defended before 1969, `r known_supervisor(1969, 1974)` in 1969-1974, `r known_supervisor(1975, 1984)` in 1975-1984, and nearly all of them after 1985. In total, more than half of the theses before 1985 have no supervisor in our data. This is why the analysis starts in 1969, and its first period mostly describes the years 1975-1984.
 

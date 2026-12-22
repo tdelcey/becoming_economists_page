@@ -1,5 +1,5 @@
 ---
-title: "French data (version 2.0)"
+title: "French data (version 2.1)"
 author: 
   - name: "Thomas Delcey"
     affiliation: "Université Bourgogne Europe, Laboratoire d'économie de Dijon (LEDi); Centre d'économie de la Sorbonne (CES)"
@@ -21,9 +21,9 @@ execute:
 
 ## Repository 
 
-- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.25288135.svg)](https://doi.org/10.5281/zenodo.25288135)
-- Latest update: 16/12/2026
-- Version: 2.0 (what is new: [release note](../news/french_release_2/); all the changes: [changelog](../news/changelog/))
+- [![](https://zenodo.org/badge/DOI/10.5281/zenodo.25531909.svg)](https://doi.org/10.5281/zenodo.25531909)
+- Latest update: 22/12/2026
+- Version: 2.1, corrections of version 2.0 (what is new: [changelog](../news/changelog/); presentation of version 2.0: [release note](../news/french_release_2/))
 - All versions: [10.5281/zenodo.14541426](https://doi.org/10.5281/zenodo.14541426) (this DOI always points to the latest version)
 
 ## Citation 

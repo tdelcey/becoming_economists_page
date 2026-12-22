@@ -8,7 +8,7 @@
 
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
-<meta name="dcterms.date" content="2026-12-16">
+<meta name="dcterms.date" content="2026-12-22">
 
 <title>Changelog - Becoming Economists Project</title>
 <style>
@@ -173,6 +173,7 @@ ul.task-list li input[type="checkbox"] {
   <ul>
   <li><a href="#french-database" id="toc-french-database" class="nav-link active" data-scroll-target="#french-database">French Database</a>
   <ul class="collapse">
+  <li><a href="#version-2.1-2026-12-22" id="toc-version-2.1-2026-12-22" class="nav-link" data-scroll-target="#version-2.1-2026-12-22">Version 2.1 (2026-12-22)</a></li>
   <li><a href="#version-2.0-2026-12-16" id="toc-version-2.0-2026-12-16" class="nav-link" data-scroll-target="#version-2.0-2026-12-16">Version 2.0 (2026-12-16)</a>
   <ul class="collapse">
   <li><a href="#new-and-removed-theses" id="toc-new-and-removed-theses" class="nav-link" data-scroll-target="#new-and-removed-theses">New and removed theses</a></li>
@@ -185,6 +186,14 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#section-1" id="toc-section-1" class="nav-link" data-scroll-target="#section-1">2025-01-22</a></li>
   <li><a href="#section-2" id="toc-section-2" class="nav-link" data-scroll-target="#section-2">2025-01-21</a></li>
   <li><a href="#section-3" id="toc-section-3" class="nav-link" data-scroll-target="#section-3">2024-12-21</a></li>
+  </ul></li>
+  <li><a href="#us-database" id="toc-us-database" class="nav-link" data-scroll-target="#us-database">US Database</a>
+  <ul class="collapse">
+  <li><a href="#unreleased" id="toc-unreleased" class="nav-link" data-scroll-target="#unreleased">Unreleased</a></li>
+  </ul></li>
+  <li><a href="#belgian-database" id="toc-belgian-database" class="nav-link" data-scroll-target="#belgian-database">Belgian Database</a>
+  <ul class="collapse">
+  <li><a href="#unreleased-1" id="toc-unreleased-1" class="nav-link" data-scroll-target="#unreleased-1">Unreleased</a></li>
   </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
@@ -226,7 +235,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 16, 2026</p>
+      <p class="date">December 22, 2026</p>
     </div>
   </div>
   
@@ -240,12 +249,12 @@ ul.task-list li input[type="checkbox"] {
 
 <!--
 Single source: this file lives in the private repository (news.qmd)
-and is copied to the website (as news/changelog/index.qmd) by publish_website.R and to the public repository
-by publish_public.R. Edit it only there.
+and is copied to the website (as news/changelog/index.qmd) by pipeline/publish_website.R and to the public repository
+by pipeline/publish_public.R. Edit it only there.
 
 How to use it: every change in the scripts that modifies the published data goes
 under "Unreleased" of the database concerned, in the same commit as the change
-(the report of FR/R/run_pipeline.R in FR/pipeline_log/ lists what changed). When
+(the report of update_database() in <COUNTRY>/pipeline_log/ lists what changed). When
 a new version is uploaded to Zenodo, rename "Unreleased" as
 "Version X.Y (YYYY-MM-DD)" with the DOI of the version, and open a new
 "Unreleased" section.
@@ -253,6 +262,25 @@ a new version is uploaded to Zenodo, rename "Unreleased" as
 <section id="french-database" class="level1">
 <h1>French Database</h1>
 <p>All versions: <a href="https://doi.org/10.5281/zenodo.14541426">10.5281/zenodo.14541426</a> (this DOI always points to the latest version).</p>
+<section id="version-2.1-2026-12-22" class="level2">
+<h2 class="anchored" data-anchor-id="version-2.1-2026-12-22">Version 2.1 (2026-12-22)</h2>
+<p><a href="https://doi.org/10.5281/zenodo.25531909">10.5281/zenodo.25531909</a></p>
+<p>This version corrects version 2.0, with the same tables. It contains 24,543 records (24,535 in version 2.0), for 23,824 theses without counting the duplicates. The changes come from new rules and from about 200 cases read one by one, by one of the authors or by Claude Sonnet (persons with the same name, names of institutions, theses without university, years); all the decisions are published in the folder <code>disambiguation/</code>.</p>
+<ul>
+<li><strong>Years of defence found elsewhere.</strong> 30 Sudoc records give no year of defence. When one of us found the year in another source (another catalogue record, the note of the record), it is now given to the record (5 records), and kept as a row of the new decision file <code>disambiguation/thesis_years.csv</code>, with its evidence: it is the trace that the year was added. <code>year_defence</code> stays empty for the other 25. The year of another record of the same thesis is not copied, as each record keeps the year it prints.</li>
+<li><strong>University of every thesis.</strong> <code>university_name</code> and <code>university_id</code> of <code>thesis_metadata</code> are now filled for every thesis whose institution is identified, and no longer only for the faculties and research centres: when the institution is itself a university or a school, it is repeated there. Use <code>university_name</code> to count the theses by university. The records whose institution is missing or ambiguous (“Paris” after 1970) are decided one by one in a new file of decisions, <code>disambiguation/institution_entries.csv</code>: 18 received their university, from another record, a note of the record or the list of theses of Paris 1. <code>university_name</code> remains empty for 12 records. In <code>thesis_institution</code>, <code>university_id</code> remains empty when the institution is not part of a university.</li>
+<li><strong>Institutions that did not exist yet.</strong> 193 theses were attached to an institution created after their defence, because Sudoc or theses.fr gives its identifier: theses defended in Dijon before 1970 under the “Université de Bourgogne (1970-2024)”, or in Grenoble before 1990 under the “Université Pierre Mendès France (1990-2015)”. They now have the institution of their time, read in the thesis note of the Sudoc record (114) or given by IdRef as the only predecessor (79). The identifier of the source is in <code>original_id</code> in <code>thesis_edge_complete_data</code>. The theses of Caen before 1971 keep the present university, as IdRef has no earlier record.</li>
+<li><strong>Apostrophes.</strong> Spaces beside an apostrophe (“L’ évaluation”), apostrophes replaced by another sign (“l?importance”) and HTML codes (“R&amp;D”) are corrected in 162 titles and 235 abstracts.</li>
+<li><strong>Status of the thesis.</strong> The new column <code>thesis_status</code> of <code>thesis_metadata</code> is always <code>defended</code> for France. It makes the table the same as in the US database, where some theses are only known to be in preparation (<code>unknown</code>).</li>
+<li><strong>Decisions, one file per task.</strong> The decisions taken by hand or by a language model are now in the folder <code>disambiguation/</code>, one file per task: <code>thesis_selection.csv</code> (the labels of the law theses, until now <code>law_theses_labels.csv</code>), <code>record_corrections.csv</code>, <code>thesis_texts.csv</code>, <code>thesis_duplicates.csv</code>, <code>institution_names.csv</code>, <code>institution_duplicates.csv</code>, <code>institution_links.csv</code> and <code>individual_homonyms.csv</code>. Each row gives who decided (<code>method</code>: <code>manual</code> or <code>model</code>), the reason (<code>method_detail</code>) and the date. They replace <code>law_theses_labels.csv</code>, <code>manual_checks.csv</code> and <code>manual_decisions.csv</code>. The earlier states of these files are in <code>disambiguation/past_decisions/</code>.</li>
+<li><strong>Reason of a decision in the tables.</strong> In <code>thesis_edge_complete_data</code> and <code>entity_link</code>, <code>method_detail</code> of a row changed by a decision (<code>manual</code> or <code>model</code>) now gives the reason of this decision, copied from its file.</li>
+<li><strong>Theses defended abroad.</strong> The rule that leaves out the Sudoc theses defended abroad only now reads first the country of the IdRef record of the institution of defence (the French universities of Algiers, Tunis, Dakar and Antananarivo count as French until the independence), then the whole mention of thesis, discipline included, where a foreign place or a university named in another language (“University of Illinois”, “Universität”) marks a foreign thesis. Two theses defended abroad are removed: at the University of Illinois (1922) and in Geneva (1954).</li>
+<li><strong>Abbreviated disciplines.</strong> 10 theses of 1986–1994 in theses.fr were missing, because their discipline is abbreviated or misprinted (“Sci. écon.”, “Econ. int.”, “Econonomie du développement”). They are added.</li>
+<li><strong>Authors who were not born yet.</strong> Sudoc sometimes gives the author the identifier of a namesake, or of a relative, born after the defence. When another record of the same thesis names the right author, this one is now used: two theses, among them “L’assurance des crédits” (1926), attributed to Gérard de Bernis (born in 1928) and defended by Jacques Destanne de Bernis. The other authors whose date of birth is not possible are left as in the source.</li>
+<li><strong>Supervisors named with initials.</strong> A supervisor written with initials in Sudoc (“Pierre-Y. Henin”, “J-P Daloz”) had a temporary identifier of their own, so that Pierre-Yves Hénin appeared as six persons. When a single person of the database with an IdRef identifier has this surname and a compatible first name, and both supervise theses of the same university at most three years apart, the pair is decided one by one in <code>disambiguation/individual_homonyms.csv</code>. So are two other kinds of pairs: a supervisor whose full name is borne by several persons in IdRef (“Pierre Maillet”), but by a single supervisor of the database who supervises in the same university at most three years apart; and an author whose namesake in the database has no thesis of their own and supervises theses 1 to 30 years later, which may be their own thesis. In all, 102 persons received the identifier of a namesake in this way.</li>
+<li><strong>Scripts numbered.</strong> The steps of the French pipeline are numbered in the order they run (<code>1_selecting_law_theses.R</code> … <code>17_comparing_versions.R</code>), as in the US database. The rules cited in <code>method_detail</code> follow: “cleaning_institutions: names known by IdRef” becomes “6_cleaning_institutions: names known by IdRef”.</li>
+</ul>
+</section>
 <section id="version-2.0-2026-12-16" class="level2">
 <h2 class="anchored" data-anchor-id="version-2.0-2026-12-16">Version 2.0 (2026-12-16)</h2>
 <p><a href="https://doi.org/10.5281/zenodo.25288135">10.5281/zenodo.25288135</a></p>
@@ -352,6 +380,41 @@ a new version is uploaded to Zenodo, rename "Unreleased" as
 <p><a href="https://doi.org/10.5281/zenodo.14541427">10.5281/zenodo.14541427</a></p>
 <ul>
 <li>First version deposited on Zenodo.</li>
+</ul>
+</section>
+</section>
+<section id="us-database" class="level1">
+<h1>US Database</h1>
+<p>Not yet deposited on Zenodo.</p>
+<section id="unreleased" class="level2">
+<h2 class="anchored" data-anchor-id="unreleased">Unreleased</h2>
+<p>First version, in preparation. It gives the doctoral dissertations in economics listed by the American Economic Association from 1905 to 1994: about 54,000 entries printed, for about 37,500 theses.</p>
+<ul>
+<li><strong>Source.</strong> Each year, the <em>American Economic Review</em> (then the <em>Journal of Economic Literature</em>) printed the list of the doctoral dissertations in economics in preparation and completed in American universities (and some Canadian ones). The pages of the lists of 1905-1994 were read on the PDF by a language model (Claude), with written instructions, and give one row per entry in <code>us_list_entry</code>. The values are those printed; the entries read with doubt are flagged.</li>
+<li><strong>Tables.</strong> As for France: <code>thesis_metadata</code> (one row per thesis: title, year, status, university, field), <code>thesis_text</code> (all the titles printed for a thesis, with their language), <code>thesis_edge</code> (thesis ↔︎ author and university), <code>thesis_edge_complete_data</code> (the same links, with the names as printed and how each identifier was obtained, in <code>method</code> and <code>method_detail</code>: <code>none</code>, <code>rule</code>, <code>model</code> or <code>manual</code>), <code>thesis_individual</code>, <code>thesis_institution</code> (one row per university, the names printed in many ways being grouped) and <code>entity_link</code> (the former identifiers of the individuals and universities). Two tables are specific to the US lists: <code>us_list_entry</code> (one row per entry printed, <code>entry_id</code>, with its thesis: the list, page and section, its status in this list (<code>entry_status</code>) and the entry as printed) and <code>us_prior_degree</code> (the degrees held by the author before the doctorate, printed in the lists of 1905-1911).</li>
+<li><strong>Gender.</strong> The lists do not give the gender of the authors. As for France, <code>gender_expanded</code> in <code>thesis_individual</code> gives it from the first name, with the first names given at birth in the United States (Social Security Administration). The authors printed with initials only have no gender.</li>
+<li><strong>One row per thesis.</strong> A thesis is printed in the lists every year, in preparation and then completed, often under another title. <code>thesis_metadata</code> has one row per thesis, with the values of the last entry printed as finished (or of the last entry if none is); the entries of a thesis stay one by one in <code>us_list_entry</code>, with the same <code>thesis_id</code>. A broad rule gathers the entries that may be the same thesis; only identical entries are grouped by a rule, the other groups are split by the disambiguation (below). A student printed at two universities has two theses, unless one of the authors decided that the student moved with the thesis.</li>
+<li><strong>Status of the thesis.</strong> <code>thesis_status</code> is <code>defended</code> when a list prints the thesis as conferred, accepted or completed, and <code>unknown</code> when it is only printed in preparation: keep the lines where it is <code>defended</code> to leave these out.</li>
+<li><strong>Disambiguation.</strong> The scripts decide alone only with five written rules (the same university name up to case and punctuation; identical entries of one thesis; the earliest year when the entries of one thesis give different years; the year of the list for a degree conferred without year; one author for the entries of one thesis). Every other case (the university of a printed name, an ambiguous university, a doubtful year, a group of candidate entries, the theses of one student who changed topic or university, an entry flagged after the structuring of the PDF) is decided by Claude (<code>method</code> <code>model</code>) and read again by hand (<code>manual</code>). The decisions are published with the database, one file per task (<code>disambiguation/</code>: <code>record_corrections.csv</code>, <code>institution_names.csv</code>, <code>institution_entries.csv</code>, <code>thesis_years.csv</code>, <code>thesis_duplicates.csv</code>, <code>individual_duplicates.csv</code>), with the reason of each decision (<code>method_detail</code>), repeated in the rows of <code>thesis_edge_complete_data</code> and <code>entity_link</code> that it changes.</li>
+<li><strong>Stable identifiers.</strong> The identifier of a thesis is built from the place of its entry in the PDF (year of the list, page, rank on the page): it does not change when the lists are cleaned again.</li>
+</ul>
+</section>
+</section>
+<section id="belgian-database" class="level1">
+<h1>Belgian Database</h1>
+<p>Not yet deposited on Zenodo.</p>
+<section id="unreleased-1" class="level2">
+<h2 class="anchored" data-anchor-id="unreleased-1">Unreleased</h2>
+<p>First version, in preparation (to be renamed “Version 1.0 (date)” with its DOI at the upload). It gives the doctoral theses in economics defended in Belgium, collected in the repositories of the universities: 3,819 records, 3,653 theses once duplicates are grouped, defended from 1895 to 2026 (most since 1990), with 6,525 persons (production run of 2026-12-19).</p>
+<ul>
+<li><strong>Sources.</strong> Belgium has no national register of theses. The records come from nine repositories: DIAL (UCLouvain, with Saint-Louis and the former FUCaM), DI-fusion (ULB), ORBi (ULiège and UMONS), UNamur, Lirias (KU Leuven), Biblio (UGent), IRUA (UAntwerpen) and VUB (Faculty of Economic and Social Sciences and Solvay Business School only). Saint-Louis theses reach DIAL only from about 2010: the economics theses missing from it (4 of 9, 2000–2017) come from the faculty’s own list of its doctors (source <code>usl</code>, archived page of 2022). The French-speaking records are matched with Periscops, the census of the Fédération Wallonie-Bruxelles. The theses of UHasselt are still missing. Only the theses awarded in Belgium are kept, joint doctorates included. Repositories cover the recent decades well and the older theses unevenly.</li>
+<li><strong>Selection.</strong> The repositories hold theses of every discipline, often without a usable field. <code>thesis_metadata</code> is a large net: a language model trained on labelled theses ranks every record, and those with a score of at least 0.002 are kept; about two in three are in economics. The table <code>thesis_selection</code> gives the score and what the faculty, the vocabulary and the supervisor say, to choose a stricter definition.</li>
+<li><strong>Duplicates.</strong> Records of the same thesis are grouped by rules on the titles, as for France. Two records of the same author defended at most one year apart are always decided one by one (<code>thesis_duplicates</code>), whatever their titles: the same thesis under two titles, or a secondary thesis.</li>
+<li><strong>Tables.</strong> As for France (<code>thesis_status</code> included, always <code>defended</code>), with two more: <code>thesis_selection</code>, and <code>thesis_classification</code> (faculty, department, degree, subject codes and keywords, as written in the repository).</li>
+<li><strong>Joint doctorates.</strong> <code>institution_thesis_name</code> and <code>university_name</code> give the university of defence; the partner universities are in two columns specific to Belgium, <code>institution_cotutelle_name</code> and <code>institution_cotutelle_id</code> (several separated by ” | “), and in <code>thesis_edge</code> with the role <code>institution_cotutelle</code>. When two repositories hold the same thesis under two universities, many records do not say who awarded the doctorate, and only have the university of their repository. A university is then kept if a record prints it, or if a supervisor of the thesis supervises other theses in its repository: both are given when both meet this rule, and only one when the other does not.</li>
+<li><strong>Persons.</strong> Most persons have no identifier in the repositories. The mentions of one name are grouped when the dates fit one career and the theses share a university, a colleague or the discipline; the other persons with the same name share a <code>homonym_group</code> until it is decided whether they are one person. The author of a thesis held by two repositories is one person, even when the name is written differently. Two persons whose names differ by one or two letters at the same university (“Robert Kollman”, “Robert Kollmann”) are decided one by one (<code>individual_names</code>). The gender of a few Italian first names of men, given to women in France (Daniele, Michele, Simone…), is left empty.</li>
+<li><strong>Links with the French theses.</strong> A Belgian person who appears in the French database (as author, supervisor or jury member) gets the IdRef identifier of that record: by a rule when IdRef gives Belgium as country and only one record has the name, otherwise by a decision (<code>individual_links</code>).</li>
+<li><strong>Disambiguation.</strong> What no written rule decides is a decision, published in <code>disambiguation/</code>, one file per task (<code>record_corrections.csv</code>, <code>thesis_years.csv</code>, <code>thesis_duplicates.csv</code>, <code>thesis_selection.csv</code>, <code>institution_names.csv</code>, <code>institution_entries.csv</code> (theses whose university is unknown or doubtful), <code>individual_names.csv</code>, <code>individual_homonyms.csv</code>, <code>individual_links.csv</code>), with who decided (<code>method</code>: <code>manual</code> or <code>model</code>), the reason (<code>method_detail</code>) and the date. The decisions of the model were taken by two independent readings and only the answers on which both agreed are kept.</li>
 </ul>
 
 
