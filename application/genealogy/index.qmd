@@ -4,6 +4,9 @@ description: "A tool to explore the families of French thesis supervisors in eco
 categories:
   - French data
 draft: true
+# Draft: online at its address only; noindex asks search engines not to index it (remove both at publication)
+include-in-header:
+  text: '<meta name="robots" content="noindex">'
 image: "/application/genealogy/preview.png"
 ---
 
@@ -14,11 +17,11 @@ Many supervisors of Ph.D. theses in economics were themselves the students of a 
 
 [Open the genealogy of supervisors](../../genealogy/index.html){.btn .btn-primary target="_blank"}
 
-A person appears in the tool if they supervised at least one thesis: 4,408 supervisors. The tool has three views, which we present with the family of Hubert Brochier, the largest one in the current data.
+A person appears in the tool if they supervised at least one thesis: 4,320 supervisors. The tool has three views, which we present with the family of Hubert Brochier, the largest one in the current data.
 
 ### All the families
 
-![Families with 40 theses or more. Time runs from the centre to the edge.](preview.png){#fig-circle fig-alt="Circular chart of 110 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women."}
+![Families with 40 theses or more. Time runs from the centre to the edge.](preview.png){#fig-circle fig-alt="Circular chart of 112 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women."}
 
 The tool opens on a circle. Each sector is a family, named after its founder: the first supervisor we know. Each point is a supervisor, placed at the year of their own thesis. Its colour gives the gender, and its size the number of theses supervised. By default, only families whose members supervised 40 theses or more are shown; a menu changes this threshold. Some families have a single supervisor: Jacques Austruy supervised 46 theses, but none of his students supervised in turn, as far as we know. Scroll to zoom in and read the names.
 
