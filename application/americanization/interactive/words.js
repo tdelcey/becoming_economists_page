@@ -1,9 +1,9 @@
 // Figure of the words specific to each country inside nine topics (index.qmd): the score
-// (log-odds ratio) of the 7 most French and the 7 most American words of each topic. Buttons
-// choose the class of topics (mostly French, shared, mostly American); when it changes, the
+// (log-odds ratio) of the 7 most French and the 7 most US words of each topic. Buttons
+// choose the class of topics (mostly French, shared, mostly US); when it changes, the
 // bars and the words move to their new place.
 // rows: {class, label, side ("France" or "United States"), word, value, n_fr, n_us};
-// American values are negative: their bars point to the left.
+// US values are negative: their bars point to the left.
 
 const COLOURS = { France: "#0072B2", "United States": "#D55E00" };
 const CLASSES = [["Shared", "Shared topics"]]; // with several classes, buttons choose the class
@@ -24,7 +24,7 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px");
   const legend = root.append("div").style("color", "#444").style("margin-bottom", "4px");
   const svg = root.append("svg").attr("width", width).attr("height", height)
-    .attr("role", "img").attr("aria-label", alt ?? "Bar charts of the words most specific to French and American titles in nine topics of a class");
+    .attr("role", "img").attr("aria-label", alt ?? "Bar charts of the words most specific to French and US titles in nine topics of a class");
   const tip = root.append("div").style("position", "absolute").style("pointer-events", "none").style("background", "#fff")
     .style("border", "1px solid #ccc").style("border-radius", "4px").style("padding", "4px 8px").style("opacity", 0);
   root.style("position", "relative");
@@ -38,8 +38,8 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
   // legend of the score: an arrow to each side, in the colour of the country
   const scoreLegend = svg.append("g").attr("transform", `translate(${width / 2},${height - 8})`).attr("font-weight", "bold");
   scoreLegend.append("text").attr("text-anchor", "middle").attr("fill", "#333").attr("font-weight", "normal").text("Score");
-  scoreLegend.append("text").attr("x", -28).attr("text-anchor", "end").attr("fill", COLOURS["United States"]).text("← more American");
-  scoreLegend.append("text").attr("x", 28).attr("fill", COLOURS.France).text("more French →");
+  scoreLegend.append("text").attr("x", -28).attr("text-anchor", "end").attr("fill", COLOURS["United States"]).text("← US titles");
+  scoreLegend.append("text").attr("x", 28).attr("fill", COLOURS.France).text("French titles →");
   const bars = panels.append("g"), words = panels.append("g");
 
   // the same scale for the three classes: bars can be compared from one class to the next
@@ -68,7 +68,7 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
         .attr("y", (d) => position.get(d) + 2).attr("height", rowHeight - 4).attr("fill", (d) => COLOURS[d.side])
         .on("mousemove", (event, d) => {
           const [mx, my] = d3.pointer(event, root.node());
-          tip.html(`<strong>${d.word}</strong>: ${d.n_fr} times in French titles, ${d.n_us} in American titles`)
+          tip.html(`<strong>${d.word}</strong>: ${d.n_fr} times in French titles, ${d.n_us} in US titles`)
             .style("left", `${mx + 12}px`).style("top", `${my + 12}px`).style("opacity", 1);
         })
         .on("mouseleave", () => tip.style("opacity", 0)),
@@ -90,7 +90,7 @@ export function wordsChart(d3, rows, { width = 900, alt } = {}) {
   }
   zero.attr("x1", x(0)).attr("x2", x(0));
   axes.call(d3.axisBottom(x).ticks(4).tickSizeOuter(0).tickFormat((d) => Math.abs(d)));
-  legend.text("Blue: words more frequent in French titles; orange: in American titles. Hover a bar to see the counts.");
+  legend.text("Blue: words more frequent in French titles; orange: in US titles. Hover a bar to see the counts.");
   buttons.on("click", (event, d) => { if (d[0] !== state.cls) { state.cls = d[0]; tip.style("opacity", 0); draw(true); } });
   draw(false);
   return root.node();

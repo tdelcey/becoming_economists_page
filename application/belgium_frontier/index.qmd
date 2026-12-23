@@ -1,0 +1,551 @@
+---
+title: "Where does economics end? Belgian Ph.D. theses and the frontier of a discipline"
+description: "To collect the theses in economics of a country, one must first decide what a thesis in economics is. The Belgian database keeps a wide net and lets its users draw the line. What changes in the history of the discipline when the line moves? We compare several definitions of economics, and use a topic model to see what lies on the border."
+categories:
+  - Belgian data
+draft: true
+# Draft: online at its address only; noindex asks search engines not to index it (remove both at publication)
+include-in-header:
+  text: '<meta name="robots" content="noindex">'
+image: "/application/belgium_frontier/preview.png"
+bibliography: references.bib
+execute:
+  echo: false
+resources:
+  - interactive/frontier.js
+---
+
+```{=html}
+<style>
+/* "In short" gives the main results: same text size as the body of the page (callouts are smaller by default) */
+.in-short.callout .callout-body, .in-short.callout > .callout-header { font-size: var(--bs-body-font-size, 1.1rem) !important; }
+</style>
+```
+
+```{r}
+#| label: setup
+#| include: false
+
+# Tables built by the scripts of the folder scripts/, to rerun after each version of the database
+source(here::here("paths_and_packages.R"))
+source(here("application", "belgium_frontier", "functions.R"))
+theme_set(theme_frontier())
+
+theses <- read_corpus()
+definitions <- by_definition(theses)
+records <- read_parquet(here(website_data_path, "all_records.parquet"))
+
+n_net <- nrow(theses)
+all_three <- sum(theses$core & theses$no_rule & theses$in_faculty)
+size <- count(definitions, definition) %>% deframe()
+share_of <- function(data, condition) pct(mean(pull(mutate(data, v = {{ condition }}), v), na.rm = TRUE))
+
+# Topics (sections 3 and 4) ----
+topic_labels <- read_csv(here(post_path, "topic_labels.csv"), show_col_types = FALSE)
+theses <- theses %>%
+  left_join(read_parquet(here(website_data_path, "doc_topic.parquet")), by = "thesis_id") %>%
+  left_join(topic_labels, by = c("medium" = "topic")) %>%
+  left_join(select(read_parquet(here(website_data_path, "topic_titles.parquet")), thesis_id, translated, topic_title), by = "thesis_id") %>%
+  left_join(read_parquet(here(website_data_path, "map_2d.parquet")), by = "thesis_id")
+n_topics <- nrow(topic_labels)
+topic_ari <- read_parquet(here(website_data_path, "stability.parquet")) %>% filter(level == "medium", seed > 1) %>% pull(ari) %>% mean()
+topics <- theses %>%
+  summarise(n = n(), core = mean(core), no_rule = mean(no_rule), faculty = mean(known_faculty(faculty), na.rm = TRUE), .by = label)
+topics_in <- topics %>% filter(core >= 0.8) %>% arrange(desc(core)) %>% pull(label)
+topic_value <- \(the_label, column) topics[[column]][topics$label == the_label]
+format_score <- \(x) case_when(x >= 0.995 ~ "> 0.99", x < 0.01 ~ "< 0.01", TRUE ~ formatC(x, digits = 2, format = "f"))
+
+# Checks of scripts/7_robustness.R
+robustness <- read_parquet(here(website_data_path, "robustness.parquet"))
+check_value <- \(the_check, the_criterion, column) robustness[[column]][robustness$check == the_check & robustness$criterion == the_criterion]
+prediction <- read_parquet(here(website_data_path, "prediction.parquet")) %>% deframe()
+
+# Share of each topic in each period, by definition
+topic_time <- by_definition(filter(theses, !is.na(era))) %>%
+  count(definition, era, label) %>% complete(definition, era, label, fill = list(n = 0)) %>%
+  # shares computed on fewer than 100 theses jump at random: left out (faculties before 2000)
+  mutate(share = n / sum(n), total = sum(n), .by = c(definition, era)) %>% filter(total >= 100)
+most_different <- topic_time %>% summarise(gap = diff(range(share)), .by = c(label, era)) %>%
+  summarise(gap = mean(gap), .by = label) %>% slice_max(gap, n = 8) %>% pull(label)
+time_value <- \(the_label, the_definition, the_era) topic_time %>%
+  filter(label == the_label, definition == the_definition, era == the_era) %>% pull(share) %>% pct()
+# Change of the topics between the theses before 2000 and those since 2013: correlation with the wide net
+change_cor <- by_definition(filter(theses, year < 2000 | year >= 2013)) %>%
+  count(definition, late = year >= 2013, label) %>% complete(definition, late, label, fill = list(n = 0)) %>%
+  mutate(share = n / sum(n), .by = c(definition, late)) %>%
+  summarise(change = share[late] - share[!late], .by = c(definition, label)) %>%
+  pivot_wider(names_from = definition, values_from = change) %>% select(-label) %>% cor() %>% .["Wide net", ]
+
+# Words (scripts/6_words.R)
+border_words <- read_parquet(here(website_data_path, "border_words.parquet"))
+common_words <- read_parquet(here(website_data_path, "period_words.parquet")) %>% filter(rank <= 20) %>%
+  count(era, term) %>% summarise(common = sum(n == 2), .by = era)
+```
+
+What is a thesis in economics? For most historical questions, we can leave the answer vague. To build a database, we cannot: each thesis is in or out. The answer also cannot be neutral, because the frontier of a discipline is itself an object of dispute. Who counts as a member, and what counts as a contribution, is part of what scientists fight about [@gierynBoundaryWork1983]. Those who measure a field know the problem well: they have to draw "impossible boundaries" [@lietzDrawing2020; see also @zittBibliometric2019].
+
+The [Belgian database](../../documentation/belgium/), whose [first version](../../news/belgian_release/) has just been released, makes this problem visible. It does not contain "the Belgian theses in economics". It contains a **wide net** of `r comma(n_net)` theses, some of which are clearly not in economics, with the information needed to choose one's own definition. This post asks what this choice changes. If we move the frontier, do we tell another history of economics in Belgium?
+
+We proceed in three steps:
+
+1. **The definitions.** Which theses does each rule keep, and do the rules agree?
+2. **The history.** Do the number of theses, the universities or the authors look different with another definition?
+3. **The topics.** We let a topic model group the theses of the whole net, without telling it what economics is, and then look at where the frontier passes: *between* the topics, or *through* them?
+
+::: {.callout-tip .in-short icon=false}
+## In short
+
+- **The definitions agree on a core and disagree on a wide border.** `r comma(all_three)` theses out of `r comma(n_net)` meet all our definitions of economics; for most of the others, the answer depends on the clue one trusts.
+- **The number of theses over time has the same shape with every definition**, but the place of the universities, the language, the format and the share of women do not.
+- **The frontier does not pass between the topics; it runs through them.** `r pct(check_value("Main topics", "core", "mixed"))` of the theses are in topics that belong partly to economics and partly to its neighbours. In all our checks, most theses are in such topics.
+- **Some stories depend on the definition**. History before 1900 declines in the wide net; if economics is defined by its faculties and its words, it was hardly ever there.
+- **For research on a discipline**, we suggest keeping the frontier vague for as long as possible, and to treat it as a result.
+:::
+
+## 1. Several ways to draw the line
+
+### Why there is no list to start from
+
+In France, theses.fr records a discipline for each thesis. Belgium has no national register, and its university repositories say very different things: KU Leuven gives neither discipline nor faculty, Ghent has a single category for "Business and Economics", and in Louvain one faculty gathers economics, political and social sciences. The [documentation](../../documentation/belgium/#sec-selection) explains in detail how we dealt with it. In short, each thesis of the database comes with:
+
+- **a score of economics**, between 0 and 1. A language model was trained on labelled theses to recognise economics from the title, keywords and abstract. It is not a probability: it ranks the theses from the least to the most typical of economics;
+- **three simple rules**, which do not use the score: what the *faculty*, department or degree says; whether the text has enough *words* of economics; whether the *supervisor* usually supervises theses in economics.
+
+From these, we compare four definitions:
+
+```{r}
+#| label: tbl-definitions
+#| tbl-cap: "Four definitions of economics"
+tibble(
+  Definition = definition_levels,
+  `What it keeps` = c("every thesis of the database: a score of at least 0.002, or a label given after reading the title",
+                      "the theses most typical of economics according to the model",
+                      "the theses that none of the three rules contradicts, whatever their score",
+                      "the theses of a faculty, department or degree in economics, or in economics and management"),
+  `What it says economics is` = c("everything that could be economics", "a way of writing about a subject", "an agreement between the available clues",
+                                  "an institution"),
+  Theses = comma(as.integer(size[definition_levels]))
+) %>% knitr::kable(align = "lllr")
+```
+
+### What lies outside the net
+
+The net itself has an edge, and something lies beyond it. We scored the `r comma(nrow(records))` records of doctoral theses, in all disciplines, that we collected in the repositories[^records]. @fig-outside puts them in order of their score and shows which faculties they come from.
+
+[^records]: Here we count records and not theses: a thesis held by two repositories is counted twice. Outside the net, the duplicates were not identified. These records are not published with the database; this figure is the only one of the post that cannot be reproduced from the published files.
+
+```{r}
+#| label: fig-outside
+#| fig-cap: "Faculty, department or degree of all the Belgian doctoral theses collected, by score of economics. Numbers above the bars: records in each class. The shares are computed on the records whose faculty is known (KU Leuven gives none)"
+#| fig-alt: "Stacked bars for eight classes of the score, from less than 0.0001 to 0.9 and more. The share of records from faculties of economics rises gradually from about 1% to 60%, without a break at the edge of the net."
+#| fig-width: 10
+#| fig-height: 5.2
+breaks <- c(-Inf, 1e-4, 5e-4, .002, .01, .1, .5, .9, Inf)
+break_labels <- c("< 0.0001", "0.0001–\n0.0005", "0.0005–\n0.002", "0.002–\n0.01", "0.01–\n0.1", "0.1–\n0.5", "0.5–\n0.9", "≥ 0.9")
+units <- c("Economics", "Economics and management", "Economics with social sciences", "Management or a field close to economics", "Another field")
+by_score <- records %>%
+  mutate(bin = cut(score, breaks, labels = break_labels, right = FALSE),
+         unit = recode_values(rule_unit, "economics" ~ units[1], "economics_management" ~ units[2], "mixed_faculty" ~ units[3],
+                              c("management", "near") ~ units[4], "other" ~ units[5]))
+unit_shares <- by_score %>% filter(!is.na(unit)) %>% count(bin, unit) %>% mutate(share = n / sum(n), .by = bin)
+economics_share <- unit_shares %>% filter(unit %in% units[1:2]) %>% summarise(share = sum(share), .by = bin) %>% deframe()
+
+ggplot(mutate(unit_shares, unit = factor(unit, rev(units))), aes(bin, share, fill = unit)) +
+  geom_col(width = 0.85) +
+  geom_text(data = count(by_score, bin), aes(bin, 1.04, label = comma(n)), inherit.aes = FALSE, size = 3.8) +
+  geom_vline(xintercept = 3.5, linetype = "22") +
+  annotate("text", x = 3.42, y = 1.13, label = "← outside the net", hjust = 1, size = 4) +
+  annotate("text", x = 3.58, y = 1.13, label = "wide net →", hjust = 0, size = 4) +
+  scale_y_continuous(labels = percent, breaks = seq(0, 1, .25), expand = expansion(mult = c(0, .02))) +
+  scale_fill_manual(values = setNames(c("#08519C", "#4292C6", "#9ECAE1", "#FDD0A2", "grey85"), units), breaks = units, name = NULL) +
+  guides(fill = guide_legend(nrow = 2)) +
+  labs(x = "Score of economics", y = "Share of the records", caption = source_caption)
+```
+
+```{r}
+#| label: outside-numbers
+outside_units <- by_score %>% filter(score < 0.002, unit %in% units[1:2], !rule_label %in% "economics")
+```
+
+**There is no cliff at the edge of the net.** The share of theses from faculties of economics, alone or with management, falls step by step: `r pct(economics_share[[8]])` for the highest scores, `r pct(economics_share[[4]])` just inside the net, `r pct(economics_share[[3]])` just outside, and about `r pct(economics_share[[1]])` for the lowest scores. The line at 0.002 is a decision, not a discovery. It leaves outside `r comma(nrow(outside_units))` records from faculties of economics, or of economics and management: `r pct(mean(outside_units$unit == units[2]))` of them come from units that teach both, and many are theses in management.
+
+### Do the definitions agree?
+
+@fig-overlap crosses the three narrower definitions, inside the net.
+
+```{r}
+#| label: fig-overlap
+#| fig-cap: "The theses of the wide net by the definitions that keep them. A filled circle: the definition keeps the theses of this column; an empty one: it does not; a question mark: the repository gives no faculty, or one that mixes economics with social sciences"
+#| fig-alt: "Bar chart of the combinations of three definitions. The largest group, 932 theses, meets the three definitions; 643 theses meet none; 642 meet the score and the rules but have no known faculty; 365 have a high score only."
+#| fig-width: 10
+#| fig-height: 5
+combinations <- theses %>%
+  mutate(unit = recode_values(rule_unit, c("economics", "economics_management") ~ "yes", c("management", "near", "other") ~ "no", default = "unknown")) %>%
+  count(core, no_rule, unit, sort = TRUE) %>%
+  mutate(id = factor(row_number()))
+bars <- ggplot(combinations, aes(id, n)) +
+  geom_col(fill = "grey35", width = 0.7) + geom_text(aes(label = n), vjust = -0.4, size = 4) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.12))) + labs(x = NULL, y = "Theses") +
+  theme(axis.text.x = element_blank(), panel.grid.major.x = element_blank())
+circles <- combinations %>%
+  transmute(id, `Score of at least 0.9` = if_else(core, "yes", "no"), `No rule against` = if_else(no_rule, "yes", "no"), `Faculty of economics` = unit) %>%
+  pivot_longer(-id) %>% mutate(name = factor(name, rev(definition_levels))) %>%
+  ggplot(aes(id, name)) +
+  geom_point(aes(fill = if_else(value == "yes", as.character(name), value)), shape = 21, size = 5, stroke = 0.4, colour = "grey50") +
+  geom_text(data = \(x) filter(x, value == "unknown"), label = "?", size = 3.8) +
+  scale_fill_manual(values = c(definition_colours, no = "white", unknown = "white"), guide = "none") +
+  labs(x = NULL, y = NULL, caption = source_caption) + theme(axis.text.x = element_blank(), panel.grid = element_blank())
+bars / circles + plot_layout(heights = c(3, 1.1))
+```
+
+```{r}
+#| label: overlap-numbers
+known <- filter(theses, faculty %in% c("Economics (alone or with management)", "Another field"))
+none <- sum(!theses$core & !theses$no_rule & known$in_faculty[match(theses$thesis_id, known$thesis_id)] %in% FALSE)
+elsewhere <- filter(theses, core, faculty == "Another field")
+```
+
+**The core is easy to agree on; the border is wide.** `r comma(all_three)` theses meet the three definitions, and `r comma(none)` meet none of them. For all the others, the answer depends on the clue one trusts, or one of the clues is missing.
+
+**Economics is also done outside the faculties of economics.** `r comma(nrow(elsewhere))` theses have a score of at least 0.9 but were defended in another faculty: that is `r pct(nrow(elsewhere) / sum(theses$faculty == "Another field"))` of the theses of the net that come from other faculties. They come from Louvain (`r sum(elsewhere$university == "UCLouvain", na.rm = TRUE)`), Ghent (`r sum(elsewhere$university == "UGent", na.rm = TRUE)`), ULB (`r sum(elsewhere$university == "ULB", na.rm = TRUE)`), Liège (`r sum(elsewhere$university == "ULiège", na.rm = TRUE)`) and Antwerp (`r sum(elsewhere$university == "UAntwerpen", na.rm = TRUE)`). In Ghent, for example, many belong to agricultural economics, which is taught in the Faculty of Bioscience Engineering, or to economic history, in the Faculty of Arts. A definition by the institution leaves out all of them. In the other direction, `r pct(mean(!theses$core[theses$in_faculty]))` of the theses of the faculties of economics have a score below 0.9. Two thirds of these (`r pct(mean(theses$rule_unit[theses$in_faculty & !theses$core] == "economics_management"))`) come from a unit that also teaches management, against `r pct(mean(theses$rule_unit[theses$in_faculty & theses$core] == "economics_management"))` of those above 0.9.
+
+## 2. Does the history change?
+
+::: {.callout-warning}
+## Old theses are largely missing
+
+The repositories were made for recent research, and older theses were added to them very unevenly. Fewer than 500 theses of the net were defended before 1990. The figures below compare *definitions*; the growth they show is largely that of the repositories (see the [documentation](../../documentation/belgium/#sec-coverage)).
+:::
+
+### The curve: almost nothing changes
+
+```{r}
+#| label: fig-years
+#| fig-cap: "Theses per year with each definition, 1960–2025 (average of three years)"
+#| fig-alt: "Two line charts from 1960 to 2024. On the left, the number of theses per year: the wide net reaches about 150 a year, the score and the rules about 85, the faculties about 65. On the right, the same curves relative to their mean of 2005-2014: from 2005 they are almost identical."
+#| fig-width: 11
+#| fig-height: 4.6
+by_year <- definitions %>%
+  filter(between(year, 1960, 2025)) %>% count(definition, year) %>%
+  complete(definition, year = 1960:2025, fill = list(n = 0)) %>% arrange(definition, year) %>%
+  mutate(mean = (lag(n) + n + lead(n)) / 3, .by = definition) %>% filter(!is.na(mean)) %>%
+  mutate(relative = mean / mean(mean[year %in% 2005:2014]), .by = definition)
+year_plot <- function(column, title) {
+  ggplot(by_year, aes(year, {{ column }}, colour = definition)) +
+    geom_line(linewidth = 0.9) +
+    scale_colour_manual(values = definition_colours, name = NULL) +
+    scale_x_continuous(breaks = seq(1960, 2020, 10), expand = expansion(mult = 0.01)) +
+    scale_y_continuous(expand = expansion(mult = c(0, 0.03)), limits = c(0, NA)) +
+    labs(x = NULL, y = NULL, title = title)
+}
+(year_plot(mean, "Theses per year") | year_plot(relative, "Relative to the mean of 2005–2014 (= 1)")) +
+  plot_layout(guides = "collect") + plot_annotation(caption = source_caption) & theme(legend.position = "top")
+```
+
+**The level depends on the definition; the shape does not.** The wide net has `r number(n_net / size[["Score of at least 0.9"]], accuracy = 0.1)` to `r number(n_net / size[["Faculty of economics"]], accuracy = 0.1)` times as many theses as the narrower definitions (@fig-years, left). But once each curve is divided by its own mean, they are almost the same since 2005 (right): a rapid growth until the mid-2010s, a dip around 2020, and a recovery. Before 2000, the definition by faculty is lower than the others, partly because `r sum(theses$faculty == "Economics with social sciences" & theses$year < 2000, na.rm = TRUE)` of the `r sum(theses$year < 2000, na.rm = TRUE)` theses come from a faculty that joined economics and social sciences, where we cannot separate the two. In other words, **the share of border cases is stable**: in each five-year period since 1970, `r theses %>% filter(year >= 1970) %>% summarise(core = mean(core), .by = period) %>% pull(core) %>% range() %>% pct() %>% str_c(collapse = " to ")` of the theses have a score of at least 0.9. Economics in Belgium has not visibly become more, or less, open to its neighbours.
+
+### The map: universities move
+
+```{r}
+#| label: fig-universities
+#| fig-cap: "Share of each university in the Belgian theses, with each definition"
+#| fig-alt: "Dot plot of nine universities with four dots each, one per definition. KU Leuven goes from less than 1% with the definition by faculty to 25% with the definition by the rules; Ghent, Antwerp and Namur have their highest share with the definition by faculty."
+#| fig-width: 10
+#| fig-height: 4.8
+by_university <- definitions %>%
+  filter(!is.na(university)) %>% count(definition, university) %>%
+  complete(definition, university, fill = list(n = 0)) %>% mutate(share = n / sum(n), .by = definition)
+by_university %>%
+  mutate(university = fct_reorder(university, share * (definition == "Wide net"), sum)) %>%
+  ggplot(aes(share, university)) +
+  geom_line(aes(group = university), colour = "grey80", linewidth = 2) +
+  geom_point(aes(colour = definition), size = 4) +
+  scale_colour_manual(values = definition_colours, name = NULL) +
+  scale_x_continuous(labels = pct, limits = c(0, NA), expand = expansion(mult = c(0.01, 0.03))) +
+  labs(x = "Share of the Belgian theses", y = NULL, caption = source_caption)
+rank_of <- function(the_definition) by_university %>% filter(definition == the_definition) %>% arrange(desc(share)) %>% pull(university)
+core_by_university <- theses %>% filter(!is.na(university)) %>% summarise(core = mean(core), n = n(), .by = university) %>% select(university, core) %>% deframe()
+```
+
+The place of each university, on the other hand, depends on the rule (@fig-universities). KU Leuven is the extreme case: it is the second university of the net, but it almost disappears if economics is defined by the faculty, because its repository does not give one. This is an effect of the source, not of what is studied in Leuven. Antwerp has the opposite profile: `r pct(by_university$share[by_university$definition == "Faculty of economics" & by_university$university == "UAntwerpen"])` of the theses with the definition by faculty, but `r pct(by_university$share[by_university$definition == "Score of at least 0.9" & by_university$university == "UAntwerpen"])` with the score. Its faculty of economics also teaches management, and its records have no abstract, which makes the score less certain. The share of theses with a score of at least 0.9 goes from `r pct(core_by_university[["UNamur"]])` in Namur and `r pct(core_by_university[["UCLouvain"]])` in Louvain to `r pct(core_by_university[["UAntwerpen"]])` in Antwerp and `r pct(core_by_university[["VUB"]])` at the VUB. **A ranking of the universities is thus also, silently, a definition of economics.**
+
+### The portrait: another profile of the economist
+
+```{r}
+#| label: fig-portrait
+#| fig-cap: "Three features of the theses with each definition, by period of five years since 1990 (the last one is 2020–2026). Points with at least 30 theses"
+#| fig-alt: "Three line charts by period. The share of titles in English rises everywhere, but it is lower in the wide net in the 1990s and 2000s. The share of titles announcing essays is about ten points lower in the wide net since 2005. The share of women is close with all the definitions, and a little lower with the narrow ones in the last period."
+#| fig-width: 11
+#| fig-height: 4.6
+portrait <- definitions %>%
+  filter(year >= 1990) %>%
+  # language of the main title: the language of the thesis is wrong for some records of ULB and Namur
+  mutate(period = pmin(period, 2020), English = title_language %in% "en", Essays = essays, Women = if_else(is.na(gender), NA, gender == "female")) %>%
+  pivot_longer(c(English, Essays, Women)) %>% filter(!is.na(value)) %>%
+  summarise(share = mean(value), n = n(), .by = c(definition, period, name)) %>%
+  mutate(name = factor(name, c("English", "Essays", "Women"), c("Title in English", "Title announcing essays", "Written by a woman")))
+ggplot(filter(portrait, n >= 30), aes(period, share, colour = definition)) +
+  geom_line(linewidth = 0.9) + geom_point(size = 2) + facet_wrap(~name) +
+  scale_colour_manual(values = definition_colours, name = NULL) +
+  scale_y_continuous(labels = pct, limits = c(0, 1), expand = expansion(mult = c(0, 0.02))) +
+  scale_x_continuous(breaks = seq(1990, 2020, 10), expand = expansion(mult = 0.06)) +
+  labs(x = NULL, y = "Share of the theses", caption = source_caption) + theme(panel.spacing.x = unit(1.5, "lines"))
+portrait_value <- function(the_definition, the_period, feature) portrait %>%
+  filter(definition == the_definition, period == the_period, str_detect(name, feature)) %>% pull(share) %>% pct()
+
+recent <- filter(theses, year >= 2010, !is.na(gender))
+women_test <- prop.test(table(recent$core, recent$gender)[c("FALSE", "TRUE"), ])
+unknown_gender <- mean(is.na(theses$gender[theses$year %in% 1990:2026]))
+```
+
+What the theses look like, and who writes them, depends on the definition as well (@fig-portrait).
+
+- **English.**[^language] With a narrower definition, English arrives earlier. In 1995–1999, `r portrait_value("Wide net", 1995, "English")` of the theses of the net have a title in English, against `r portrait_value("Score of at least 0.9", 1995, "English")` of those with a high score and `r portrait_value("No rule against", 1995, "English")` of those that no rule contradicts. The gap narrows in the 2010s: English is now the norm in the neighbouring disciplines too.
+- **Essays.** The thesis made of several papers ("Three essays on…") is a format of economics. It is found in `r portrait_value("Score of at least 0.9", 2020, "essays")` of the recent titles with a high score, against `r portrait_value("Wide net", 2020, "essays")` in the net, and `r pct(mean(filter(theses, year >= 2020, !core)$essays))` of those below 0.9.
+- **Women.** Since 2010, `r pct(women_test$estimate[[2]])` of the authors above 0.9 are women, against `r pct(women_test$estimate[[1]])` below. The gap has the same direction in each period of five years.[^women] The narrow definitions give a more masculine picture of the discipline: in 2020–2026, women are `r portrait_value("Wide net", 2020, "woman")` of the authors in the wide net and `r portrait_value("Faculty of economics", 2020, "woman")` in the faculties of economics. The small decline of the last period, in contrast, is within what chance alone can produce.
+
+[^language]: We take the language of the main title. For about fifty theses of the years 2010–2014, at ULB and in Namur, the repository says that the thesis is in French although its title is in English.
+[^women]: The gender comes from the reference files of IdRef or, most often, from the first name; it is unknown for `r pct(unknown_gender)` of the authors since 1990. These shares are computed on the known ones. Since 2010, the difference between the two sides is larger than chance would give (test of equal proportions, p `r scales::pvalue(women_test$p.value, accuracy = 0.001)`).
+
+## 3. The topics: does the frontier pass between them, or through them?
+
+### Topics first, frontier after
+
+So far, we have moved the line and counted. We can also turn the question around: forget the line, group the theses by what their titles are about, and only then look at where the line passes. If economics were a territory, some topics would be inside it and others outside.
+
+This is the interest of unsupervised methods for a question like this one: the groups come from the texts, and not from a definition given in advance. In a recent article on the history of rationality in economics, we grouped passages of economic articles in a similar way [@delceyOneSentence2026]. Here, what we leave vague at the start is economics itself. **We keep the whole net**, including the theses that are probably not in economics, because they are the ones that show us the border.
+
+::: {.callout-note collapse="true" icon=false}
+## Definition: how a thesis gets its topic
+
+1. **Titles only, in English.** Two universities, ULB and Antwerp, give no abstract. With the abstracts, the topic of a thesis would depend on its university. When the author gives no English title, the title was translated (`r comma(sum(theses$translated))` titles). Phrases such as "Three essays on" are removed: they say how a thesis is made, not what it is about.
+2. **From titles to vectors.** A language model (all-mpnet-base-v2) turns each title into a list of numbers; titles with close meanings have close vectors [@reimersSentenceBERT2019]. This model is *not* the one that gives the score of economics. With the same model, the topics and the score would agree in part by construction.
+3. **From vectors to topics.** Each title is linked to the 15 titles closest to it, and an algorithm (Leiden) looks for groups with many links inside and few outside [@traag2019louvain]. We get `r n_topics` topics, which are named after their most frequent words and their most central titles.
+
+The topics are not told the score, the faculty or the year. With another random start, the groups change a little (adjusted Rand index of `r number(topic_ari, accuracy = 0.01)`, where 1 means the same groups): a topic is a useful summary, not a natural object.
+:::
+
+@fig-map shows all the theses of the net. Two titles close on the map are, in general, close in meaning. Hover over a point to read the title.
+
+```{r}
+#| label: fig-map
+#| fig-cap: "Map of the titles of the wide net, coloured by score of economics. The axes have no meaning; only the proximity counts (UMAP projection)"
+#| fig-alt: "Scatter plot of 3,653 points, one per thesis, with the names of the topics. Dark blue points (high score) are everywhere. They are denser on the left, around finance and macroeconomics, but red points (low score) are mixed with them in almost every area."
+#| fig-width: 11
+#| fig-height: 8
+set.seed(1)
+# Name of a topic at the median place of its theses
+places <- theses %>% summarise(x = median(x), y = median(y), .by = label)
+map_plot <- theses %>% slice_sample(prop = 1) %>%
+  mutate(tooltip = htmltools::htmlEscape(str_glue("{str_trunc(title, 160)} ({coalesce(as.character(year), 'no date')}, {coalesce(university, 'unknown')})\nTopic: {label}\nScore: {format_score(score)}"), attribute = TRUE)) %>%
+  ggplot(aes(x, y)) +
+  geom_point_interactive(aes(colour = score_class, tooltip = tooltip), size = 1.3, alpha = 0.75) +
+  ggrepel::geom_text_repel(data = places, aes(label = label), size = 3.7, fontface = "bold", bg.colour = "white", bg.r = 0.18, seed = 1, min.segment.length = 0.6, segment.colour = "grey40", max.overlaps = Inf) +
+  scale_colour_manual(values = class_colours, name = "Score of economics") +
+  guides(colour = guide_legend(override.aes = list(size = 4, alpha = 1))) +
+  labs(x = NULL, y = NULL, caption = source_caption) +
+  theme(axis.text = element_blank(), panel.grid = element_blank())
+girafe(ggobj = map_plot, width_svg = 11, height_svg = 8, options = list(opts_toolbar(saveaspng = FALSE), opts_zoom(max = 6), opts_hover(css = "stroke:black;stroke-width:1.5px;")))
+```
+
+The high scores are not in one corner of the map. They are denser in some areas, but nearly every area also has theses with a low score.
+
+### The frontier runs through the topics
+
+To measure it, we call a topic **inside** economics if at least 80% of its theses have a score of at least 0.9, **outside** if at most 20% do, and **mixed** in between. We fixed these limits after a first trial with another model, and before running this one. If the topics drew the frontier, most theses would be in topics inside or outside.
+
+```{r}
+#| label: fig-topics
+#| fig-cap: "The topics of the wide net, from the highest to the lowest share of theses with a score of at least 0.9. Left: classes of score. Right: share of each topic kept by each definition (for the faculties: share of the theses whose faculty is known). In brackets: number of theses"
+#| fig-alt: "Two aligned panels with 28 topics in rows. On the left, stacked bars: the share of theses with a score of at least 0.9 goes from 98% for exchange rates to 42% for accounting, choice and history before 1900, without a break. On the right, dots for three definitions: they are often far from each other, for example 42%, 14% and 10% for history before 1900."
+#| fig-width: 11
+#| fig-height: 10
+topic_order <- topics %>% arrange(core) %>% pull(label)
+topic_names <- set_names(str_glue("{topics$label} ({topics$n})"), topics$label)
+classes_plot <- theses %>% count(label, score_class) %>% mutate(share = n / sum(n), .by = label) %>%
+  ggplot(aes(share, factor(label, topic_order), fill = factor(score_class, rev(class_levels)))) +
+  geom_col(width = 0.8) +
+  scale_fill_manual(values = class_colours, breaks = class_levels, name = NULL) +
+  scale_x_continuous(labels = percent, breaks = c(0, .5, 1), expand = expansion(mult = c(0, 0.02))) +
+  scale_y_discrete(labels = topic_names) + guides(fill = guide_legend(nrow = 2)) +
+  labs(x = "Share of the topic", y = NULL, title = "Score of economics") + theme(panel.grid.major.y = element_blank())
+kept_plot <- topics %>% select(label, `Score of at least 0.9` = core, `No rule against` = no_rule, `Faculty of economics` = faculty) %>%
+  pivot_longer(-label, names_to = "definition", values_to = "share") %>%
+  ggplot(aes(share, factor(label, topic_order))) +
+  annotate("rect", xmin = 0.2, xmax = 0.8, ymin = -Inf, ymax = Inf, fill = "grey93") +
+  annotate("text", x = c(0.1, 0.5, 0.9), y = nrow(topics) + 1, label = c("outside", "mixed", "inside"), size = 3.8, colour = "grey30") +
+  geom_line(aes(group = label), colour = "grey70", linewidth = 1) +
+  geom_point(aes(colour = definition, shape = definition), size = 3.2) +
+  scale_colour_manual(values = definition_colours, breaks = definition_levels[2:4], name = NULL) +
+  scale_shape_manual(values = c(16, 17, 15), breaks = definition_levels[2:4], name = NULL) +
+  scale_x_continuous(labels = percent, limits = c(0, 1), breaks = c(0, .2, .5, .8, 1), expand = expansion(mult = 0.01)) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 1.6))) + guides(colour = guide_legend(nrow = 2), shape = guide_legend(nrow = 2)) +
+  labs(x = "Share kept by each definition", y = NULL, title = "Three definitions") + theme(axis.text.y = element_blank())
+classes_plot <- classes_plot + scale_y_discrete(labels = topic_names, expand = expansion(add = c(0.6, 1.6)))
+classes_plot <- classes_plot + theme(plot.margin = margin(r = 22))
+(classes_plot | kept_plot) + plot_annotation(caption = source_caption)
+```
+
+**Most topics are mixed.** `r pct(check_value("Main topics", "core", "mixed"))` of the theses are in mixed topics (@fig-topics). Only two topics are inside economics, `r str_to_lower(topics_in[[1]])` and `r str_to_lower(topics_in[[2]])`, and a third one, banks and money, is just below the limit. No topic is outside: this is partly by construction, because the net was made to leave out the theses that are clearly in another discipline. Between the two ends there is a slope, not a step. Knowing the topic of a thesis tells us little about its side of the frontier: the topics account for `r pct(check_value("Main topics", "core", "r2"))` of the variance of the criterion "score of at least 0.9".
+
+**The order of the topics still makes sense.** Money, exchange rates, finance, banks, taxes and development are close to the centre. At the other end, we find topics that economics shares with another discipline: history, transport, education, accounting, the study of choice. Even there, `r pct(min(topics$core))` or more of the theses are typical of economics according to the score.
+
+**The definitions do not disagree at random.** They disagree on the topics that economics shares with another faculty. For history before 1900, the score keeps `r pct(topic_value("History before 1900", "core"))` of the theses, the rules `r pct(topic_value("History before 1900", "no_rule"))` and the faculties `r pct(topic_value("History before 1900", "faculty"))`: these theses speak of prices, trade and taxes, but they are defended in faculties of arts. For farming and food in the global South, it is `r pct(topic_value("Farming and food in the global South", "core"))`, `r pct(topic_value("Farming and food in the global South", "no_rule"))` and `r pct(topic_value("Farming and food in the global South", "faculty"))`: agricultural economics has its own faculties. Accounting shows the opposite: the rules and the faculties accept it, and the score hesitates.
+
+#### Is it an effect of the method?
+
+It could be, for several reasons: the number of topics, the language model, or the errors of the score, since a noisy score would mix the topics by itself. We measured again after changing each of them (@tbl-robustness).
+
+::: {.callout-note collapse="true" icon=false}
+## The checks
+
+```{r}
+#| label: tbl-robustness
+#| tbl-cap: "Share of the theses in mixed topics, with three criteria of economics. STM: structural topic model, which uses the words of the titles and no language model"
+robustness %>%
+  mutate(value = pct(mixed)) %>% select(check, topics, criterion, value) %>%
+  pivot_wider(names_from = criterion, values_from = value) %>%
+  rename(Check = check, Topics = topics, `Score of at least 0.9` = core, `No rule against` = no_rule, `Faculty of economics` = faculty_known) %>%
+  knitr::kable(align = "lrrrr")
+```
+
+The STM [@roberts2014structural] gives each title a mixture of topics; here a title counts in its main one. The faculties are measured on the theses whose faculty is known.
+:::
+
+In all the checks, with the three criteria, `r pct(min(robustness$mixed))` or more of the theses are in mixed topics. But the size of the result changes, in two ways.
+
+First, the result is weaker without the uncertain scores (`r pct(check_value("Main topics, without the scores between 0.1 and 0.9", "core", "mixed"))` instead of `r pct(check_value("Main topics", "core", "mixed"))`), so the errors of the score explain a part of the mixing, but not most of it.
+
+Second, **the institutions follow the topics more closely than the score does**. The topics account for `r pct(check_value("Main topics", "faculty_known", "r2"))` of the variance of the criterion "faculty of economics", against `r pct(check_value("Main topics", "core", "r2"))` for the score, and `r pct(check_value("Main topics", "faculty_known", "mixed"))` of the theses are in mixed topics instead of `r pct(check_value("Main topics", "core", "mixed"))`. This makes sense: a faculty is a place where some subjects are taught and others are not. With this criterion, history before 1900 and farming in the global South are outside economics, and the financing of firms is inside. The frontier still runs through most of the topics, but it is less blind to them.
+
+### The frontier is not invisible
+
+One could conclude that the frontier is arbitrary. This would go too far. If we take each thesis with the 15 titles closest to its own, instead of its topic, we can already guess its side better. And a simple model that is *told* which theses are above 0.9 learns to recognise the others from the title alone.[^auc] The texts do carry a trace of the discipline. The topics do not show it because it is not what separates the titles most.
+
+[^auc]: The measure is the AUC: the chance that a thesis above 0.9 is ranked before a thesis below 0.9, when one of each is drawn at random. It is 0.5 for a random order and 1 for a perfect one. We obtain `r number(prediction[["topic"]], accuracy = 0.01)` with the topic, `r number(prediction[["neighbours"]], accuracy = 0.01)` with the 15 closest titles, and `r number(prediction[["trained"]], accuracy = 0.01)` with the trained model (cross-validation).
+
+What is this trace? @fig-words compares the words of the titles on the two sides of the line.
+
+```{r}
+#| label: fig-words
+#| fig-cap: "Words most typical of the titles on each side of the frontier (log-likelihood ratio, package sedimentR)"
+#| fig-alt: "Bar chart in two panels. Above 0.9, the most typical words are economic, market, macroeconomic, econometric, economy, price, investment, wage. Below 0.9, the bars are much shorter: responsible, life, driven, smart, implementation, procurement, practice."
+#| fig-width: 10
+#| fig-height: 5
+border_words %>% filter(rank <= 14) %>%
+  mutate(side = factor(if_else(side == "0.9 and more", "Score of at least 0.9", "Score below 0.9"), c("Score below 0.9", "Score of at least 0.9"))) %>%
+  ggplot(aes(score, fct_reorder(term, score), fill = side)) +
+  geom_col(width = 0.75) + facet_wrap(~side, scales = "free_y") +
+  scale_fill_manual(values = c("Score of at least 0.9" = class_colours[[1]], "Score below 0.9" = class_colours[[4]]), guide = "none") +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.02))) +
+  labs(x = "Log-likelihood ratio (the higher, the more typical of this side)", y = NULL, caption = source_caption) +
+  theme(panel.grid.major.y = element_blank())
+```
+
+**The two sides are not symmetrical.** The words of economics are few and strong: *economic*, *market*, *price*, *investment*, *growth*, *equilibrium*. The other side has no vocabulary of its own; its most typical words are vague (*life*, *practice*, *implementation*), because it is made of many disciplines. What the score recognises is thus less a set of subjects than **a way of speaking about them**. Housing, health, migration or the family can be studied with these words or without them. Here are some neighbours that the line separates:
+
+```{r}
+#| label: tbl-neighbours
+#| tbl-cap: "Close titles on the two sides of the line (score in brackets)"
+# Pairs chosen by hand among the closest titles with very different scores; found by thesis_id
+pairs <- read_csv(here(post_path, "neighbour_pairs.csv"), show_col_types = FALSE)
+pairs %>% mutate(across(c(above, below), \(id) {
+    row <- match(id, theses$thesis_id)
+    str_glue("{str_replace(theses$topic_title[row], '^.', toupper)} ({format_score(theses$score[row])})")
+  })) %>%
+  rename(`Score of at least 0.9` = above, `Below 0.9` = below, Topic = topic) %>% knitr::kable()
+```
+
+Some of these pairs show a real difference, others only show that the score is unsure. The score also reads the abstract and keywords, when there are some, and the reader of a title does not.
+
+### Move the frontier yourself
+
+The line at 0.9 is our choice. @fig-frontier lets you choose another one. Move the cursor to the right to keep only the theses most typical of economics. The rows stay in the same order.
+
+```{r}
+#| label: frontier-data
+ojs_define(frontier_theses = theses %>% filter(!is.na(year)) %>%
+  transmute(score = signif(score, 3), period = pmax(floor(year / 5) * 5, 1960), topic = label, university))
+```
+
+```{ojs}
+//| echo: false
+import {frontierChart} from "./interactive/frontier.js"
+```
+
+```{ojs}
+//| label: fig-frontier
+//| fig-cap: "Theses kept (blue) in the wide net (grey) for a chosen score, by period and by topic or university"
+//| echo: false
+frontierChart(d3, transpose(frontier_theses), {width: width, start: 0.9, alt: "Interactive figure: a cursor sets the lowest score of economics; bars show the theses kept by period, and by topic or university."})
+```
+
+Up to about 0.99, the line can move a lot without changing much: `r comma(sum(theses$score >= 0.5))` theses have a score of at least 0.5, and `r comma(sum(theses$score >= 0.99))` a score of at least 0.99. Most of the choice is elsewhere: how far down to go, and which criterion to use.
+
+## 4. Another history of the topics?
+
+In Section 2, the number of theses had the same shape with all the definitions. Is it also true of what the theses are about? For each definition, we compute the share of each topic in each period. @fig-topic-time shows the eight topics on which the definitions differ most.
+
+```{r}
+#| label: fig-topic-time
+#| fig-cap: "Share of a topic in the theses of each period, with each definition. The eight topics for which the gap between the definitions is the largest, on average. Points with at least 100 theses (none for the faculties before 2000)"
+#| fig-alt: "Eight small line charts. History before 1900 falls from 14% to 3% in the wide net and from 9% to 3% with the score, but is flat and below 2% with the rules. Farming in the global South is around 8% in the net and with the score, and between 1% and 6% with the rules and the faculties."
+#| fig-width: 11
+#| fig-height: 6.2
+topic_time %>% filter(label %in% most_different) %>%
+  mutate(label = factor(label, most_different)) %>%
+  ggplot(aes(era, share, colour = definition, group = definition)) +
+  geom_line(linewidth = 0.9) + geom_point(size = 1.8) +
+  facet_wrap(~label, nrow = 2, labeller = label_wrap_gen(24)) +
+  scale_colour_manual(values = definition_colours, name = NULL) +
+  scale_y_continuous(labels = pct, limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
+  scale_x_discrete(labels = c("< 1990", "1990s", "2000s", "2010s", "2020s"), expand = expansion(add = 0.3)) +
+  labs(x = NULL, y = "Share of the theses", caption = source_caption) +
+  theme(axis.text.x = element_text(size = rel(0.75)), panel.spacing.x = unit(1, "lines"))
+```
+
+**Some stories depend on the definition.** The clearest case is history before 1900. In the wide net, it is `r time_value("History before 1900", "Wide net", "Before 1990")` of the theses before 1990 and `r time_value("History before 1900", "Wide net", "2020s")` since 2020. One could write that economics in Belgium has moved away from its past. With the score, the fall is smaller (from `r time_value("History before 1900", "Score of at least 0.9", "Before 1990")` to `r time_value("History before 1900", "Score of at least 0.9", "2020s")`). With the rules, there is no such story: history is `r time_value("History before 1900", "No rule against", "Before 1990")` of the theses at the start and `r time_value("History before 1900", "No rule against", "2020s")` at the end. History did not leave economics; with this definition, it was hardly ever in it.[^history]
+
+[^history]: Caution is needed: there are only `r sum(theses$label == "History before 1900" & theses$year < 1990, na.rm = TRUE)` theses of this topic before 1990, and the old theses that the repositories have kept are not a sample of all those defended.
+
+**Some subjects depend on the institution.** Farming and food in the global South is one of the main topics of the 2010s with the score (`r time_value("Farming and food in the global South", "Score of at least 0.9", "2010s")` of the theses), and a small one with the faculties (`r time_value("Farming and food in the global South", "Faculty of economics", "2010s")`). A history of development economics in Belgium written from its faculties of economics would miss a large part of it.
+
+**The broad movements remain.** For all the topics, we compared the change of their share between the theses before 2000 and those since 2013. The changes in the wide net and with the score are close (correlation of `r number(change_cor[["Score of at least 0.9"]], accuracy = 0.01)`); they are less close with the rules (`r number(change_cor[["No rule against"]], accuracy = 0.01)`) and the faculties (`r number(change_cor[["Faculty of economics"]], accuracy = 0.01)`). Whatever the definition, energy, the environment, health and the family have grown, while Belgian and European farming has declined.
+
+The words tell the same story. We looked for the words typical of each period in the wide net, and then among the theses with a high score. Of the 20 most typical words of a period, `r str_c(range(common_words$common), collapse = " to ")` are the same in both, depending on the period. In the 2020s, *circular*, *resilience* and *insight* are typical of both: fashions cross the frontier.
+
+## What to do with a vague frontier?
+
+The usual advice is to choose a definition, justify it, and then forget it. The Belgian case suggests something else: **keep the frontier vague as long as possible, and use it as a result**.
+
+- **Start with a wide net.** A narrow corpus cannot show what it leaves out. Here, history and agricultural economics only appear as border areas because the net contains them.
+- **Use the topics to look at the border, not to draw it.** It is tempting to run a topic model on a wide corpus, and then to remove the topics that "are not economics". Here, this would remove theses typical of economics with the others: in the topic with the lowest share, `r pct(min(topics$core))` of the theses have a score of at least 0.9. And it would leave many other theses in the topics that are kept.
+- **Unsupervised does not mean without choices.** The topics were not told what economics is, but our net was: a model trained on labelled theses made it. What an unsupervised method finds depends on what we give it to read. It moves the choice of the frontier to an earlier step, where it is easier to forget.
+- **Compare several definitions, and say which results move.** In this post, the growth in the number of theses and the rise of energy do not depend on the definition. The place of each university, the share of women and the decline of history do.
+
+This also says something about economics. If the frontier followed the subjects, we could speak of a discipline with a territory. In these titles, it looks more like a language, spoken more or less strongly about almost any subject. This is only one country and only titles, and our score was trained to recognise a language. The faculties draw a frontier that looks a little more like a territory: they leave history and agriculture to others. The two images are not in contradiction. Economics may be a territory for those who organise the universities, and a language for those who write the theses.
+
+## Limits
+
+- **The score is not a judge.** It was trained on labels given to a sample of theses, and it makes errors. For 566 of the `r comma(n_net)` theses of the net, three trainings of the same model do not agree on which side of 0.5 the thesis is. The [documentation](../../documentation/belgium/#sec-selection) gives its evaluation.
+- **Titles are short.** A title can hide a method or an approach. Some theses with an unclear title ("The duel") get a topic almost at random.
+- **The translations and the names of the topics** were made by a language model (Claude). The tables are in the repository and can be corrected.
+- **The old theses are few and not representative**: the changes before 1990 are fragile.
+- **Topics are one grouping among others.** We used them for results that do not depend on the exact groups; the share of one topic in one period is a rough figure.
+
+## Conclusion
+
+There is no frontier of economics waiting to be found in the Belgian data. There is a core on which all the definitions agree, and a wide border on which they do not. The number of theses over time does not depend on where we draw the line. The place of the universities and of women, and the history of some topics, do. And the line does not separate subjects: it runs through most of them, whatever the definition.
+
+This is why the Belgian database gives a wide net and not a list. You can choose your own definition with the columns of the table [`thesis_selection`](../../documentation/belgium/#sec-selection-table), and we would be glad to know which one you use, and what it changes.
+
+::: {.callout-note collapse="true" icon=false}
+## Data and code
+
+- **Data**: Belgian database of Becoming Economists, one record per thesis (`preferred_record`). The definitions use `economics_score`, `rule_unit`, `n_rules_failed` and `rule_label`. Only @fig-outside uses records that are not published.
+- **Code**: the scripts are in the folder [`application/belgium_frontier/scripts`](https://github.com/tdelcey/becoming_economists_page/tree/main/application/belgium_frontier/scripts) of the repository of the site. Each one explains its choices.
+- **Tables to check or correct by hand**: `scripts/translated_titles.csv` (translations) and `topic_labels.csv` (names of the topics).
+:::
+
+::: {#refs}
+:::

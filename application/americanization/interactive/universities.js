@@ -1,12 +1,13 @@
 // Heatmap of the proximity of each university to the theses of the other country, by decade
-// (index.qmd). Buttons switch between French and American universities; the cells and the
+// (index.qmd). Buttons switch between French universities, the same with only the theses written in French, and US universities; the cells and the
 // names move, fade and grow into their new place.
 // cells: {country, name, decade, proximity, n, rank} (rank: order of the rows, 0 at the top)
 
 const BLUE = "#0072B2", PURPLE = "#8E5BA8", ORANGE = "#D55E00";
 const VIEWS = [
-  ["France", "French universities", "American titles among the closest", [BLUE, PURPLE, ORANGE]],
-  ["United States", "American universities", "French titles among the closest", [ORANGE, PURPLE, BLUE]],
+  ["France", "French universities", "US titles among the closest", [BLUE, PURPLE, ORANGE]],
+  ["France, in French", "French universities, theses in French only", "US titles among the closest", [BLUE, PURPLE, ORANGE]],
+  ["United States", "US universities", "French titles among the closest", [ORANGE, PURPLE, BLUE]],
 ];
 
 export function universitiesChart(d3, cells, { width = 900, alt } = {}) {
@@ -61,7 +62,7 @@ export function universitiesChart(d3, cells, { width = 900, alt } = {}) {
           .text((d) => Math.round(100 * d.proximity));
         g.on("mousemove", (event, d) => {
           const [mx, my] = d3.pointer(event, root.node());
-          tip.html(`<strong>${d.name}</strong>, ${d.decade}s: ${Math.round(100 * d.proximity)}% (${d.n} theses)`)
+          tip.html(`<strong>${d.name}</strong>, ${d.decade}s: ${Math.round(100 * d.proximity)}% (${d.n} theses${d.country === "France, in French" ? " written in French" : ""})`)
             .style("left", `${Math.min(mx + 12, width - 240)}px`).style("top", `${my + 12}px`).style("opacity", 1);
         }).on("mouseleave", () => tip.style("opacity", 0));
         return g;

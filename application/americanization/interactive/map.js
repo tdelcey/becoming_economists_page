@@ -2,9 +2,8 @@
 // of EE_project: one node per thesis, drawn on a canvas; hover a node to read its
 // topic, click it (or choose it in the list) to highlight the topic; scroll to zoom,
 // drag to move. With view: "proximity", no topic appears: the nodes are coloured by the
-// share of American titles among the closest, and the tooltip gives the title. A slider
-// moves the nodes between three maps of the same network, drawn with a weak, medium and
-// strong repulsion; with topics, the reader chooses how fine they are. Used in index.qmd through Observable JS, which passes d3.
+// share of US titles among the closest, and the tooltip gives the title.
+// With topics, the names of more topics appear as one zooms in, and the reader chooses how fine they are. Used in index.qmd through Observable JS, which passes d3.
 
 const COLOURS = { us: "#D55E00", mid: "#8E5BA8", fr: "#0072B2" };
 
@@ -27,8 +26,6 @@ const CSS = `
 .bm-card { margin-top: 10px; padding: 10px 12px; border-left: 4px solid #888; background: #fafafa; font-size: 13px; }
 .bm-card ul { margin: 4px 0 6px; padding-left: 18px; }
 .bm-legend { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #444; }
-.bm-slider { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #444; }
-.bm-slider input { width: 150px; }
 .bm-hint { color: #666; font-size: 12px; }
 `;
 
@@ -38,19 +35,20 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
   const { points } = data;
   const N = points.country.length;
   const levels = Object.keys(data.topics); // broad, medium, fine
-  const gradient = d3.scaleLinear().domain([0, 0.5, 1]).range([COLOURS.us, COLOURS.mid, COLOURS.fr])
+  // colour of a US share, from 0 (blue) to 1 (orange): the same on the two maps
+  const gradient = d3.scaleLinear().domain([0, 0.5, 1]).range([COLOURS.fr, COLOURS.mid, COLOURS.us])
     .interpolate(d3.interpolateLab).clamp(true);
   const proximity = view === "proximity"; // map of the titles, before any topic
   const state = { mode: proximity ? "american" : "topic", hover: null, selected: null, transform: d3.zoomIdentity,
-                  level: "medium", spread: 0.5 }; // spread: 0 weak repulsion, 0.5 medium, 1 strong
+                  level: "medium" };
   // each map has its own copy of the topics, with their counts
   const allTopics = Object.fromEntries(levels.map((l) => [l, data.topics[l].map((t, k) => ({ ...t, index: k }))]));
   let topics = allTopics[state.level], topicOf = points.topic[state.level];
   const decode = (text) => new Int16Array(Uint8Array.from(atob(text), (c) => c.charCodeAt(0)).buffer);
-  const shades = d3.range(101).map((p) => gradient(1 - p / 100)); // 0% American: blue
+  const shades = d3.range(101).map((p) => gradient(p / 100)); // 0% US: blue
 
   // weight of each topic in each country
-  let largest = [];
+  let ranked = []; // the topics, from the largest to the smallest
   function countTopics() {
     topics.forEach((t) => { t.n_fr = 0; t.n_us = 0; });
     let n_fr = 0, n_us = 0;
@@ -62,12 +60,12 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
       t.n = t.n_fr + t.n_us;
       t.share_fr = t.n_fr / n_fr;
       t.share_us = t.n_us / n_us;
-      t.frenchness = t.n ? t.share_fr / (t.share_fr + t.share_us) : 0.5;
-      t.raw_frenchness = t.n ? t.n_fr / t.n : 0.5;
-      t.colour = gradient(t.frenchness);
-      t.raw_colour = gradient(t.raw_frenchness);
+      t.us_share = t.n ? t.share_us / (t.share_fr + t.share_us) : 0.5;
+      t.raw_us_share = t.n ? t.n_us / t.n : 0.5;
+      t.colour = gradient(t.us_share);
+      t.raw_colour = gradient(t.raw_us_share);
     });
-    largest = [...topics].sort((a, b) => (b.share_fr + b.share_us) - (a.share_fr + a.share_us)).slice(0, state.level === "broad" ? topics.length : labels);
+    ranked = [...topics].sort((a, b) => (b.share_fr + b.share_us) - (a.share_fr + a.share_us));
   }
   countTopics();
 
@@ -79,15 +77,10 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
   const levelButtons = shapeRow.append("span").style("display", proximity ? "none" : null).selectAll("button")
     .data(levels).join("button").attr("class", "bm-btn").style("margin-right", "4px")
     .text((l) => `${allTopics[l].length} topics`);
-  const sliderBox = shapeRow.append("label").attr("class", "bm-slider");
-  sliderBox.append("span").text("Nodes pulled together by their links");
-  const slider = sliderBox.append("input").attr("type", "range").attr("min", 0).attr("max", 100).attr("value", 50)
-    .attr("aria-label", "Balance between attraction and repulsion");
-  sliderBox.append("span").text("pushed apart");
   const controls = root.append("div").attr("class", "bm-controls");
   const modeButtons = controls.append("span").selectAll("button")
-    .data(proximity ? [["american", "American titles among the closest"], ["country", "Country of the thesis"]]
-                    : [["topic", "French share, weighted"], ["raw", "French share, unweighted"], ["country", "Country of the thesis"]])
+    .data(proximity ? [["american", "US titles among the closest"], ["country", "Country of the thesis"]]
+                    : [["topic", "US share, weighted"], ["raw", "US share, unweighted"], ["country", "Country of the thesis"]])
     .join("button").attr("class", "bm-btn").style("margin-right", "4px").text((d) => d[1]);
   const select = controls.append("select").attr("class", "bm-select").attr("aria-label", "Highlight a topic");
   function fillSelect() {
@@ -115,7 +108,7 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
   const card = root.append("div");
   root.append("p").attr("class", "bm-hint")
     .text(proximity ? "Hover a node to read the title of the thesis. Scroll to zoom, drag to move."
-      : "Hover a node to read its topic; click it, or choose a topic in the list, to highlight it. Scroll to zoom, drag to move.");
+      : "Zoom in to see the names of more topics. Hover a node to read its topic; click it, or choose a topic in the list, to highlight it. Scroll to zoom, drag to move.");
 
   // base scales: the whole map in the stage, proportions kept
   const PAD = 14;
@@ -123,28 +116,18 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
   const frame = (v) => { const s = Float64Array.from(v).sort(); return [d3.quantileSorted(s, 0.005), d3.quantileSorted(s, 0.995)]; };
   const px = new Float32Array(N), py = new Float32Array(N);
   const shownPoints = d3.range(N);
-  let versions, quadtree;
-  // the three versions of the map, each framed in the stage: x, y in pixels (data: 200 x the coordinates)
-  function readMap() {
-    versions = ["weak", "medium", "strong"].map((r) => ({ x: decode(data.maps[r].x), y: decode(data.maps[r].y) })).map(({ x, y }) => {
-      const [xa, xb] = frame(shownPoints.map((j) => x[j])), [ya, yb] = frame(shownPoints.map((j) => y[j]));
-      const k0 = Math.min((width - 2 * PAD) / (xb - xa), (H - 2 * PAD) / (yb - ya));
-      const ox = (width - k0 * (xb - xa)) / 2, oy = (H - k0 * (yb - ya)) / 2;
-      return { x: (j) => ox + k0 * (x[j] - xa), y: (j) => oy + k0 * (yb - y[j]) };
-    });
-  }
-  // between two versions, each node moves in a straight line
-  function placePoints() {
-    const k = state.spread < 0.5 ? 0 : 1, part = 2 * state.spread - k;
-    const from = versions[k], to = versions[k + 1];
+  let quadtree;
+  // the map framed in the stage: x, y in pixels (data: 200 x the coordinates)
+  {
+    const x = decode(data.maps.medium.x), y = decode(data.maps.medium.y);
+    const [xa, xb] = frame(x), [ya, yb] = frame(y);
+    const k0 = Math.min((width - 2 * PAD) / (xb - xa), (H - 2 * PAD) / (yb - ya));
+    const ox = (width - k0 * (xb - xa)) / 2, oy = (H - k0 * (yb - ya)) / 2;
     for (const j of shownPoints) {
-      px[j] = (1 - part) * from.x(j) + part * to.x(j);
-      py[j] = (1 - part) * from.y(j) + part * to.y(j);
+      px[j] = ox + k0 * (x[j] - xa);
+      py[j] = oy + k0 * (yb - y[j]);
     }
-    quadtree = null; // built again when the mouse needs it
   }
-  readMap();
-  placePoints();
 
   // ---------------- drawing ----------------
   function colourOf(j) {
@@ -152,6 +135,23 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
     if (state.mode === "topic") return topics[topicOf[j]].colour;
     if (state.mode === "raw") return topics[topicOf[j]].raw_colour;
     return points.country[j] ? COLOURS.us : COLOURS.fr;
+  }
+  // Names shown at the current zoom: from the largest topic to the smallest, each one if its
+  // place is in the frame and free of other names. The deeper the zoom, the more names fit.
+  function namedTopics(t) {
+    const most = state.level === "broad" ? topics.length : Math.round(labels * Math.max(1, t.k) ** 2);
+    const boxes = [], named = [];
+    context.font = "bold 11.5px sans-serif";
+    for (const topic of ranked) {
+      if (named.length >= most) break;
+      const half = context.measureText(topic.label).width / 2 + 4;
+      const cx = t.applyX(px[topic.centre]), cy = t.applyY(py[topic.centre]) - 6;
+      if (cx < 0 || cx > width || cy < 10 || cy > H) continue;
+      if (boxes.some((b) => Math.abs(b.cx - cx) < b.half + half && Math.abs(b.cy - cy) < 15)) continue;
+      boxes.push({ cx, cy, half });
+      named.push(topic);
+    }
+    return named;
   }
   function draw() {
     const t = state.transform;
@@ -176,7 +176,7 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
     }
     context.globalAlpha = 1;
 
-    const shown = proximity ? [] : focus === null ? largest : [topics[focus]];
+    const shown = proximity ? [] : focus === null ? namedTopics(t) : [topics[focus]];
     // the name of a topic follows the thesis at its centre
     const centre = (d) => d.centre;
     overlay.selectAll("text").data(shown, (d) => d.label).join("text")
@@ -199,24 +199,23 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
   function drawLegend() {
     legend.selectAll("*").remove();
     if (state.mode !== "country") {
-      const raw = state.mode === "raw";
-      legend.append("span").style("color", COLOURS.us).text(state.mode === "american" ? "100% American" : "0% French");
+      legend.append("span").style("color", COLOURS.fr).text("0% US");
       const id = `bm-grad-${view}`;
       const svg = legend.append("svg").attr("width", 120).attr("height", 10);
       const g = svg.append("defs").append("linearGradient").attr("id", id);
       [0, 0.5, 1].forEach((o) => g.append("stop").attr("offset", o).attr("stop-color", gradient(o)));
       svg.append("rect").attr("width", 120).attr("height", 10).attr("fill", `url(#${id})`);
-      legend.append("span").style("color", COLOURS.fr).text(state.mode === "american" ? "0% American" : "100% French");
+      legend.append("span").style("color", COLOURS.us).text("100% US");
     } else {
       legend.append("span").style("color", COLOURS.fr).style("font-weight", "bold").text("● French thesis");
-      legend.append("span").style("color", COLOURS.us).style("font-weight", "bold").text("● American thesis");
+      legend.append("span").style("color", COLOURS.us).style("font-weight", "bold").text("● US thesis");
     }
   }
 
   // ---------------- what the tooltip and the card say about a topic ----------------
   const facts = (t) => `${t.n_fr.toLocaleString("en")} French theses (${pct(t.share_fr)} of the French theses),
-    ${t.n_us.toLocaleString("en")} American theses (${pct(t.share_us)} of the American theses).
-    French share, weighted: <strong>${pct(t.frenchness)}</strong>; unweighted: <strong>${pct(t.raw_frenchness)}</strong>.`;
+    ${t.n_us.toLocaleString("en")} US theses (${pct(t.share_us)} of the US theses).
+    US share, weighted: <strong>${pct(t.us_share)}</strong>; unweighted: <strong>${pct(t.raw_us_share)}</strong>.`;
   const tooltipHtml = (t) => `<strong>${t.label}</strong><br><span class="bm-words">${t.words}</span><br>${facts(t)}`;
 
   function showCard() {
@@ -232,7 +231,7 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
       c.append("ul").selectAll("li").data(titles).join("li").text((d) => d);
     };
     list("A few French theses", t.titles_fr, COLOURS.fr);
-    list("A few American theses", t.titles_us, COLOURS.us);
+    list("A few US theses", t.titles_us, COLOURS.us);
   }
 
   // ---------------- interactions ----------------
@@ -254,7 +253,7 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
       tip.html("");
       tip.append("strong").text(titles.title[j]);
       tip.append("div").text(`${points.country[j] ? "United States" : "France"}, ${titles.year[j]}`);
-      tip.append("div").text(`American titles among the closest: ${points.american[j]}%`);
+      tip.append("div").text(`US titles among the closest: ${points.american[j]}%`);
       tip.style("left", `${mx + 340 > width ? mx - 334 : mx + 14}px`).style("top", `${my + 14}px`).style("opacity", 1);
       return;
     }
@@ -290,12 +289,6 @@ export function mapExplorer(d3, data, { width = 900, labels = 16, view = "topics
     countTopics();
     fillSelect();
     showCard();
-    redraw();
-  });
-  slider.on("input", function () {
-    state.spread = this.value / 100;
-    tip.style("opacity", 0);
-    placePoints();
     redraw();
   });
   modeButtons.on("click", (event, d) => { state.mode = d[0]; redraw(); });

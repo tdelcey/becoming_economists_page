@@ -1,14 +1,14 @@
 // Figure of the topics of each class (index.qmd): for twenty topics, the share of the French
-// theses (blue dot) and of the American theses (orange dot) in the topic. A first row of buttons
-// chooses the class (mostly French, shared, mostly American), a second the order: the largest
+// theses (blue dot) and of the US theses (orange dot) in the topic. A first row of buttons
+// chooses the class (mostly French, shared, mostly US), a second the order: the largest
 // topics, or the most typical of the class (highest ratio for the French class, lowest for the
-// American class, closest to 1 for the shared class). Rows are keyed by topic: when the order
+// US class, closest to 1 for the shared class). Rows are keyed by topic: when the order
 // changes, a topic slides to its new row; when the class changes, the rows fade into the new ones.
 // rows: {class, label, France, us, n_fr, n_us, ratio, low, high, size_rank, typical_rank}
 // (shares between 0 and 1; ratio of the two shares and its 95% interval; ranks from 0)
 
 const COLOURS = { France: "#0072B2", us: "#D55E00" };
-const CLASSES = [["Mostly French", "Mostly French topics"], ["Shared", "Shared topics"], ["Mostly American", "Mostly American topics"]];
+const CLASSES = [["Mostly French", "Mostly French topics"], ["Shared", "Shared topics"], ["Mostly US", "Mostly US topics"]];
 const ORDERS = [["size_rank", "Largest"]]; // with several orders, buttons choose the order
 
 export function topicsChart(d3, rows, { width = 900, n = 20, alt } = {}) {
@@ -25,9 +25,9 @@ export function topicsChart(d3, rows, { width = 900, n = 20, alt } = {}) {
   const classButtons = makeButtons(CLASSES, "cls");
   const orderButtons = makeButtons(ORDERS, "order");
   root.append("div").style("color", "#444").style("margin-bottom", "4px")
-    .html(`<span style="color:${COLOURS.France}">●</span> share of the French theses &nbsp; <span style="color:${COLOURS.us}">●</span> share of the American theses. Hover a row to read the numbers.`);
+    .html(`<span style="color:${COLOURS.France}">●</span> share of the French theses &nbsp; <span style="color:${COLOURS.us}">●</span> share of the US theses. Hover a row to read the numbers.`);
   const svg = root.append("svg").attr("width", width).attr("height", height).attr("role", "img")
-    .attr("aria-label", alt ?? "Dot plot of twenty topics of a class, with their share among French and American theses");
+    .attr("aria-label", alt ?? "Dot plot of twenty topics of a class, with their share among French and US theses");
   const tip = root.append("div").style("position", "absolute").style("pointer-events", "none").style("background", "#fff")
     .style("border", "1px solid #ccc").style("border-radius", "4px").style("padding", "4px 8px").style("opacity", 0);
 
@@ -57,7 +57,7 @@ export function topicsChart(d3, rows, { width = 900, n = 20, alt } = {}) {
         r.on("mousemove", (event, d) => {
           const [mx, my] = d3.pointer(event, root.node());
           tip.html(`<strong>${d.label}</strong><br>${fmt(d.France)} of the French theses (${num(d.n_fr)}), ` +
-            `${fmt(d.us)} of the American theses (${num(d.n_us)})<br>Ratio of the shares ${r2(d.ratio)} ` +
+            `${fmt(d.us)} of the US theses (${num(d.n_us)})<br>Ratio of the shares ${r2(d.ratio)} ` +
             `(95% interval ${r2(d.low)}-${r2(d.high)})`)
             .style("left", `${Math.min(mx + 12, width - 300)}px`).style("top", `${my + 12}px`).style("opacity", 1);
         }).on("mouseleave", () => tip.style("opacity", 0));

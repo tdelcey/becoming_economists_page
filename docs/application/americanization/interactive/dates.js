@@ -36,7 +36,7 @@ export function datesChart(d3, rows, { width = 900, alt } = {}) {
       `<span style="color:${COLOURS["Earlier in France"]}">●</span> centred earlier in France &nbsp; ` +
       `<span style="color:${COLOURS["No clear difference"]}">●</span> no clear difference. Size: number of French theses. Hover a node to read its values; scroll to zoom, drag to move.`);
   const svg = root.append("svg").attr("width", width).attr("height", height)
-    .attr("role", "img").attr("aria-label", alt ?? "Scatter plot of the mean date of each topic in American theses (horizontal) and in French theses (vertical)");
+    .attr("role", "img").attr("aria-label", alt ?? "Scatter plot of the mean date of each topic in US theses (horizontal) and in French theses (vertical)");
   const tip = root.append("div").style("position", "absolute").style("pointer-events", "none").style("background", "#fff")
     .style("border", "1px solid #ccc").style("border-radius", "4px").style("padding", "4px 8px").style("opacity", 0);
 
@@ -51,7 +51,7 @@ export function datesChart(d3, rows, { width = 900, alt } = {}) {
   };
   axes(x, y);
   svg.append("text").attr("x", margin.left + side / 2).attr("y", height - 8).attr("text-anchor", "middle").attr("fill", "#333")
-    .text("Mean date in American theses");
+    .text("Mean date in US theses");
   svg.append("text").attr("transform", `translate(16,${margin.top + side / 2}) rotate(-90)`).attr("text-anchor", "middle")
     .attr("fill", "#333").text("Mean date in French theses");
   // everything inside the plot is clipped to it, so that it can be zoomed
@@ -75,7 +75,7 @@ export function datesChart(d3, rows, { width = 900, alt } = {}) {
       const [mx, my] = d3.pointer(event, root.node());
       tip.html(`<strong>${d.label}</strong><br>Mean date: ${year(d.date_us)} in the United States (± ${year(1.96 * d.se_us)}), ` +
         `${year(d.date_fr)} in France (± ${year(1.96 * d.se_fr)})<br>Gap, France − United States: ${d.delay >= 0 ? "+" : "−"}${year(Math.abs(d.delay))} years ` +
-        `(standard error ${year(d.delay_se)}): ${{ "Later in France": "later in France", "Earlier in France": "earlier in France", "No clear difference": "no clear difference" }[d.order]}<br>${d3.format(",")(d.n_fr)} French and ${d3.format(",")(d.n_us)} American theses since 1950`)
+        `(standard error ${year(d.delay_se)}): ${{ "Later in France": "later in France", "Earlier in France": "earlier in France", "No clear difference": "no clear difference" }[d.order]}<br>${d3.format(",")(d.n_fr)} French and ${d3.format(",")(d.n_us)} US theses since 1950`)
         .style("left", `${Math.min(mx + 12, width - 330)}px`).style("top", `${my + 12}px`).style("opacity", 1);
       d3.select(event.currentTarget).attr("stroke", "#000");
     })

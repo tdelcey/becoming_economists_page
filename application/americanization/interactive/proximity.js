@@ -1,15 +1,16 @@
-// Proximity of the titles to the other country, by period of five years (index.qmd).
+// Proximity of the titles to the other country, moving average over five years (index.qmd).
 // Buttons switch between the two directions, France to the United States and the reverse.
 // The main line (all the theses of the country) moves to its new values; the lines by
 // language of the French theses fade in and out.
-// rows: {direction, set, main (true for all the theses of the country), period, mean, se}
+// rows: {direction, set, main (true for all the theses of the country), year, mean, se, n}
+// (year: middle of the window; the dots are hidden and appear on hover)
 
 const DIRECTIONS = [
-  ["France", "From France to the United States", "American titles among the closest"],
+  ["France", "From France to the United States", "US titles among the closest"],
   ["United States", "From the United States to France", "French titles among the closest"],
 ];
 const COLOURS = { "All French theses": "#737373", "Written in French": "#0072B2", "Written in English": "#CC79A7",
-                  "American theses": "#D55E00" };
+                  "US theses": "#D55E00" };
 
 export function proximityChart(d3, rows, { width = 900, alt } = {}) {
   const height = Math.min(440, Math.max(320, width * 0.5));
@@ -23,7 +24,7 @@ export function proximityChart(d3, rows, { width = 900, alt } = {}) {
     .text((d) => d[1]).style("margin-right", "6px").style("padding", "3px 10px").style("border-radius", "4px")
     .style("border", "1px solid #bbb").style("cursor", "pointer").style("font-size", "13px");
   const svg = root.append("svg").attr("width", width).attr("height", height)
-    .attr("role", "img").attr("aria-label", alt ?? "Line chart of the share of titles of the other country among the closest titles, by period of five years");
+    .attr("role", "img").attr("aria-label", alt ?? "Line chart of the share of titles of the other country among the closest titles, moving average over five years");
 
   const tip = root.append("div").style("position", "absolute").style("pointer-events", "none").style("background", "#fff")
     .style("border", "1px solid #ccc").style("border-radius", "4px").style("padding", "4px 8px").style("opacity", 0);
@@ -42,13 +43,13 @@ export function proximityChart(d3, rows, { width = 900, alt } = {}) {
   const legend = svg.append("g").attr("transform", `translate(${margin.left},14)`);
   const layer = svg.append("g");
 
-  const line = d3.line().x((d) => x(d.period + 2)).y((d) => y(d.mean));
-  const band = d3.area().x((d) => x(d.period + 2)).y0((d) => y(d.mean - 1.96 * d.se)).y1((d) => y(d.mean + 1.96 * d.se));
+  const line = d3.line().x((d) => x(d.year)).y((d) => y(d.mean));
+  const band = d3.area().x((d) => x(d.year)).y0((d) => y(d.mean - 1.96 * d.se)).y1((d) => y(d.mean + 1.96 * d.se));
 
   function draw(animate) {
     const t = svg.transition().duration(animate ? 800 : 0).ease(d3.easeCubicInOut);
     const shown = d3.groups(rows.filter((d) => d.direction === state.direction), (d) => d.set)
-      .map(([set, points]) => ({ set, main: points[0].main, points: points.sort((a, b) => a.period - b.period) }));
+      .map(([set, points]) => ({ set, main: points[0].main, points: points.sort((a, b) => a.year - b.year) }));
     // the main line keeps its key: it moves instead of disappearing
     const key = (d) => (d.main ? "main" : d.set);
 
@@ -64,19 +65,19 @@ export function proximityChart(d3, rows, { width = 900, alt } = {}) {
     series.transition(t).attr("opacity", 1);
     series.select("path.band").transition(t).attr("d", (d) => band(d.points)).attr("fill", (d) => COLOURS[d.set]);
     series.select("path.line").transition(t).attr("d", (d) => line(d.points)).attr("stroke", (d) => COLOURS[d.set]);
-    series.selectAll("circle").data((d) => d.points.map((p) => ({ ...p, colour: COLOURS[d.set] })), (p) => p.period).join(
-      (enter) => enter.append("circle").attr("r", 3.5).attr("cx", (p) => x(p.period + 2)).attr("cy", (p) => y(p.mean))
+    series.selectAll("circle").data((d) => d.points.map((p) => ({ ...p, colour: COLOURS[d.set] })), (p) => p.year).join(
+      (enter) => enter.append("circle").attr("r", 5).attr("opacity", 0).attr("cx", (p) => x(p.year)).attr("cy", (p) => y(p.mean))
         .on("mousemove", (event, p) => {
           const [mx, my] = d3.pointer(event, root.node());
-          const end = p.period === 2020 ? 2025 : p.period + 4;
-          tip.html(`<strong>${p.set}, ${p.period}-${end}</strong><br>${pct(p.mean)} ` +
+          d3.select(event.currentTarget).attr("opacity", 1);
+          tip.html(`<strong>${p.set}, ${p.year - 2}-${p.year + 2}</strong><br>${pct(p.mean)} ` +
             `(95% interval ${pct(p.mean - 1.96 * p.se)}-${pct(p.mean + 1.96 * p.se)})<br>${d3.format(",")(p.n)} theses`)
             .style("left", `${Math.min(mx + 12, width - 260)}px`).style("top", `${my + 12}px`).style("opacity", 1);
         })
-        .on("mouseleave", () => tip.style("opacity", 0)),
+        .on("mouseleave", (event) => { d3.select(event.currentTarget).attr("opacity", 0); tip.style("opacity", 0); }),
       (update) => update,
       (exit) => exit.remove())
-      .transition(t).attr("cx", (p) => x(p.period + 2)).attr("cy", (p) => y(p.mean)).attr("fill", (p) => p.colour);
+      .transition(t).attr("cx", (p) => x(p.year)).attr("cy", (p) => y(p.mean)).attr("fill", (p) => p.colour);
 
     yTitle.text(DIRECTIONS.find((d) => d[0] === state.direction)[2]);
     legend.selectAll("g").data(shown.map((d) => d.set), (d) => d).join(

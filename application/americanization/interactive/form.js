@@ -1,7 +1,7 @@
 // Form of the theses, by period of five years since 1960 (index.qmd). Buttons switch between
 // the share of theses written in English (French theses only) and the share of titles that
 // announce several essays (both countries). The French line slides to its new values; the
-// American line fades in and out.
+// US line fades in and out.
 // rows: {country, period, english, essays, n} (shares between 0 and 1, n: number of theses)
 
 const COLOURS = { France: "#0072B2", "United States": "#D55E00" };
@@ -66,8 +66,8 @@ export function formChart(d3, rows, { width = 900, alt } = {}) {
         .on("mousemove", (event, p) => {
           const [mx, my] = d3.pointer(event, root.node());
           const end = p.period === 2020 ? 2025 : p.period + 4;
-          tip.html(`<strong>${p.country === "France" ? "French" : "American"} theses, ${p.period}-${end}</strong><br>` +
-            `${fmt(p.english)} written in English, ${fmt(p.essays)} announcing several essays<br>${d3.format(",")(p.n)} theses`)
+          tip.html(`<strong>${p.country === "France" ? "French" : "US"} theses, ${p.period}-${end}</strong><br>` +
+            `${p.country === "France" ? `${fmt(p.english)} written in English, ` : ""}${fmt(p.essays)} announcing several essays<br>${d3.format(",")(p.n)} theses`)
             .style("left", `${Math.min(mx + 12, width - 280)}px`).style("top", `${my + 12}px`).style("opacity", 1);
         })
         .on("mouseleave", () => tip.style("opacity", 0)),
@@ -83,7 +83,7 @@ export function formChart(d3, rows, { width = 900, alt } = {}) {
       (enter) => {
         const g = enter.append("g").attr("opacity", 0);
         g.append("circle").attr("r", 4).attr("cy", -4).attr("fill", (d) => COLOURS[d]);
-        g.append("text").attr("x", 8).text((d) => (d === "France" ? "French theses" : "American theses"));
+        g.append("text").attr("x", 8).text((d) => (d === "France" ? "French theses" : "US theses"));
         return g;
       },
       (update) => update,

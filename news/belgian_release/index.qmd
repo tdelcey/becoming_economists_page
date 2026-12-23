@@ -3,6 +3,9 @@ title: "The Belgian Ph.D. database: version 1.0"
 description: "A first database of the doctoral theses in economics defended in Belgium, from the repositories of the universities"
 date: 2026-12-18
 draft: true
+# Draft: online at its address only; noindex asks search engines not to index it (remove both at publication)
+include-in-header:
+  text: '<meta name="robots" content="noindex">'
 ---
 
 <!--

@@ -7,7 +7,7 @@
 #   points, in a random order (the order in which they are drawn): country (0 France,
 #     1 United States), american (% of American titles among the closest,
 #     5_proximity.py), topic at each level (index in topics).
-#   maps: for each repulsion, the coordinates x 200 as 16-bit integers written in base64.
+#   maps: the coordinates x 200 as 16-bit integers written in base64.
 #   topics, for each level: label, words, a few titles of each country, and centre: the
 #     thesis at the centre of the topic, where its name is written (index in points).
 #   The shares of each country are computed in map.js.
@@ -33,13 +33,13 @@ theses <- read_parquet(here(website_data_path, "corpus.parquet")) %>%
   slice_sample(prop = 1) %>% # random drawing order: no country hidden below the other
   mutate(index = row_number() - 1L)
 
-# one row per thesis and repulsion
+# one row per thesis
 places <- read_parquet(here(website_data_path, "map_2d.parquet")) %>%
   inner_join(select(theses, thesis_id, index), by = "thesis_id") %>%
   arrange(index)
 
 to_base64 <- function(x) base64_enc(writeBin(as.integer(round(200 * x)), raw(), size = 2, endian = "little"))
-maps <- map(c(weak = "weak", medium = "medium", strong = "strong"), \(strength) {
+maps <- map(c(medium = "medium"), \(strength) {
   coordinates <- places %>% filter(repulsion == strength)
   stopifnot(nrow(coordinates) == nrow(theses), max(abs(c(coordinates$x, coordinates$y))) < 160)
   list(x = to_base64(coordinates$x), y = to_base64(coordinates$y))
