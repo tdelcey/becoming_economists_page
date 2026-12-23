@@ -22,9 +22,9 @@ setDTthreads(percent = 70)
 
 # The data live outside the repository, in a folder named "phd_data" shared
 # through Nextcloud. Each author's machine is recognised from the working
-# directory. Thomas's paths still point to the former Google Drive folder:
-# they must be replaced by the local copy of the shared Nextcloud "phd_data"
-# folder (a warning is raised below until then).
+# directory. Thomas's Linux machines use the Nextcloud copy (~/cloud); his other
+# machines still point to the former Google Drive folder (a warning is raised
+# below while the folder is not named "phd_data").
 if (str_detect(getwd(), "agoutsmedt")) {
   data_path <- file.path(path.expand("~"), "Nextcloud/Research/data/phd_data")
 } else if (str_detect(getwd(), "tdelcey")) {
@@ -84,14 +84,17 @@ US_pq_raw_data_path <- here(US_raw_data_path, "proquest")
 # on each page (US/R/aea_pdf/1_pdf_to_json.R, one JSON file per page)
 US_aea_pdf_path <- here(US_raw_data_path, "AEA_JEL", "pdf_original")
 US_aea_json_path <- here(US_intermediate_data_path, "pages_json")
-# Tidy US tables: CSV in cleaned_data/US (the national DuckDB, US_duckdb_path,
-# is defined below with databases_path; see notes/database_design.qmd)
-US_cleaned_data_path <- here(data_path, "cleaned_data/US") # published files (.csv) only
+# Tidy US tables: CSV and codebook in cleaned_data/US (US.duckdb in databases/, US_duckdb_path, below),
+# with the decisions of the disambiguation in cleaned_data/US/disambiguation/
+US_cleaned_data_path <- here(data_path, "cleaned_data/US") # published files only
+# Published files written by a run, moved to US_cleaned_data_path by update_database("US")
+# once the sanity check has passed
+US_staging_path <- here(US_intermediate_data_path, "staging")
 # Final US tables as .rds (typed), as for France: read these in R
 US_cleaned_tables_path <- here(US_intermediate_data_path, "cleaned_tables")
 
 # Dissertation records of the university libraries and repositories listed in
-# US/sources/sources.csv (US/R/library_records/): pages as harvested (one
+# US/R/library_records/sources.csv: pages as harvested (one
 # folder per source), and the tables made from them
 US_library_raw_path <- here(US_raw_data_path, "library_records")
 US_library_intermediate_path <- here(US_intermediate_data_path, "library_records")
@@ -116,7 +119,7 @@ FR_cleaned_tables_path <- here(FR_intermediate_data_path, "cleaned_tables")
 # National DuckDB databases (one file per country)
 databases_path <- here(data_path, "databases")
 FR_duckdb_path <- here(databases_path, "FR.duckdb")
-US_duckdb_path <- here(databases_path, "US.duckdb")
+US_duckdb_path <- here(databases_path, "US.duckdb") # published with the .csv, next to FR.duckdb
 
 # Belgium (French-speaking universities): Periscops (FNRS aggregator) is the
 # census of doctoral theses; each university repository gives the detailed
@@ -145,5 +148,17 @@ BE_irua_raw_data_path <- here(BE_raw_data_path, "irua")
 BE_irua_intermediate_data_path <- here(BE_intermediate_data_path, "irua")
 BE_vub_raw_data_path <- here(BE_raw_data_path, "vub")
 BE_vub_intermediate_data_path <- here(BE_intermediate_data_path, "vub")
+# Saint-Louis Bruxelles: the faculty's own list of its doctors (usl), for the
+# theses never deposited in DIAL
+BE_usl_raw_data_path <- here(BE_raw_data_path, "usl")
+BE_usl_intermediate_data_path <- here(BE_intermediate_data_path, "usl")
 
-BE_cleaned_data_path <- here(data_path, "cleaned_data/BE")
+# Records read in the raw pages by the collection scripts (one row per value): costly to
+# rebuild, read and never written by the steps (linked in the test copy, BE/R/steps.R)
+BE_parsed_records_path <- here(BE_intermediate_data_path, "parsed_records")
+
+BE_cleaned_data_path <- here(data_path, "cleaned_data/BE") # published files only
+# Final Belgian tables as .rds (typed); published files of a run, before update_database("BE") moves them
+BE_cleaned_tables_path <- here(BE_intermediate_data_path, "cleaned_tables")
+BE_staging_path <- here(BE_intermediate_data_path, "staging")
+BE_duckdb_path <- here(databases_path, "BE.duckdb")
