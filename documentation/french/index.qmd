@@ -47,6 +47,12 @@ if (!file.exists(here(FR_cleaned_tables_path, "thesis_text.rds"))) {
 
 [![](https://zenodo.org/badge/DOI/10.5281/zenodo.14541426.svg)](https://doi.org/10.5281/zenodo.14541426){fig-align=center}
 
+<!-- Version described: always the latest version published on Zenodo (block "latest" of FR/zenodo/metadata.json). Update this box at each release, in the same commit as the changelog. -->
+
+::: {.callout-note appearance="simple"}
+This documentation describes **version 2.1** of the French database, published on Zenodo on 22 December 2026 ([10.5281/zenodo.25531909](https://doi.org/10.5281/zenodo.25531909)), the latest version. The numbers given below are those of this version. The changes since the previous versions are listed in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/) (see also @sec-versions).
+:::
+
 # Introduction
 
 This database compiles information on Ph.D. dissertations in economics defended in France since 1900.^[While the focus is on France, both the database and its accompanying documentation are presented in English. This decision reflects its integration into a larger initiative, which seeks to establish a comprehensive global repository of Ph.D. dissertations in economics.]
@@ -102,7 +108,7 @@ If you use our data or scripts, please cite the following reference:  "Delcey Th
 }
 ```
 
-## Versions
+## Versions {#sec-versions}
 
 The database is updated when the sources publish new data, or when we correct or extend it. Each version has its own DOI on Zenodo; the DOI above always points to the latest one. The changes between versions are listed in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/), and the main versions are presented in the [news of the website](https://tdelcey.github.io/becoming_economists_page/news/).
 
@@ -118,7 +124,7 @@ Scripts written for version 1.x need to be adapted: the changelog gives each col
 
 ### What changed in version 2.1
 
-This documentation describes version 2.1 (December 2026). The structure of the tables is that of version 2.0, with four differences to know:
+The structure of the tables of version 2.1 is that of version 2.0, with four differences to know:
 
 - **University.** `university_name` is filled for every thesis whose institution is identified, and no longer only for the faculties and research centres. Use it to count the theses by university.
 - **Institution of the time.** A thesis registered under an institution created after the defence now has, when it can be found, the one that existed at that date (see @sec-cleaning-institutions).
