@@ -9,8 +9,8 @@ include-in-header:
 ---
 
 <!--
-DRAFT, prepared on 2026-12-18 (figures of the production run of 2026-12-19). Before publishing:
-- replace every DOI_TO_COME by the DOI of the Zenodo record (badge and links), and set the date;
+DRAFT, prepared on 2026-12-18 (figures of the production run of 2026-12-24). Before publishing:
+- set the date (the DOI, of the Zenodo draft of 2026-12-24, works once the record is published);
 - check the figures against the final run (thesis_metadata, preferred_record) and the documentation link;
 - remove `draft: true`.
 -->
@@ -19,15 +19,15 @@ DRAFT, prepared on 2026-12-18 (figures of the production run of 2026-12-19). Bef
 ![](../../assets/belgian_logo.png)
 :::
 
-[![](https://zenodo.org/badge/DOI/DOI_TO_COME.svg)](https://doi.org/DOI_TO_COME){fig-align=center}
+[![](https://zenodo.org/badge/DOI/10.5281/zenodo.25595339.svg)](https://doi.org/10.5281/zenodo.25595339){fig-align=center}
 
-We are happy to release the first version of the Belgian database of Ph.D. theses in economics. It contains 3,653 doctoral theses in economics defended in Belgian universities (3,819 records, duplicates included), from 1895 to 2026, with their authors, supervisors, jury members and institutions: 6,525 persons in all. It is built with the same structure as the [French database](../french_release_2/), so that the two countries can be studied together.
+We are happy to release the first version of the Belgian database of Ph.D. theses in economics. It contains 3,646 doctoral theses in economics defended in Belgian universities (3,818 records, duplicates included), from 1895 to 2026, with their authors, supervisors, jury members and institutions: 6,505 persons in all. It is built with the same structure as the [French database](../french_release_2/), so that the two countries can be studied together.
 
 ## The project in a few words
 
 [Becoming Economists](../../) collects data on the Ph.D. theses in economics of the 20th and 21st centuries, country by country, to study who became an economist, where, with whom and on what subjects. After France, Belgium is the second country released; the [United States](../../documentation/US/) and the [United Kingdom](../../documentation/UK) are in progress. Everything is open:
 
-- the data, as `.csv` files and a DuckDB file, on [Zenodo](https://doi.org/DOI_TO_COME) (licence CC BY 4.0);
+- the data, as `.csv` files and a DuckDB file, on [Zenodo](https://doi.org/10.5281/zenodo.25595339) (licence CC BY 4.0);
 - the [documentation](../../documentation/belgium/);
 - every decision taken by hand or by a language model, with its reason, in the same deposit.
 
@@ -44,16 +44,16 @@ The theses of UHasselt are not included yet, because we could not reach its repo
 
 | Main universities | Theses |
 |---|---:|
-| UCLouvain | 884 |
-| KU Leuven | 754 |
-| UGent | 682 |
+| UCLouvain | 882 |
+| KU Leuven | 753 |
+| UGent | 680 |
 | ULB | 540 |
-| UAntwerpen (with UFSIA, RUCA and UIA) | 394 |
+| UAntwerpen (with UFSIA, RUCA and UIA) | 395 |
 | ULiège | 186 |
-| UNamur | 104 |
+| UNamur | 102 |
 | VUB | 64 |
 
-<!-- Figures: institution_thesis_name of the preferred records, run of 2026-12-19; UCLouvain and ULB include their units before 1970. Check them before publishing. -->
+<!-- Figures: institution_thesis_name of the preferred records, run of 2026-12-24; UCLouvain and ULB include their units before 1970. Check them before publishing. -->
 
 ## What is a thesis in economics?
 
@@ -71,7 +71,7 @@ The table `thesis_selection` gives, for each thesis, the score of the model and 
 
 ## How to use the database
 
-The easiest way is to download `BE.duckdb` from [Zenodo](https://doi.org/DOI_TO_COME), a single file with all the tables, and to query it with [DuckDB](https://duckdb.org/) from R, Python or the command line. In R, for instance:
+The easiest way is to download `BE.duckdb` from [Zenodo](https://doi.org/10.5281/zenodo.25595339), a single file with all the tables, and to query it with [DuckDB](https://duckdb.org/) from R, Python or the command line. In R, for instance:
 
 ```r
 con <- DBI::dbConnect(duckdb::duckdb(), "BE.duckdb", read_only = TRUE)

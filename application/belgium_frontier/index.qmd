@@ -176,7 +176,7 @@ outside_units <- by_score %>% filter(score < 0.002, unit %in% units[1:2], !rule_
 ```{r}
 #| label: fig-overlap
 #| fig-cap: "The theses of the wide net by the definitions that keep them. A filled circle: the definition keeps the theses of this column; an empty one: it does not; a question mark: the repository gives no faculty, or one that mixes economics with social sciences"
-#| fig-alt: "Bar chart of the combinations of three definitions. The largest group, 932 theses, meets the three definitions; 643 theses meet none; 642 meet the score and the rules but have no known faculty; 365 have a high score only."
+#| fig-alt: "Bar chart of the combinations of three definitions. The largest group, 932 theses, meets the three definitions; 641 theses meet none; 639 meet the score and the rules but have no known faculty; 365 have a high score only."
 #| fig-width: 10
 #| fig-height: 5
 combinations <- theses %>%
@@ -330,7 +330,7 @@ The topics are not told the score, the faculty or the year. With another random 
 ```{r}
 #| label: fig-map
 #| fig-cap: "Map of the titles of the wide net, coloured by score of economics. The axes have no meaning; only the proximity counts (UMAP projection)"
-#| fig-alt: "Scatter plot of 3,653 points, one per thesis, with the names of the topics. Dark blue points (high score) are everywhere. They are denser on the left, around finance and macroeconomics, but red points (low score) are mixed with them in almost every area."
+#| fig-alt: "Scatter plot of 3,646 points, one per thesis, with the names of the topics. Dark blue points (high score) are everywhere. They are denser on the left, around finance and macroeconomics, but red points (low score) are mixed with them in almost every area."
 #| fig-width: 11
 #| fig-height: 8
 set.seed(1)
@@ -357,7 +357,7 @@ To measure it, we call a topic **inside** economics if at least 80% of its these
 ```{r}
 #| label: fig-topics
 #| fig-cap: "The topics of the wide net, from the highest to the lowest share of theses with a score of at least 0.9. Left: classes of score. Right: share of each topic kept by each definition (for the faculties: share of the theses whose faculty is known). In brackets: number of theses"
-#| fig-alt: "Two aligned panels with 28 topics in rows. On the left, stacked bars: the share of theses with a score of at least 0.9 goes from 98% for exchange rates to 42% for accounting, choice and history before 1900, without a break. On the right, dots for three definitions: they are often far from each other, for example 42%, 14% and 10% for history before 1900."
+#| fig-alt: "Two aligned panels with 27 topics in rows. On the left, stacked bars: the share of theses with a score of at least 0.9 goes from 90% for macroeconomics and money to 37% for sports and tourism, without a break. On the right, dots for three definitions: they are often far from each other, for example 43%, 14% and 9% for history before 1900."
 #| fig-width: 11
 #| fig-height: 10
 topic_order <- topics %>% arrange(core) %>% pull(label)
@@ -386,11 +386,11 @@ classes_plot <- classes_plot + theme(plot.margin = margin(r = 22))
 (classes_plot | kept_plot) + plot_annotation(caption = source_caption)
 ```
 
-**Most topics are mixed.** `r pct(check_value("Main topics", "core", "mixed"))` of the theses are in mixed topics (@fig-topics). Only two topics are inside economics, `r str_to_lower(topics_in[[1]])` and `r str_to_lower(topics_in[[2]])`, and a third one, banks and money, is just below the limit. No topic is outside: this is partly by construction, because the net was made to leave out the theses that are clearly in another discipline. Between the two ends there is a slope, not a step. Knowing the topic of a thesis tells us little about its side of the frontier: the topics account for `r pct(check_value("Main topics", "core", "r2"))` of the variance of the criterion "score of at least 0.9".
+**Most topics are mixed.** `r pct(check_value("Main topics", "core", "mixed"))` of the theses are in mixed topics (@fig-topics). Only two topics are inside economics, "`r str_to_lower(topics_in[[1]])`" and "`r str_to_lower(topics_in[[2]])`", and the second is just above the limit. No topic is outside: this is partly by construction, because the net was made to leave out the theses that are clearly in another discipline. Between the two ends there is a slope, not a step. Knowing the topic of a thesis tells us little about its side of the frontier: the topics account for `r pct(check_value("Main topics", "core", "r2"))` of the variance of the criterion "score of at least 0.9".
 
-**The order of the topics still makes sense.** Money, exchange rates, finance, banks, taxes and development are close to the centre. At the other end, we find topics that economics shares with another discipline: history, transport, education, accounting, the study of choice. Even there, `r pct(min(topics$core))` or more of the theses are typical of economics according to the score.
+**The order of the topics still makes sense.** Macroeconomics, banks, development, trade and taxes are close to the centre. At the other end, we find topics that economics shares with another discipline: sports, history, the study of choice, accounting, education, transport. Even there, `r pct(min(topics$core))` or more of the theses are typical of economics according to the score.
 
-**The definitions do not disagree at random.** They disagree on the topics that economics shares with another faculty. For history before 1900, the score keeps `r pct(topic_value("History before 1900", "core"))` of the theses, the rules `r pct(topic_value("History before 1900", "no_rule"))` and the faculties `r pct(topic_value("History before 1900", "faculty"))`: these theses speak of prices, trade and taxes, but they are defended in faculties of arts. For farming and food in the global South, it is `r pct(topic_value("Farming and food in the global South", "core"))`, `r pct(topic_value("Farming and food in the global South", "no_rule"))` and `r pct(topic_value("Farming and food in the global South", "faculty"))`: agricultural economics has its own faculties. Accounting shows the opposite: the rules and the faculties accept it, and the score hesitates.
+**The definitions do not disagree at random.** They disagree on the topics that economics shares with another faculty. For history before 1900, the score keeps `r pct(topic_value("History before 1900", "core"))` of the theses, the rules `r pct(topic_value("History before 1900", "no_rule"))` and the faculties `r pct(topic_value("History before 1900", "faculty"))`: these theses speak of prices, trade and taxes, but they are defended in faculties of arts. For rural development in Africa, it is `r pct(topic_value("Rural development in Africa", "core"))`, `r pct(topic_value("Rural development in Africa", "no_rule"))` and `r pct(topic_value("Rural development in Africa", "faculty"))`: agricultural economics has its own faculties. Accounting shows the opposite: the rules and the faculties accept it, and the score hesitates.
 
 #### Is it an effect of the method?
 
@@ -416,7 +416,7 @@ In all the checks, with the three criteria, `r pct(min(robustness$mixed))` or mo
 
 First, the result is weaker without the uncertain scores (`r pct(check_value("Main topics, without the scores between 0.1 and 0.9", "core", "mixed"))` instead of `r pct(check_value("Main topics", "core", "mixed"))`), so the errors of the score explain a part of the mixing, but not most of it.
 
-Second, **the institutions follow the topics more closely than the score does**. The topics account for `r pct(check_value("Main topics", "faculty_known", "r2"))` of the variance of the criterion "faculty of economics", against `r pct(check_value("Main topics", "core", "r2"))` for the score, and `r pct(check_value("Main topics", "faculty_known", "mixed"))` of the theses are in mixed topics instead of `r pct(check_value("Main topics", "core", "mixed"))`. This makes sense: a faculty is a place where some subjects are taught and others are not. With this criterion, history before 1900 and farming in the global South are outside economics, and the financing of firms is inside. The frontier still runs through most of the topics, but it is less blind to them.
+Second, **the institutions follow the topics more closely than the score does**. The topics account for `r pct(check_value("Main topics", "faculty_known", "r2"))` of the variance of the criterion "faculty of economics", against `r pct(check_value("Main topics", "core", "r2"))` for the score, and `r pct(check_value("Main topics", "faculty_known", "mixed"))` of the theses are in mixed topics instead of `r pct(check_value("Main topics", "core", "mixed"))`. This makes sense: a faculty is a place where some subjects are taught and others are not. With this criterion, history before 1900 and the topic of forests, plantations and land are outside economics, and the financing of firms and innovation are inside. The frontier still runs through most of the topics, but it is less blind to them.
 
 ### The frontier is not invisible
 
@@ -442,7 +442,7 @@ border_words %>% filter(rank <= 14) %>%
   theme(panel.grid.major.y = element_blank())
 ```
 
-**The two sides are not symmetrical.** The words of economics are few and strong: *economic*, *market*, *price*, *investment*, *growth*, *equilibrium*. The other side has no vocabulary of its own; its most typical words are vague (*life*, *practice*, *implementation*), because it is made of many disciplines. What the score recognises is thus less a set of subjects than **a way of speaking about them**. Housing, health, migration or the family can be studied with these words or without them. Here are some neighbours that the line separates:
+**The two sides are not symmetrical.** The words of economics are few and strong: *economic*, *market*, *wage*, *price*, *investment*, *growth*. The other side has no vocabulary of its own; its most typical words are vague (*life*, *practice*, *implementation*), because it is made of many disciplines. What the score recognises is thus less a set of subjects than **a way of speaking about them**. Housing, health, migration or the family can be studied with these words or without them. Here are some neighbours that the line separates:
 
 ```{r}
 #| label: tbl-neighbours
@@ -489,7 +489,7 @@ In Section 2, the number of theses had the same shape with all the definitions. 
 ```{r}
 #| label: fig-topic-time
 #| fig-cap: "Share of a topic in the theses of each period, with each definition. The eight topics for which the gap between the definitions is the largest, on average. Points with at least 100 theses (none for the faculties before 2000)"
-#| fig-alt: "Eight small line charts. History before 1900 falls from 14% to 3% in the wide net and from 9% to 3% with the score, but is flat and below 2% with the rules. Farming in the global South is around 8% in the net and with the score, and between 1% and 6% with the rules and the faculties."
+#| fig-alt: "Eight small line charts. History before 1900 falls from 13% to 3% in the wide net and from 9% to 3% with the score, but stays below 2% with the rules. Rural development in Africa is between 6% and 9% in the net and with the score, and lower with the rules and the faculties, between 1% and 6%."
 #| fig-width: 11
 #| fig-height: 6.2
 topic_time %>% filter(label %in% most_different) %>%
@@ -508,9 +508,9 @@ topic_time %>% filter(label %in% most_different) %>%
 
 [^history]: Caution is needed: there are only `r sum(theses$label == "History before 1900" & theses$year < 1990, na.rm = TRUE)` theses of this topic before 1990, and the old theses that the repositories have kept are not a sample of all those defended.
 
-**Some subjects depend on the institution.** Farming and food in the global South is one of the main topics of the 2010s with the score (`r time_value("Farming and food in the global South", "Score of at least 0.9", "2010s")` of the theses), and a small one with the faculties (`r time_value("Farming and food in the global South", "Faculty of economics", "2010s")`). A history of development economics in Belgium written from its faculties of economics would miss a large part of it.
+**Some subjects depend on the institution.** Rural development in Africa is one of the main topics of the 2010s with the score (`r time_value("Rural development in Africa", "Score of at least 0.9", "2010s")` of the theses), and a small one with the faculties (`r time_value("Rural development in Africa", "Faculty of economics", "2010s")`). A history of development economics in Belgium written from its faculties of economics would miss a large part of it.
 
-**The broad movements remain.** For all the topics, we compared the change of their share between the theses before 2000 and those since 2013. The changes in the wide net and with the score are close (correlation of `r number(change_cor[["Score of at least 0.9"]], accuracy = 0.01)`); they are less close with the rules (`r number(change_cor[["No rule against"]], accuracy = 0.01)`) and the faculties (`r number(change_cor[["Faculty of economics"]], accuracy = 0.01)`). Whatever the definition, energy, the environment, health and the family have grown, while Belgian and European farming has declined.
+**The broad movements remain.** For all the topics, we compared the change of their share between the theses before 2000 and those since 2013. The changes in the wide net and with the score are close (correlation of `r number(change_cor[["Score of at least 0.9"]], accuracy = 0.01)`); they are less close with the rules (`r number(change_cor[["No rule against"]], accuracy = 0.01)`) and the faculties (`r number(change_cor[["Faculty of economics"]], accuracy = 0.01)`). Whatever the definition, finance, energy, transport and the environment, health and the family have grown, while the study of the Belgian economy has declined.
 
 The words tell the same story. We looked for the words typical of each period in the wide net, and then among the theses with a high score. Of the 20 most typical words of a period, `r str_c(range(common_words$common), collapse = " to ")` are the same in both, depending on the period. In the 2020s, *circular*, *resilience* and *insight* are typical of both: fashions cross the frontier.
 
@@ -527,7 +527,7 @@ This also says something about economics. If the frontier followed the subjects,
 
 ## Limits
 
-- **The score is not a judge.** It was trained on labels given to a sample of theses, and it makes errors. For 566 of the `r comma(n_net)` theses of the net, three trainings of the same model do not agree on which side of 0.5 the thesis is. The [documentation](../../documentation/belgium/#sec-selection) gives its evaluation.
+- **The score is not a judge.** It was trained on labels given to a sample of theses, and it makes errors. For 565 of the `r comma(n_net)` theses of the net, three trainings of the same model do not agree on which side of 0.5 the thesis is. The [documentation](../../documentation/belgium/#sec-selection) gives its evaluation.
 - **Titles are short.** A title can hide a method or an approach. Some theses with an unclear title ("The duel") get a topic almost at random.
 - **The translations and the names of the topics** were made by a language model (Claude). The tables are in the repository and can be corrected.
 - **The old theses are few and not representative**: the changes before 1990 are fragile.
