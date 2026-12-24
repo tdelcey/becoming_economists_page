@@ -1,7 +1,8 @@
 #################### Belgium and France: persons in both databases ####################
 
 #' Purpose: the persons who appear in the French and in the Belgian databases, and what they did in each country.
-#' Input  : the final tables of the two databases (intermediate_data/<COUNTRY>/cleaned_tables/), linked by `entity_id`.
+#' Input  : the final tables of the two databases (intermediate_data/<COUNTRY>/cleaned_tables/), linked by `entity_id`;
+#'   the topics of 1_topics.R (doc_topic.parquet).
 #' Output : in website_data/belgium_france/
 #'   - persons.parquet    : one row per person in both databases, joint doctorates left out (roles in each country)
 #'   - crossings.parquet  : one row per person who defended in one country and supervised in the other
@@ -159,9 +160,8 @@ returns <- list(city = again(to_fr), city_random = replicate(300, again(mutate(t
 known_juries <- apart %>% filter(country == "France", year >= 2010) %>% filter(any(role == "jury"), .by = thesis_id) %>% distinct(thesis_id, year, university, title) %>%
   mutate(visited = thesis_id %in% to_fr$thesis_id) %>% left_join(language, by = "thesis_id") %>% left_join(cities, by = "university") %>%
   left_join(hosts %>% left_join(last_thesis, by = c("host" = "entity_id")) %>% summarise(host_trained = case_when(any(trained_in %in% "Belgium") ~ "Belgium", any(trained_in %in% "France") ~ "France"), .by = thesis_id), by = "thesis_id")
-# Topics of the article on Americanization (medium level), known for the French theses
-american <- here(data_path, "website_data", "americanization")
-known_juries <- known_juries %>% left_join(select(read_parquet(here(american, "doc_topic.parquet")), thesis_id, topic = medium), by = "thesis_id")
+# Topics made by 1_topics.R
+known_juries <- known_juries %>% left_join(filter(read_parquet(here(website_data_path, "doc_topic.parquet")), country == "FR") %>% select(thesis_id, topic, belgian_neighbours), by = "thesis_id")
 write_parquet(known_juries, here(website_data_path, "known_juries.parquet"))
 
 # Supervisors of Belgium since 2000: who sits on French juries, those trained in France or in Belgium?

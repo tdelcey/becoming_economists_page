@@ -5,7 +5,8 @@ website_data_path <- here(data_path, "website_data", "belgium_france")
 post_path <- here("application", "belgium_france")
 
 country_colours <- c("France" = "#0072B2", "Belgium" = "#E69F00")
-language_colours <- c("French-speaking" = "#0072B2", "Dutch-speaking" = "#D55E00")
+# Not the colours of the countries, so that blue always means France in this post
+language_colours <- c("French-speaking" = "#009E73", "Dutch-speaking" = "grey65")
 
 # Short name of a university. A university and its predecessors or successors have the same
 # short name, because the persons counted here often worked in both.

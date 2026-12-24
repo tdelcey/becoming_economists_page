@@ -10,6 +10,8 @@ include-in-header:
   text: '<meta name="robots" content="noindex">'
 image: "/application/belgium_france/preview.png"
 bibliography: references.bib
+resources:
+  - interactive/flows.js
 execute:
   echo: false
   warning: false
@@ -20,7 +22,7 @@ execute:
 DRAFT, prepared on 2026-12-24 with the French database 2.1 and the Belgian database 1.0. Before publishing:
 - check the persons of the folded list (most links between the two databases were decided by the language model) and
   not_based_in_belgium.csv (persons left out of the juries because they work elsewhere);
-- after any correction, rerun scripts/1_crossings.R and 2_preview.R, then render: the numbers follow, not the names and examples;
+- after any correction, rerun scripts/1_topics.R, 2_crossings.R and 3_preview.R, then render: the numbers follow, not the names and examples;
 - wait for the release of the Belgian database; set a date; remove `draft: true` and the noindex.
 -->
 
@@ -34,7 +36,7 @@ DRAFT, prepared on 2026-12-24 with the French database 2.1 and the Belgian datab
 #| label: setup
 #| include: false
 
-# Tables built by scripts/1_crossings.R, to rerun after each version of one of the two databases
+# Tables built by scripts/2_crossings.R, to rerun after each version of one of the two databases
 source(here::here("paths_and_packages.R"))
 source(here("application", "belgium_france", "functions.R"))
 read_data <- \(x) read_parquet(here(website_data_path, paste0(x, ".parquet")))
@@ -54,14 +56,20 @@ hosted <- juries %>% summarise(n = n(), share = mean(visited), visited = sum(vis
 host_value <- \(country, column) hosted[[column]][hosted$host_trained %in% country]
 city_share <- juries %>% summarise(n = n(), share = mean(visited), .by = city)
 
-topic_labels <- read_csv(here("application", "americanization", "topic_labels.csv"), show_col_types = FALSE) %>% filter(level == "medium") %>% select(topic, label)
-topics <- juries %>% inner_join(topic_labels, by = "topic") %>% summarise(n = n(), share = mean(visited), visited = sum(visited), .by = label)
+# Topics of the theses of the two countries (scripts/1_topics.R)
+topic_labels <- read_csv(here(post_path, "topic_labels.csv"), show_col_types = FALSE) %>% select(topic, label)
+belgian_share <- read_data("doc_topic") %>% summarise(belgian = mean(country == "BE"), .by = topic)
+topics <- juries %>% inner_join(topic_labels, by = "topic") %>% summarise(n = n(), share = mean(visited), visited = sum(visited), .by = c(topic, label)) %>%
+  left_join(belgian_share, by = "topic") %>% filter(n >= 50)
 topic_share <- \(x) pct(topics$share[topics$label == x])
+topic_belgian <- \(x) pct(topics$belgian[topics$label == x])
 # Number of persons based in Belgium behind the visits of a topic
 topic_persons <- function(x) {
   ids <- juries$thesis_id[juries$topic %in% topic_labels$topic[topic_labels$label == x]]
   visits %>% filter(thesis_id %in% ids) %>% summarise(visits = n(), persons = n_distinct(entity_id))
 }
+# Theses in four groups of equal size, by the share of Belgian theses among their closest titles
+close_to_belgium <- juries %>% filter(!is.na(belgian_neighbours)) %>% mutate(group = ntile(belgian_neighbours, 4)) %>% summarise(share = mean(visited), .by = group) %>% arrange(group)
 
 communities <- c(Namur = "French-speaking", UCLouvain = "French-speaking", ULB = "French-speaking", Liège = "French-speaking",
                  "KU Leuven" = "Dutch-speaking", VUB = "Dutch-speaking", Antwerp = "Dutch-speaking", Ghent = "Dutch-speaking")
@@ -75,7 +83,7 @@ english <- visits %>% filter(year >= 2010) %>% mutate(community = communities[ho
 english_of <- \(x) pct(english$share[english$community %in% x])
 ```
 
-Economics has become a "global profession", with the United States at its centre [@fourcade2006construction]. Seen from Europe, this internationalization is often told as an Americanization: we asked in [another post](../americanization/) whether French theses came closer to US ones. But economists also circulate between neighbours. From the 1980s on, European economists built journals, networks and an association of their own, partly to escape their isolation at home [@fourcade2006construction, p. 176]. Does this Europe of economists also exist in the ordinary life of universities, where people are trained, supervise students and sit on juries?
+Economics has become a "global profession", with the United States at its centre [@fourcade2006construction]. Seen from Europe, this internationalization is often told as an Americanization. But economists also circulate between neighbours. From the 1980s on, European economists built journals, networks and an association of their own, partly to escape their isolation at home [@fourcade2006construction, p. 176]. Does this Europe of economists also exist in the ordinary life of universities, where people are trained, supervise students and sit on juries?
 
 Belgium and France are a good place to look. They share a border and, for a part of Belgium, a language. Belgian economics was also international early on. Many of its best economists went to study in the United States and came back [@maesMigration2005]. In Louvain, CORE, the research centre founded by Jacques Drèze, became a meeting place with French economists: in the 1970s, many came as visitors, such as Jean-Pascal Benassy, Paul Champsaur or Jean-Jacques Laffont, and the study of economies in disequilibrium became one of its trademarks [@duppeHow2017, pp. 263-264]. The European doctoral programme launched by Louvain, the LSE and Bonn in 1978, later joined by the EHESS in Paris, required students to work in two of these institutions [@maesMigration2005, p. 81]. And small countries tend to turn to larger ones: Swiss economics, "surrounded by (culturally and linguistically) 'big' and 'central' neighbours", first imported its professors and ideas from Germany and France [@rossierInternationalisation2018, p. 193].
 
@@ -86,7 +94,7 @@ With our [French](../../documentation/french/) and [Belgian](../../documentation
 
 - **Few economists make a career across the border**: `r nrow(crossings)` defended their thesis in one country and supervised in the other. Louvain is at the centre, in both directions.
 - **Those who sit on juries abroad come back**, to the same cities and often to the same colleagues. We find no sign that they go back to the university of their own thesis, but having been trained across the border goes with many more links to it.
-- **They circulate on some subjects more than others**: transport, digital markets, African development, the family. Behind each of them, there are a few specialists.
+- **They circulate on some subjects more than others**: digital markets, transport, African development, the family. These are not always the subjects on which Belgium has the most theses: finance, a Belgian strength, hardly crosses the border.
 - **French-speaking universities are much closer to France than Dutch-speaking ones**. Yet most of the French theses that Belgian economists examine are written in English.
 :::
 
@@ -94,32 +102,28 @@ As for our other posts, this is a first exploration, not a research article. The
 
 ## Careers across the border
 
-The strongest way to cross a border is to be trained on one side and to train others on the other. `r nrow(to_belgium)` persons defended their thesis in France and then supervised in Belgium; `r nrow(to_france)` did the reverse (@fig-flows). Since France produced more than six times as many theses, the second move is proportionally much more frequent: the smaller country sends more of its economists to its neighbour.[^persons]
+The strongest way to cross a border is to be trained on one side and to train others on the other. `r nrow(to_belgium)` persons defended their thesis in France and then supervised in Belgium; `r nrow(to_france)` did the reverse (@fig-flows; point at a university or a band to see who they are). Since France produced more than six times as many theses, the second move is proportionally much more frequent: the smaller country sends more of its economists to its neighbour.[^persons]
 
 ```{r}
-#| label: fig-flows
-#| fig-cap: "From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors; UCLouvain includes FUCaM and Saint-Louis."
-#| fig-alt: "Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, above all Toulouse, Aix-Marseille and Lille."
-#| fig-width: 12
-#| fig-height: 7.5
+#| label: flows-data
+# A person per band; names of universities without their dates
+without_dates <- \(x) str_remove_all(x, " \\([^()]*\\)(?= \\||$)") %>% str_split(" \\| ") %>% map_chr(\(x) paste(unique(x), collapse = "; "))
+flow_persons <- crossings %>%
+  transmute(id = entity_id, name, from, trained = trained_at, main, thesis_year, thesis_place = without_dates(thesis_university), places = without_dates(full),
+            n, years = if_else(first == last, as.character(first), paste0(first, "–", last)))
+ojs_define(flow_persons = flow_persons, country_colours = as.list(country_colours))
+```
 
-# One plot per direction, so that the universities of each side are ordered by number of persons, "Other universities" last
-by_size <- function(x) {
-  x <- fct_infreq(x)
-  if ("Other universities" %in% levels(x)) fct_relevel(x, "Other universities", after = Inf) else x
-}
-plot_flows <- function(the_country, the_title) {
-  crossings %>% filter(from == the_country) %>% mutate(trained_at = by_size(trained_at), main = by_size(main)) %>%
-    ggplot(aes(axis1 = trained_at, axis2 = main)) +
-    geom_alluvium(fill = country_colours[[the_country]], alpha = 0.55, width = 0.04) +
-    geom_stratum(width = 0.04, fill = "grey30", colour = "white") +
-    geom_text(stat = "stratum", aes(label = after_stat(paste0(stratum, " (", count, ")")), hjust = after_stat(if_else(x == 1, 1, 0)),
-                                    x = after_stat(if_else(x == 1, x - 0.04, x + 0.04))), size = 4.8) +
-    scale_x_continuous(expand = expansion(add = 0.8)) + scale_y_continuous(expand = expansion(0.01)) +
-    labs(title = the_title) + theme_void(base_size = 16) +
-    theme(plot.title = element_text(face = "bold", size = rel(1), hjust = 0.5, margin = margin(b = 10)))
-}
-plot_flows("France", "Thesis in France, supervision in Belgium") + plot_flows("Belgium", "Thesis in Belgium, supervision in France")
+```{ojs}
+//| echo: false
+import {flowChart} from "./interactive/flows.js"
+```
+
+```{ojs}
+//| label: fig-flows
+//| fig-cap: "From the university of the thesis (left) to the main university of supervision (right). Each band is one person. Universities are grouped with their predecessors and successors; UCLouvain includes FUCaM and Saint-Louis. The full list is at the end of the post."
+//| echo: false
+flowChart(d3, transpose(flow_persons), {width: width, colours: country_colours, alt: "From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, above all Toulouse, Aix-Marseille and Lille."})
 ```
 
 Louvain is the crossroads. It trained `r sum(to_france$trained_at == "UCLouvain")` of the `r nrow(to_france)` economists who went to France, and received `r sum(to_belgium$main == "UCLouvain")` of the `r nrow(to_belgium)` who came from there. Helmuth Cremer and Christian Gollier defended their theses in Louvain in the late 1980s, and each supervised more than ten in Toulouse. In the other direction, Raouf Boucekkine, a doctor of Paris 1, supervised `r to_belgium$n[to_belgium$name == "Raouf Boucekkine"]` theses in Louvain, before supervising in Aix-Marseille. The border was crossed twice, and not towards the starting point.
@@ -130,28 +134,31 @@ Such careers remain rare. `r sum(to_belgium$n == 1)` of the `r nrow(to_belgium)`
 
 Most crossings are shorter: a day on a jury. French juries are well recorded since the early 2010s, so we can follow the economists based in Belgium who are invited to France.[^base] There are `r returns$persons` of them, for `r returns$visits` visits.
 
-Half of them came more than once, and these regulars make `r pct(returns$visits_of_several)` of the visits. @fig-returns shows the most frequent visitors.
+Half of them came more than once, and these regulars make `r pct(returns$visits_of_several)` of the visits. @fig-returns shows the most frequent visitors. For twelve of the fourteen, Paris is the usual destination. The two others have made their own way: Pierre-Guillaume Méon, from Brussels, went five times to Strasbourg, and Fabienne Leloup, from Louvain, several times to Lille, Arras and Toulon, and never to Paris.
 
 ```{r}
 #| label: fig-returns
-#| fig-cap: "The economists based in Belgium who sat most often on juries in France (at least five times). Each point is a thesis. Colour: is it the first visit to this city, a return to the city, or a thesis whose supervisor they had already met on a jury?"
-#| fig-alt: "One line per economist, one point per jury, along the years. Most lines start with new cities and then mix new cities, returns to known cities and juries with supervisors already met."
+#| fig-cap: "The regulars return to the same cities, first of all Paris. Number of juries per city for the economists based in Belgium who sat on at least five juries in France. Blue: cities where they went several times; grey: a single time (\"Elsewhere\": each time another city)."
+#| fig-alt: "Table of circles, one row per economist and one column per city, with the number of juries. Nearly all have a large circle in Paris, up to 12 for Sandy Tubeuf. Pierre-Guillaume Méon went five times to Strasbourg, Fabienne Leloup three times to Lille and never to Paris. Most other circles are single visits."
 #| fig-width: 11
 #| fig-height: 7
 
-regulars <- visits %>% add_count(entity_id, name = "total") %>% filter(total >= 5) %>%
-  mutate(name = fct_reorder(paste0(name, " (", home, ")"), total),
-         kind = factor(kind, c("In a new city", "In a city visited before", "With a supervisor met before"))) %>%
-  # several juries of one person in one year: points one above the other
-  mutate(line = as.integer(name)) %>% mutate(height = line + (row_number() - (n() + 1) / 2) * 0.24, .by = c(name, year))
-ggplot(regulars, aes(year, height, colour = kind, shape = kind)) +
-  geom_line(aes(y = line, group = name), colour = "grey80", linewidth = 0.5) +
-  geom_point(size = 3.2, stroke = 1.1) +
-  scale_y_continuous(breaks = seq_along(levels(regulars$name)), labels = levels(regulars$name), expand = expansion(add = 0.6)) +
-  scale_colour_manual(values = c("grey45", "#56B4E9", "#D55E00"), name = NULL) +
-  scale_shape_manual(values = c(1, 16, 17), name = NULL) +
-  scale_x_continuous(expand = expansion(0.03), breaks = scales::breaks_width(5)) +
-  labs(x = NULL, y = NULL) + theme_post() + theme(panel.grid.major.y = element_blank())
+regulars <- visits %>% add_count(entity_id, name = "total") %>% filter(total >= 5) %>% mutate(person = paste0(name, " (", home, ")"))
+# Cities where nobody of the list went twice are put together
+own_column <- regulars %>% count(city, name) %>% summarise(own = any(n > 1), total = sum(n), .by = city) %>% filter(own) %>% arrange(desc(total)) %>% pull(city)
+by_city <- regulars %>% mutate(column = if_else(city %in% own_column, city, "Elsewhere")) %>%
+  summarise(n = n(), most = max(table(city)), .by = c(person, total, column)) %>%
+  mutate(several = most > 1, person = fct_reorder(person, total), column = factor(column, c(own_column, "Elsewhere")))
+ggplot(by_city, aes(column, person)) +
+  geom_point(aes(size = n, colour = several)) +
+  geom_text(aes(label = n), size = 4.8, colour = "white", fontface = "bold", data = \(d) filter(d, several)) +
+  geom_text(aes(label = n), size = 4.8, colour = "grey20", data = \(d) filter(d, !several)) +
+  scale_size_area(max_size = 15, guide = "none") +
+  scale_colour_manual(values = c("TRUE" = "#0072B2", "FALSE" = "grey85"), guide = "none") +
+  scale_x_discrete(position = "top", labels = \(x) str_replace(x, "-", "-\n"), expand = expansion(add = 0.6)) +
+  scale_y_discrete(expand = expansion(add = c(0.6, 0.8))) +
+  labs(x = NULL, y = NULL) + theme_post() +
+  theme(panel.grid.major.x = element_blank(), axis.text = element_text(colour = "grey15"), axis.text.x.top = element_text(size = rel(0.9)))
 ```
 
 Is this more than chance? A person who travels often to France will end up in Paris several times. We therefore compared the visits with the same visits distributed at random between cities. When Belgian economists come back, it is to a city where they have already been in `r pct(returns$city)` of the cases, against `r pct(returns$city_random)` at random. And in `r pct(returns$host)` of the cases, the supervisor of the thesis is someone whose student they have already examined, against `r pct(returns$host_random)` at random. Circulation follows persons more than places.
@@ -167,30 +174,36 @@ A few persons who once crossed the border thus make it easier for others to cros
 
 ## On which subjects?
 
-To know what circulates, we use the topics of our [post on Americanization](../americanization/), which group the titles of the French theses. For each topic, @fig-topics gives the share of juries with at least one member based in Belgium.
+To know what circulates, we grouped the French and Belgian theses defended since 2010 by the closeness of their titles, the two countries together.[^topics] We can then ask two questions for each subject: how often does a French jury have a member based in Belgium, and how much do Belgian universities themselves work on it? If economists were invited simply because their country is strong on a subject, the points of @fig-topics would go up from left to right.
 
 ```{r}
 #| label: fig-topics
-#| fig-cap: "Share of the French theses defended since 2010 whose jury has a member based in Belgium, by topic (topics with at least 70 theses). The dashed line is the average. Number of theses with such a member in brackets."
-#| fig-alt: "Bars by topic. Transport and networks are first, followed by the family, Sub-Saharan Africa and migration. Finance, banking, the Maghreb and risk are last."
+#| fig-cap: "The subjects on which Belgian economists are invited are not always those on which Belgium has the most theses. Each point is a subject; its size gives the number of French theses with a known jury (at least 50). Dashed line: average of all the subjects. Blue: subjects at 8% or more."
+#| fig-alt: "Scatter plot of 24 subjects. Family and gender and digital markets are the highest, at 12 to 13%, followed by Sub-Saharan Africa, political economy, transport, health and migration. Financial markets have the highest share of Belgian theses, 44%, but only 2% of juries with a Belgian member. Decision and behaviour and the Maghreb are also at the bottom. The points show no overall slope."
 #| fig-width: 11
-#| fig-height: 9
+#| fig-height: 8.5
 
 average <- mean(juries$visited)
-topics %>% filter(n >= 70) %>% mutate(label = fct_reorder(label, share), above = share > average) %>%
-  ggplot(aes(share, label, fill = above)) + geom_col(width = 0.7) +
-  geom_vline(xintercept = average, linetype = "dashed", colour = "grey30") +
-  geom_text(aes(label = paste0(pct(share), " (", visited, ")")), hjust = 0, nudge_x = 0.002, size = 4.6) +
-  scale_fill_manual(values = c("TRUE" = "#0072B2", "FALSE" = "grey70"), guide = "none") +
-  scale_x_continuous(labels = pct, expand = expansion(c(0, 0.12))) +
-  labs(x = "French theses with a jury member based in Belgium", y = NULL) + theme_post() + theme(panel.grid.major.y = element_blank())
+topics %>% mutate(high = share >= 0.08) %>%
+  ggplot(aes(belgian, share)) +
+  geom_hline(yintercept = average, linetype = "dashed", colour = "grey55") +
+  annotate("text", x = 0.075, y = average, label = paste0("Average: ", percent(average, accuracy = 0.1)), vjust = -0.6, colour = "grey35", size = 4.6) +
+  geom_point(aes(size = n, colour = high), alpha = 0.85) +
+  ggrepel::geom_text_repel(aes(label = label, colour = high, fontface = if_else(high, "bold", "plain"), point.size = sqrt(n) / 3.2), size = 4.7, seed = 2, nudge_y = case_match(topics$label, "Sub-Saharan Africa" ~ 0.004, "Transport and cities" ~ -0.004, .default = 0), box.padding = 0.35, min.segment.length = 0.3, max.overlaps = Inf) +
+  scale_colour_manual(values = c("TRUE" = "#0072B2", "FALSE" = "grey35"), guide = "none") +
+  scale_size_area(max_size = 9, guide = "none") + continuous_scale("point.size", palette = identity, rescaler = \(x, ...) x, guide = "none") +
+  scale_x_continuous(labels = pct, limits = c(0, 0.5), expand = expansion(0.01)) +
+  scale_y_continuous(labels = pct, limits = c(0, NA), expand = expansion(c(0.01, 0.06))) +
+  labs(x = "Belgian theses among the theses of the two countries on this subject", y = "French juries with a member based in Belgium") + theme_post()
 ```
 
-The circulation is not spread evenly. Belgian economists are present on the juries of `r topic_share("Railroads and transport")` of the theses on transport and `r topic_share("Networks, telecommunications and patents")` of those on networks, telecommunications and patents, but `r topic_share("Banking and credit")` of those on banking. Three kinds of subjects stand out:
+They hardly do. The share of juries with a Belgian member goes from `r topic_share("Digital markets and competition")` for digital markets to `r topic_share("Maghreb and Lebanon")` for theses on the Maghreb and Lebanon, without following the weight of Belgium in the subject. Three cases stand out:
 
-- **Specialities that few people practise.** The `r topic_persons("Railroads and transport")$visits` visits on transport were made by `r topic_persons("Railroads and transport")$persons` persons, from Leuven, Antwerp, Namur and Liège. In a small speciality, a jury may need to look abroad, and the neighbour is close. Health is an extreme case: one person, Sandy Tubeuf, trained in Aix-Marseille and now professor in Louvain, makes most of the visits, nearly all to Paris.
-- **Development economics.** Africa is the subject with the largest number of visits, and the least dependent on a few persons (`r topic_persons("Sub-Saharan Africa")$persons`). Namur, with its economists of development and of the family, and Brussels, with its specialists of microfinance, meet a French tradition here. The colonial past of the two countries and the French-speaking students from Africa may also play a role, which we cannot measure here.
-- **The absent ones.** Finance, banking and money, although central in French theses, attract few Belgian economists. These fields may recruit their juries in a wider market, or simply at home: to know, we would have to look at all the foreign members, not only the Belgian ones.
+- **Specialities that few people practise.** The `r topic_persons("Digital markets and competition")$visits` visits on digital markets and competition were made by `r topic_persons("Digital markets and competition")$persons` persons, first of all Paul Belleflamme and Axel Gautier. Transport is close, with Stef Proost. In a small speciality, a jury may need to look abroad, and the neighbour is near. Health is an extreme case: one person, Sandy Tubeuf, trained in Aix-Marseille and now professor in Louvain, makes most of the visits, nearly all to Paris.
+- **Development, broadly speaking.** Sub-Saharan Africa is the subject with the largest number of visits, and does not depend on a few persons only (`r topic_persons("Sub-Saharan Africa")$persons`). Namur, with its economists of development and of the family, and Brussels, with its specialists of political economy and microfinance, meet a French tradition here. The family, migration and political economy, often studied in poor countries, are close to it. The colonial past of the two countries may also play a role, which we cannot measure here.
+- **A strength that does not travel.** Financial markets and econometrics are the most Belgian of these subjects: `r topic_belgian("Financial markets and econometrics")` of the theses of the two countries. Yet only `r topic_share("Financial markets and econometrics")` of the French juries on them have a member based in Belgium. This field may recruit in a wider market, or simply at home: to know, we would have to look at all the foreign members, not only the Belgian ones.
+
+Closeness does count a little, if we look at the theses one by one. When a French thesis has many Belgian ones among the titles closest to its own, a Belgian member is more frequent: `r pct(last(close_to_belgium$share))` in the quarter of the theses closest to Belgium, against `r pct(first(close_to_belgium$share))` in the quarter furthest from it. But the difference is small: a common subject does not explain by itself who is invited.
 
 ## A border of language?
 
@@ -198,7 +211,7 @@ If proximity were only a matter of kilometres, Ghent, much closer to Lille than 
 
 ```{r}
 #| label: fig-universities
-#| fig-cap: "Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."
+#| fig-cap: "Supervisors of French-speaking universities are more often in both databases. Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."
 #| fig-alt: "Horizontal bars by university. Namur is first, then UCLouvain, ULB and Liège, all French-speaking. KU Leuven, VUB, Antwerp and Ghent, all Dutch-speaking, are below."
 #| fig-width: 10
 #| fig-height: 5.5
@@ -207,9 +220,8 @@ by_university %>% mutate(short = fct_reorder(short, share), community = factor(c
   ggplot(aes(share, short, fill = community)) + geom_col(width = 0.7) +
   geom_text(aes(label = paste0(pct(share), "  (", linked, " of ", supervisors, ")")), hjust = 0, nudge_x = 0.005, size = 5) +
   scale_fill_manual(values = language_colours, name = NULL) +
-  scale_x_continuous(labels = pct, expand = expansion(c(0, 0.22))) +
-  labs(x = "Supervisors who also appear in the French database", y = NULL) +
-  theme_post() + theme(panel.grid.major.y = element_blank())
+  # the values are written at the end of the bars: no axis
+  scale_x_continuous(breaks = NULL, expand = expansion(c(0, 0.24))) + labs(x = NULL, y = NULL) + theme_post() + theme(panel.grid.major.y = element_blank())
 ```
 
 The four French-speaking universities come first and the four Dutch-speaking ones last: `r pct(by_community[["French-speaking"]])` of the supervisors against `r pct(by_community[["Dutch-speaking"]])`.[^language] For economists, the border that counts most may thus be inside Belgium.
@@ -245,6 +257,8 @@ crossings %>% arrange(desc(from), desc(n), name) %>%
 If you find a mistake, or a person who is missing, please [tell us](https://codeberg.org/tdelcey/becoming_economists/issues).
 
 [^persons]: We leave out the `r n_joint` joint doctorates between the two countries, which put the same supervisors and juries in both databases although nobody crossed the border. These numbers are a minimum: the thesis of many supervisors is in neither database, because it is older than our sources or was defended in a third country. Two persons are linked by a written rule or by a decision taken one by one, most often by a language model, and we have not measured the share of errors (see the [documentation](../../documentation/belgium/)).
+
+[^topics]: For each thesis, a language model (BGE-M3) turns the title, in English when it exists, without formulas such as "Three essays on", into a vector; titles on close subjects have close vectors. Each title is linked to its 15 closest ones, and an algorithm (Leiden) looks for groups with many links between them. We gave the 25 groups their names. The borders between subjects are partly arbitrary: with another random start, some theses change group. One group, the theses on Belgium, has almost no French thesis and is not shown. With so few visits, one or two regulars are enough to move a small subject.
 
 [^base]: A person is based in Belgium if they supervised more theses there than in France or, without supervision, if IdRef places them there. We read the list of the visitors and removed `r nrow(read_csv(here(post_path, "not_based_in_belgium.csv"), show_col_types = FALSE))` persons who work elsewhere, for instance at Paris 1 or in Luxembourg. We do not study the visits in the other direction: in Belgium, only Brussels, Liège and Namur record most of their juries. Visits before 2010 are few, as French juries were rarely recorded; those of Toulouse, where several economists trained in Louvain supervise, are still mostly missing. The random distribution keeps the number of visits of each person and of each city or supervisor.
 
