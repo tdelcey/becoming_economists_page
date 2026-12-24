@@ -9,7 +9,7 @@
 <meta name="author" content="Thomas Delcey">
 <meta name="author" content="Aurelien Goutsmedt">
 <meta name="dcterms.date" content="2026-12-24">
-<meta name="description" content="The French and Belgian databases share the same identifiers, so that we can follow a person from one country to the other. Few economists defend a thesis in one country and supervise in the other, and the links with France depend a lot on the Belgian university.">
+<meta name="description" content="We often tell the internationalization of economics as a story about the United States. What about two neighbours that share a language? We follow the economists who are in both our French and our Belgian databases: where they were trained, where they supervise, whose juries they sit on, and on which subjects. They are few, they come back, and they often meet the same colleagues.">
 
 <title>Belgium and France: who crosses the border?</title>
 <style>
@@ -30,7 +30,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -177,10 +196,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#from-494-persons-to-57" id="toc-from-494-persons-to-57" class="nav-link active" data-scroll-target="#from-494-persons-to-57">From 494 persons to 57</a></li>
-  <li><a href="#two-directions" id="toc-two-directions" class="nav-link" data-scroll-target="#two-directions">Two directions</a></li>
-  <li><a href="#the-other-border" id="toc-the-other-border" class="nav-link" data-scroll-target="#the-other-border">The other border</a></li>
-  <li><a href="#what-we-cannot-say" id="toc-what-we-cannot-say" class="nav-link" data-scroll-target="#what-we-cannot-say">What we cannot say</a></li>
+  <li><a href="#careers-across-the-border" id="toc-careers-across-the-border" class="nav-link active" data-scroll-target="#careers-across-the-border">Careers across the border</a></li>
+  <li><a href="#do-they-come-back" id="toc-do-they-come-back" class="nav-link" data-scroll-target="#do-they-come-back">Do they come back?</a></li>
+  <li><a href="#on-which-subjects" id="toc-on-which-subjects" class="nav-link" data-scroll-target="#on-which-subjects">On which subjects?</a></li>
+  <li><a href="#a-border-of-language" id="toc-a-border-of-language" class="nav-link" data-scroll-target="#a-border-of-language">A border of language?</a></li>
+  <li><a href="#a-small-europe-of-economists" id="toc-a-small-europe-of-economists" class="nav-link" data-scroll-target="#a-small-europe-of-economists">A small Europe of economists</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -198,7 +218,7 @@ ul.task-list li input[type="checkbox"] {
 
 <div>
   <div class="description">
-    The French and Belgian databases share the same identifiers, so that we can follow a person from one country to the other. Few economists defend a thesis in one country and supervise in the other, and the links with France depend a lot on the Belgian university.
+    We often tell the internationalization of economics as a story about the United States. What about two neighbours that share a language? We follow the economists who are in both our French and our Belgian databases: where they were trained, where they supervise, whose juries they sit on, and on which subjects. They are few, they come back, and they often meet the same colleagues.
   </div>
 </div>
 
@@ -244,81 +264,145 @@ ul.task-list li input[type="checkbox"] {
 
 <!--
 DRAFT, prepared on 2026-12-24 with the French database 2.1 and the Belgian database 1.0. Before publishing:
-- check the persons of the folded table (the links between the two databases were mostly decided by the language model);
-- after any correction, rerun scripts/1_crossings.R and 2_preview.R, then render: the numbers of the text follow, not the names quoted;
+- check the persons of the folded list (most links between the two databases were decided by the language model) and
+  not_based_in_belgium.csv (persons left out of the juries because they work elsewhere);
+- after any correction, rerun scripts/1_crossings.R and 2_preview.R, then render: the numbers follow, not the names and examples;
 - wait for the release of the Belgian database; set a date; remove `draft: true` and the noindex.
 -->
-<p>Economists travel, but national databases stop at the border. The <a href="../../documentation/french/">French</a> and the <a href="../../documentation/belgium/">Belgian</a> databases were built with the same structure, and a person found in both has the same identifier. We can therefore ask a question that neither could answer alone: who is active on both sides of the border?</p>
-<section id="from-494-persons-to-57" class="level2">
-<h2 class="anchored" data-anchor-id="from-494-persons-to-57">From 494 persons to 57</h2>
-<p>494 persons are in both databases. This number says less than it seems, for two reasons.</p>
+<style>
+.in-short.callout .callout-body, .in-short.callout > .callout-header { font-size: var(--bs-body-font-size, 1.1rem) !important; }
+</style>
+<p>Economics has become a “global profession”, with the United States at its centre <span class="citation" data-cites="fourcade2006construction">(<a href="#ref-fourcade2006construction" role="doc-biblioref">Fourcade 2006</a>)</span>. Seen from Europe, this internationalization is often told as an Americanization: we asked in <a href="../americanization/">another post</a> whether French theses came closer to US ones. But economists also circulate between neighbours. From the 1980s on, European economists built journals, networks and an association of their own, partly to escape their isolation at home <span class="citation" data-cites="fourcade2006construction">(<a href="#ref-fourcade2006construction" role="doc-biblioref">Fourcade 2006, 176</a>)</span>. Does this Europe of economists also exist in the ordinary life of universities, where people are trained, supervise students and sit on juries?</p>
+<p>Belgium and France are a good place to look. They share a border and, for a part of Belgium, a language. Belgian economics was also international early on. Many of its best economists went to study in the United States and came back <span class="citation" data-cites="maesMigration2005">(<a href="#ref-maesMigration2005" role="doc-biblioref">Maes and Buyst 2005</a>)</span>. In Louvain, CORE, the research centre founded by Jacques Drèze, became a meeting place with French economists: in the 1970s, many came as visitors, such as Jean-Pascal Benassy, Paul Champsaur or Jean-Jacques Laffont, and the study of economies in disequilibrium became one of its trademarks <span class="citation" data-cites="duppeHow2017">(<a href="#ref-duppeHow2017" role="doc-biblioref">Düppe 2017, 263–64</a>)</span>. The European doctoral programme launched by Louvain, the LSE and Bonn in 1978, later joined by the EHESS in Paris, required students to work in two of these institutions <span class="citation" data-cites="maesMigration2005">(<a href="#ref-maesMigration2005" role="doc-biblioref">Maes and Buyst 2005, 81</a>)</span>. And small countries tend to turn to larger ones: Swiss economics, “surrounded by (culturally and linguistically) ‘big’ and ‘central’ neighbours”, first imported its professors and ideas from Germany and France <span class="citation" data-cites="rossierInternationalisation2018">(<a href="#ref-rossierInternationalisation2018" role="doc-biblioref">Rossier and Bühlmann 2018, 193</a>)</span>.</p>
+<p>With our <a href="../../documentation/french/">French</a> and <a href="../../documentation/belgium/">Belgian</a> databases, we can now follow the same person on both sides of the border. 494 persons are in both. Who are they, and what makes them cross?</p>
+<div class="in-short callout callout-style-default callout-tip no-icon callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>In short
+</div>
+</div>
+<div class="callout-body-container callout-body">
 <ul>
-<li><strong>Joint doctorates.</strong> A thesis prepared in a French and a Belgian university can be recorded in both countries, with its author, supervisors and jury. We found 36 joint doctorates between the two countries. Once they are left out, 416 persons remain.</li>
-<li><strong>Juries.</strong> 70 of these persons only sat on juries, in both countries. A jury is a sign of a professional link, but it can be a single afternoon.</li>
+<li><strong>Few economists make a career across the border</strong>: 57 defended their thesis in one country and supervised in the other. Louvain is at the centre, in both directions.</li>
+<li><strong>Those who sit on juries abroad come back</strong>, to the same cities and often to the same colleagues. We find no sign that they go back to the university of their own thesis, but having been trained across the border goes with many more links to it.</li>
+<li><strong>They circulate on some subjects more than others</strong>: transport, digital markets, African development, the family. Behind each of them, there are a few specialists.</li>
+<li><strong>French-speaking universities are much closer to France than Dutch-speaking ones</strong>. Yet most of the French theses that Belgian economists examine are written in English.</li>
 </ul>
-<p>The clearest case is a person who defended a thesis in one country and then supervised at least one in the other. There are only 57 of them.</p>
-</section>
-<section id="two-directions" class="level2">
-<h2 class="anchored" data-anchor-id="two-directions">Two directions</h2>
-<p>33 persons defended in France and supervised in Belgium; 24 did the reverse (<a href="#fig-flows" class="quarto-xref">Figure&nbsp;1</a>). Since the French database contains 6.5 times more theses than the Belgian one, crossing is proportionally more frequent among those who defended in Belgium.</p>
+</div>
+</div>
+<p>As for our other posts, this is a first exploration, not a research article. The numbers are small, and they should be read as leads.</p>
+<section id="careers-across-the-border" class="level2">
+<h2 class="anchored" data-anchor-id="careers-across-the-border">Careers across the border</h2>
+<p>The strongest way to cross a border is to be trained on one side and to train others on the other. 33 persons defended their thesis in France and then supervised in Belgium; 24 did the reverse (<a href="#fig-flows" class="quarto-xref">Figure&nbsp;1</a>). Since France produced more than six times as many theses, the second move is proportionally much more frequent: the smaller country sends more of its economists to its neighbour.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <div class="cell">
 <div class="cell-output-display">
-<div id="fig-flows" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, among them Toulouse and Aix-Marseille.">
+<div id="fig-flows" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, above all Toulouse, Aix-Marseille and Lille.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-flows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-flows-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors. Joint doctorates are left out."><img src="index_files/figure-html/fig-flows-1.png" class="img-fluid figure-img" alt="Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, among them Toulouse and Aix-Marseille." width="1152"></a>
+<a href="index_files/figure-html/fig-flows-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors; UCLouvain includes FUCaM and Saint-Louis."><img src="index_files/figure-html/fig-flows-1.png" class="img-fluid figure-img" alt="Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, above all Toulouse, Aix-Marseille and Lille." width="1152"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-flows-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors. Joint doctorates are left out.
+Figure&nbsp;1: From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors; UCLouvain includes FUCaM and Saint-Louis.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p><strong>From Belgium to France</strong>, 15 of the 24 defended at Louvain. Helmuth Cremer and Christian Gollier, who both defended there in the late 1980s, each supervised more than ten theses in Toulouse. Aix-Marseille and Lille are the other frequent destinations.</p>
-<p><strong>From France to Belgium</strong>, 11 of the 33 defended at Paris 1, and 16 mainly supervised at UCLouvain. Raouf Boucekkine (Paris 1, 1993) and Frédéric Docquier (Aix-Marseille, 1995) supervised 29 and 19 theses there. But 22 of the 33 supervised a single thesis, almost always with another supervisor: Thomas Piketty in Namur or Philippe Aghion in Leuven, for instance. To supervise a thesis in a country is not to move there.</p>
+<p>Louvain is the crossroads. It trained 15 of the 24 economists who went to France, and received 16 of the 33 who came from there. Helmuth Cremer and Christian Gollier defended their theses in Louvain in the late 1980s, and each supervised more than ten in Toulouse. In the other direction, Raouf Boucekkine, a doctor of Paris 1, supervised 29 theses in Louvain, before supervising in Aix-Marseille. The border was crossed twice, and not towards the starting point.</p>
+<p>Such careers remain rare. 22 of the 33 persons trained in France supervised a single thesis in Belgium, nearly always together with another supervisor: Thomas Piketty in Namur or Philippe Aghion in Leuven, for instance. This is another kind of circulation, where the person does not move but the students and the ideas do. The joint doctorate gives it an official form: we find 36 of them between the two countries, nearly all since 2000. Here too Louvain has a favourite partner, Paris 1.</p>
 </section>
-<section id="the-other-border" class="level2">
-<h2 class="anchored" data-anchor-id="the-other-border">The other border</h2>
-<p>The strongest contrast is inside Belgium. For each Belgian university, <a href="#fig-universities" class="quarto-xref">Figure&nbsp;2</a> gives the share of supervisors who also appear in the French database, in any role.</p>
+<section id="do-they-come-back" class="level2">
+<h2 class="anchored" data-anchor-id="do-they-come-back">Do they come back?</h2>
+<p>Most crossings are shorter: a day on a jury. French juries are well recorded since the early 2010s, so we can follow the economists based in Belgium who are invited to France.<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> There are 115 of them, for 291 visits.</p>
+<p>Half of them came more than once, and these regulars make 79% of the visits. <a href="#fig-returns" class="quarto-xref">Figure&nbsp;2</a> shows the most frequent visitors.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-returns" class="quarto-float quarto-figure quarto-figure-center anchored" alt="One line per economist, one point per jury, along the years. Most lines start with new cities and then mix new cities, returns to known cities and juries with supervisors already met.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-returns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-returns-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: The economists based in Belgium who sat most often on juries in France (at least five times). Each point is a thesis. Colour: is it the first visit to this city, a return to the city, or a thesis whose supervisor they had already met on a jury?"><img src="index_files/figure-html/fig-returns-1.png" class="img-fluid figure-img" alt="One line per economist, one point per jury, along the years. Most lines start with new cities and then mix new cities, returns to known cities and juries with supervisors already met." width="1056"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-returns-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The economists based in Belgium who sat most often on juries in France (at least five times). Each point is a thesis. Colour: is it the first visit to this city, a return to the city, or a thesis whose supervisor they had already met on a jury?
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Is this more than chance? A person who travels often to France will end up in Paris several times. We therefore compared the visits with the same visits distributed at random between cities. When Belgian economists come back, it is to a city where they have already been in 61% of the cases, against 48% at random. And in 17% of the cases, the supervisor of the thesis is someone whose student they have already examined, against 1% at random. Circulation follows persons more than places.</p>
+<p>Some of these links work in both directions. Jean-Marie Baland and Catherine Guirkinger, from Namur, sat on the juries of students of Sylvie Lambert in Paris; she sat on juries of students of Baland in Namur. We find the same exchange between Paul Belleflamme (Louvain) and Marc Bourreau (Paris), who both work on digital markets, and between Pierre-Guillaume Méon (Brussels) and Laurent Weill (Strasbourg). An invitation is returned, sometimes years later.</p>
+<p>What about the place of one’s own thesis? A strong hypothesis would be that people go back to where they were trained. We do not see it: the 7 visitors who defended their thesis in France returned to their own university for only 5 of their 43 visits. But training does matter in another way:</p>
+<ul>
+<li><strong>It opens the country, if not the university.</strong> Among the supervisors of Belgian universities since 2000, 7 of the 11 who were trained in France and are based in Belgium have sat on a French jury, against 36 of the 290 who were trained in Belgium.</li>
+<li><strong>It also works from the other side.</strong> When a French thesis is supervised by someone who was trained in Belgium, there is a member based in Belgium on 6 juries out of 36, or 17%. When the supervisor was trained in France, it is 6%.</li>
+</ul>
+<p>A few persons who once crossed the border thus make it easier for others to cross. The numbers are very small, but both go in the same direction.</p>
+</section>
+<section id="on-which-subjects" class="level2">
+<h2 class="anchored" data-anchor-id="on-which-subjects">On which subjects?</h2>
+<p>To know what circulates, we use the topics of our <a href="../americanization/">post on Americanization</a>, which group the titles of the French theses. For each topic, <a href="#fig-topics" class="quarto-xref">Figure&nbsp;3</a> gives the share of juries with at least one member based in Belgium.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-topics" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bars by topic. Transport and networks are first, followed by the family, Sub-Saharan Africa and migration. Finance, banking, the Maghreb and risk are last.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-topics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="index_files/figure-html/fig-topics-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figure&nbsp;3: Share of the French theses defended since 2010 whose jury has a member based in Belgium, by topic (topics with at least 70 theses). The dashed line is the average. Number of theses with such a member in brackets."><img src="index_files/figure-html/fig-topics-1.png" class="img-fluid figure-img" alt="Bars by topic. Transport and networks are first, followed by the family, Sub-Saharan Africa and migration. Finance, banking, the Maghreb and risk are last." width="1056"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-topics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Share of the French theses defended since 2010 whose jury has a member based in Belgium, by topic (topics with at least 70 theses). The dashed line is the average. Number of theses with such a member in brackets.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The circulation is not spread evenly. Belgian economists are present on the juries of 15% of the theses on transport and 15% of those on networks, telecommunications and patents, but 2% of those on banking. Three kinds of subjects stand out:</p>
+<ul>
+<li><strong>Specialities that few people practise.</strong> The 11 visits on transport were made by 4 persons, from Leuven, Antwerp, Namur and Liège. In a small speciality, a jury may need to look abroad, and the neighbour is close. Health is an extreme case: one person, Sandy Tubeuf, trained in Aix-Marseille and now professor in Louvain, makes most of the visits, nearly all to Paris.</li>
+<li><strong>Development economics.</strong> Africa is the subject with the largest number of visits, and the least dependent on a few persons (18). Namur, with its economists of development and of the family, and Brussels, with its specialists of microfinance, meet a French tradition here. The colonial past of the two countries and the French-speaking students from Africa may also play a role, which we cannot measure here.</li>
+<li><strong>The absent ones.</strong> Finance, banking and money, although central in French theses, attract few Belgian economists. These fields may recruit their juries in a wider market, or simply at home: to know, we would have to look at all the foreign members, not only the Belgian ones.</li>
+</ul>
+</section>
+<section id="a-border-of-language" class="level2">
+<h2 class="anchored" data-anchor-id="a-border-of-language">A border of language?</h2>
+<p>If proximity were only a matter of kilometres, Ghent, much closer to Lille than Liège is, would have more links with France. It is the reverse. <a href="#fig-universities" class="quarto-xref">Figure&nbsp;4</a> gives, for each Belgian university, the share of supervisors who also appear in the French database, in any role.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div id="fig-universities" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Horizontal bars by university. Namur is first, then UCLouvain, ULB and Liège, all French-speaking. KU Leuven, VUB, Antwerp and Ghent, all Dutch-speaking, are below.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-universities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="index_files/figure-html/fig-universities-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-2" title="Figure&nbsp;2: Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. Joint doctorates are left out. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."><img src="index_files/figure-html/fig-universities-1.png" class="img-fluid figure-img" alt="Horizontal bars by university. Namur is first, then UCLouvain, ULB and Liège, all French-speaking. KU Leuven, VUB, Antwerp and Ghent, all Dutch-speaking, are below." width="960"></a>
+<a href="index_files/figure-html/fig-universities-1.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figure&nbsp;4: Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."><img src="index_files/figure-html/fig-universities-1.png" class="img-fluid figure-img" alt="Horizontal bars by university. Namur is first, then UCLouvain, ULB and Liège, all French-speaking. KU Leuven, VUB, Antwerp and Ghent, all Dutch-speaking, are below." width="960"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-universities-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2: Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. Joint doctorates are left out. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970.
+Figure&nbsp;4: Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The four French-speaking universities come first, and the four Dutch-speaking ones last: 17% of the supervisors against 5%. Namur (37%) is far ahead, but it is a small group. KU Leuven (9%) stands above Antwerp and Ghent (4% and 3%).</p>
-<p>The order of the two groups is the same if we keep only the supervisors with a full first name, or only those of the theses closest to the core of economics. Language is an obvious explanation, since a jury or a thesis in French requires reading French, but our data do not test it. Dutch-speaking universities may have as many links abroad, with the Netherlands or the United Kingdom for instance: we only look towards France.</p>
+<p>The four French-speaking universities come first and the four Dutch-speaking ones last: 17% of the supervisors against 5%.<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> For economists, the border that counts most may thus be inside Belgium.</p>
+<p>But what does the language do? It is not mainly the language of the theses. Since 2010, half of the French theses are written in English; among those examined by economists from French-speaking Belgian universities, the share is 60%, and 70% for the Dutch-speaking ones. Belgian economists are thus invited more often to the part of French economics that already writes in English. For Dutch-speaking economists, English may open a door that French would leave closed. For French-speaking ones, the common language probably matters before the jury: in the places where one studies, the colleagues one meets, the networks one belongs to.</p>
+<p>Distance has its role too. Among the French cities with enough theses, Lille, next to the border, has the highest share of juries with a Belgian member (14%), followed by Strasbourg (9%), where half of the visits are those of Pierre-Guillaume Méon alone; in Paris, it is 7%. But half of all visits are to Paris, where half of the theses are defended: as <a href="../geography/">between French cities</a>, circulation goes both to the neighbour and to the capital.</p>
 </section>
-<section id="what-we-cannot-say" class="level2">
-<h2 class="anchored" data-anchor-id="what-we-cannot-say">What we cannot say</h2>
-<ul>
-<li><strong>Whether crossing becomes more frequent.</strong> Juries are recorded in France for most theses only since the early 2010s. In Belgium, they are recorded mainly at ULB, Liège, Namur and VUB. More crossings in recent years would first reflect better sources.</li>
-<li><strong>Who is Belgian or French, and who moved.</strong> We know where a person defended and supervised, not their nationality or their employer.</li>
-<li><strong>How many crossings we miss.</strong> The thesis of 83% of the supervisors in Belgium is in neither database, against 51% in France. Many older Belgian theses are missing, and some supervisors defended in a third country.</li>
-<li><strong>How many links are wrong.</strong> Two persons are linked when a written rule is certain, or by a decision taken one by one, most often by a language model. We have not measured the share of errors. The identifiers come from IdRef, a French reference, which may know the Dutch-speaking economists less well: part of the contrast between universities could come from this.</li>
-</ul>
-<div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<section id="a-small-europe-of-economists" class="level2">
+<h2 class="anchored" data-anchor-id="a-small-europe-of-economists">A small Europe of economists</h2>
+<p>Between these two neighbours, internationalization does not look like a large open market where economists move freely. It looks like a set of small circles: specialists of one subject, who know each other, invite each other and come back. European programmes and joint doctorates gave these circles a frame, but a few persons, trained on one side and working on the other, seem to carry a large part of them.</p>
+<p>Is this European, or only “neighbourly”? We cannot tell with two countries. The Dutch-speaking universities may have with the Netherlands the links that Namur or Louvain have with France, and both may have stronger ones with the United Kingdom or the United States. The databases of these last two countries are <a href="../../documentation.html">in progress</a>: with them, we will be able to ask whether the neighbour comes before or after the centre.</p>
+<div class="callout callout-style-default callout-note no-icon callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
-<i class="callout-icon"></i>
+<i class="callout-icon no-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Note</span>The 57 persons who defended in one country and supervised in the other
+<span class="screen-reader-only">Note</span>The 57 economists trained in one country who supervised in the other
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The name links to the IdRef record. “Theses” is the number of theses supervised in the other country, joint doctorates between the two countries left out. The thesis of Petr Havlík was a joint doctorate of Brno and Montpellier, recorded in France.</p>
+<p>The name links to the IdRef record. “Theses” is the number of theses supervised in the other country, without the joint doctorates between the two countries. The thesis of Petr Havlík was a joint doctorate of Brno and Montpellier, recorded in France.</p>
 <div class="cell">
 <div id="tbl-persons" class="cell quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-tbl figure">
@@ -750,9 +834,31 @@ Table&nbsp;1: Persons who defended in one country and supervised in the other.
 <p>If you find a mistake, or a person who is missing, please <a href="https://codeberg.org/tdelcey/becoming_economists/issues">tell us</a>.</p>
 
 
+
 </section>
 
-</main> <!-- /main -->
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-duppeHow2017" class="csl-entry" role="listitem">
+Düppe, Till. 2017. <span>“How Modern Economics Learned French: Jacques Drèze and the Foundation of CORE.”</span> <em>The European Journal of the History of Economic Thought</em> 24 (2): 238–73. <a href="https://doi.org/10.1080/09672567.2016.1168465">https://doi.org/10.1080/09672567.2016.1168465</a>.
+</div>
+<div id="ref-fourcade2006construction" class="csl-entry" role="listitem">
+Fourcade, Marion. 2006. <span>“The Construction of a Global Profession: The Transnationalization of Economics.”</span> <em>American Journal of Sociology</em> 112 (1): 145–94. <a href="https://doi.org/10.1086/502693">https://doi.org/10.1086/502693</a>.
+</div>
+<div id="ref-maesMigration2005" class="csl-entry" role="listitem">
+Maes, Ivo, and Erik Buyst. 2005. <span>“Migration and Americanization: The Special Case of Belgian Economics.”</span> <em>The European Journal of the History of Economic Thought</em> 12 (1): 73–88. <a href="https://doi.org/10.1080/0967256042000338041">https://doi.org/10.1080/0967256042000338041</a>.
+</div>
+<div id="ref-rossierInternationalisation2018" class="csl-entry" role="listitem">
+Rossier, Thierry, and Felix Bühlmann. 2018. <span>“The Internationalisation of Economics and Business Studies: Import of Excellence, Cosmopolitan Capital, or American Dominance?”</span> <em>Historical Social Research</em> 43 (3): 189–215. <a href="https://www.jstor.org/stable/26491533">https://www.jstor.org/stable/26491533</a>.
+</div>
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>We leave out the 36 joint doctorates between the two countries, which put the same supervisors and juries in both databases although nobody crossed the border. These numbers are a minimum: the thesis of many supervisors is in neither database, because it is older than our sources or was defended in a third country. Two persons are linked by a written rule or by a decision taken one by one, most often by a language model, and we have not measured the share of errors (see the <a href="../../documentation/belgium/">documentation</a>).<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>A person is based in Belgium if they supervised more theses there than in France or, without supervision, if IdRef places them there. We read the list of the visitors and removed 40 persons who work elsewhere, for instance at Paris 1 or in Luxembourg. We do not study the visits in the other direction: in Belgium, only Brussels, Liège and Namur record most of their juries. Visits before 2010 are few, as French juries were rarely recorded; those of Toulouse, where several economists trained in Louvain supervise, are still mostly missing. The random distribution keeps the number of visits of each person and of each city or supervisor.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>The order of the two groups is the same with only the supervisors whose first name is known in full, or only the theses closest to the core of economics. IdRef, which gives the identifiers, is a French reference and may know Dutch-speaking economists less well: the difference could be a little smaller than it seems.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

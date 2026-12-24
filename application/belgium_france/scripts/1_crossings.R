@@ -7,6 +7,10 @@
 #'   - crossings.parquet  : one row per person who defended in one country and supervised in the other
 #'   - supervisors.parquet: one row per Belgian university and supervisor (is this person in the French database?)
 #'   - joint.parquet      : the joint doctorates
+#'   - visits.parquet     : the seats on juries of the other country
+#'   - visits_to_france.parquet: those of persons based in Belgium, with what is new or repeated
+#'   - known_juries.parquet: French theses since 2010 with a known jury (member based in Belgium? topic, language, city)
+#'   - links.rds          : returns to the same city or colleague, against chance; persons trained across the border
 #'   - figures.rds        : the numbers quoted in the text
 #' Main choices:
 #'   - One record per thesis (`preferred_record`).
@@ -101,6 +105,76 @@ figures <- list(
 )
 saveRDS(figures, here(website_data_path, "figures.rds"))
 str(figures, max.level = 1); print(figures$known); print(count(crossings, from))
+
+# Visits: from which country, how often, on which subjects? ----
+# A "visit" is a seat on the jury of a thesis of the country where the person is not based.
+# Base of a person: the country where they supervised the most theses; without supervision (or as many in both), the
+# country of the universities named in their IdRef note, if they are all in one country. Otherwise unknown: left out.
+belgian_places <- "Li[eè]ge|Louvain|Leuven|Namur|Bruxelles|Brussel|Gand|Gent|Ghent|Anvers|Antwerp|Mons|Belg|Saint-Louis"
+french_places <- paste0("Paris|Toulouse|Marseille|Lille|Lyon|Strasbourg|Nancy|Lorraine|Bordeaux|Nantes|Rennes|Grenoble|Nice|Montpellier|Orléans|Dijon|",
+  "Bourgogne|Clermont|Cergy|Evry|INRA|CNRS|EHESS|Dauphine|Reims|Caen|Rouen|Angers|Franche-Comt|Nanterre|HEC|ESSEC|IRD|CIRAD|France|Picardie|Artois|",
+  "Valenciennes|Poitiers|Tours|Metz|Savoie|Corse|Pau")
+notes <- bind_rows(individuals) %>% distinct(entity_id, .keep_all = TRUE) %>% transmute(entity_id, note = replace_na(information, ""))
+base <- shared %>%
+  summarise(in_belgium = n_distinct(thesis_id[country == "Belgium" & role == "supervisor"]),
+            in_france = n_distinct(thesis_id[country == "France" & role == "supervisor"]), .by = entity_id) %>%
+  left_join(notes, by = "entity_id") %>%
+  mutate(note_be = str_detect(note, belgian_places), note_fr = str_detect(note, french_places),
+         base = case_when(in_belgium > in_france ~ "Belgium", in_france > in_belgium ~ "France",
+                          note_be & !note_fr ~ "Belgium", note_fr & !note_be ~ "France")) %>%
+  filter(!is.na(base)) %>% select(entity_id, base) %>%
+  # Persons who supervised in Belgium but work elsewhere, found by reading the list of the visitors (evidence in the file)
+  filter(!entity_id %in% read_csv(here(post_path, "not_based_in_belgium.csv"), show_col_types = FALSE)$entity_id)
+cities <- read_csv(here(data_path, "website_data", "geography", "institution_city.csv"), show_col_types = FALSE) %>% distinct(university, .keep_all = TRUE) %>% select(university, city)
+language <- select(theses$France, thesis_id, language)
+last_thesis <- apart %>% filter(role == "author") %>% arrange(desc(year)) %>% distinct(entity_id, .keep_all = TRUE) %>% select(entity_id, trained_in = country, trained_at = university)
+hosts <- apart %>% filter(role == "supervisor") %>% select(thesis_id, host = entity_id)
+visits <- shared %>% filter(role == "jury") %>% inner_join(base, by = "entity_id") %>% filter(country != base) %>%
+  distinct(thesis_id, entity_id, .keep_all = TRUE) %>% left_join(person_names, by = "entity_id") %>% left_join(cities, by = "university") %>%
+  left_join(last_thesis, by = "entity_id") %>% left_join(language, by = "thesis_id")
+# University of a person based in Belgium: where they supervised most, else where they sat on most juries
+home <- shared %>% filter(country == "Belgium", role != "author") %>% mutate(home = short_university(university), weight = if_else(role == "supervisor", 100, 1)) %>%
+  count(entity_id, home, wt = weight, sort = TRUE) %>% distinct(entity_id, .keep_all = TRUE) %>% select(-n)
+visits <- left_join(visits, home, by = "entity_id")
+write_parquet(visits, here(website_data_path, "visits.parquet"))
+to_fr <- filter(visits, base == "Belgium") %>% arrange(year, thesis_id)
+
+# Do they come back to the same place, to the same colleagues? Compared with the same visits whose city (or host) is drawn at random
+again <- \(d) d %>% mutate(rank = row_number(), known = duplicated(city), .by = entity_id) %>% filter(rank > 1) %>% pull(known) %>% mean()
+known_host <- \(d) d %>% mutate(known = duplicated(host), .by = entity_id) %>% summarise(known = any(known), .by = c(entity_id, thesis_id)) %>%
+  mutate(rank = row_number(), .by = entity_id) %>% filter(rank > 1) %>% pull(known) %>% mean()
+met <- to_fr %>% inner_join(hosts, by = "thesis_id", relationship = "many-to-many") %>% filter(host != entity_id)
+# Each visit: in a new city, in a city already visited, or with a supervisor already met in a jury
+met_before <- met %>% mutate(known = duplicated(host), .by = entity_id) %>% summarise(met_before = any(known), .by = c(entity_id, thesis_id))
+to_fr %>% mutate(city_before = duplicated(city), .by = entity_id) %>% left_join(met_before, by = c("entity_id", "thesis_id")) %>%
+  mutate(kind = case_when(met_before ~ "With a supervisor met before", city_before ~ "In a city visited before", .default = "In a new city")) %>%
+  write_parquet(here(website_data_path, "visits_to_france.parquet"))
+set.seed(1)
+returns <- list(city = again(to_fr), city_random = replicate(300, again(mutate(to_fr, city = sample(city)))) %>% mean(),
+                host = known_host(met), host_random = replicate(150, known_host(mutate(met, host = sample(host)))) %>% mean(),
+                persons = n_distinct(to_fr$entity_id), visits = nrow(to_fr), several = to_fr %>% count(entity_id) %>% pull(n) %>% {mean(. > 1)},
+                visits_of_several = to_fr %>% add_count(entity_id) %>% pull(n) %>% {mean(. > 1)})
+
+# French theses since 2010 whose jury is known: is there a member based in Belgium?
+known_juries <- apart %>% filter(country == "France", year >= 2010) %>% filter(any(role == "jury"), .by = thesis_id) %>% distinct(thesis_id, year, university, title) %>%
+  mutate(visited = thesis_id %in% to_fr$thesis_id) %>% left_join(language, by = "thesis_id") %>% left_join(cities, by = "university") %>%
+  left_join(hosts %>% left_join(last_thesis, by = c("host" = "entity_id")) %>% summarise(host_trained = case_when(any(trained_in %in% "Belgium") ~ "Belgium", any(trained_in %in% "France") ~ "France"), .by = thesis_id), by = "thesis_id")
+# Topics of the article on Americanization (medium level), known for the French theses
+american <- here(data_path, "website_data", "americanization")
+known_juries <- known_juries %>% left_join(select(read_parquet(here(american, "doc_topic.parquet")), thesis_id, topic = medium), by = "thesis_id")
+write_parquet(known_juries, here(website_data_path, "known_juries.parquet"))
+
+# Supervisors of Belgium since 2000: who sits on French juries, those trained in France or in Belgium?
+elsewhere <- setdiff(shared$entity_id, base$entity_id[base$base == "Belgium"])
+bridges <- apart %>% filter(country == "Belgium", role == "supervisor", year >= 2000, !entity_id %in% elsewhere) %>% distinct(entity_id) %>%
+  left_join(last_thesis, by = "entity_id") %>% mutate(visitor = entity_id %in% to_fr$entity_id) %>% summarise(n = n(), visitors = sum(visitor), .by = trained_in)
+# Back to the university of the thesis
+home_visits <- to_fr %>% filter(trained_in == "France") %>% mutate(back = if_else(short_university(university) == "Other universities", university == trained_at, short_university(university) == short_university(trained_at)))
+saveRDS(list(returns = returns, bridges = bridges, back = c(visits = nrow(home_visits), back = sum(home_visits$back), persons = n_distinct(home_visits$entity_id), persons_back = n_distinct(home_visits$entity_id[home_visits$back]))),
+        here(website_data_path, "links.rds"))
+str(returns); print(bridges); print(tail(readRDS(here(website_data_path, "links.rds")), 1))
+print(count(base, base)); print(known_juries %>% summarise(n = n(), k = sum(visited), s = mean(visited), .by = host_trained))
+print(known_juries %>% summarise(n = n(), k = sum(visited), s = mean(visited), .by = city) %>% filter(n >= 40) %>% arrange(desc(s)), n = 20)
 
 # Checks: does the difference between universities come from the data? ----
 # (a) supervisors written with initials only, who cannot be linked by name; (b) theses close to the core of economics only

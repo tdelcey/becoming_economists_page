@@ -1,6 +1,6 @@
 ---
 title: "Belgium and France: who crosses the border?"
-description: "The French and Belgian databases share the same identifiers, so that we can follow a person from one country to the other. Few economists defend a thesis in one country and supervise in the other, and the links with France depend a lot on the Belgian university."
+description: "We often tell the internationalization of economics as a story about the United States. What about two neighbours that share a language? We follow the economists who are in both our French and our Belgian databases: where they were trained, where they supervise, whose juries they sit on, and on which subjects. They are few, they come back, and they often meet the same colleagues."
 categories:
   - French data
   - Belgian data
@@ -9,6 +9,7 @@ draft: true
 include-in-header:
   text: '<meta name="robots" content="noindex">'
 image: "/application/belgium_france/preview.png"
+bibliography: references.bib
 execute:
   echo: false
   warning: false
@@ -17,10 +18,17 @@ execute:
 
 <!--
 DRAFT, prepared on 2026-12-24 with the French database 2.1 and the Belgian database 1.0. Before publishing:
-- check the persons of the folded table (the links between the two databases were mostly decided by the language model);
-- after any correction, rerun scripts/1_crossings.R and 2_preview.R, then render: the numbers of the text follow, not the names quoted;
+- check the persons of the folded list (most links between the two databases were decided by the language model) and
+  not_based_in_belgium.csv (persons left out of the juries because they work elsewhere);
+- after any correction, rerun scripts/1_crossings.R and 2_preview.R, then render: the numbers follow, not the names and examples;
 - wait for the release of the Belgian database; set a date; remove `draft: true` and the noindex.
 -->
+
+```{=html}
+<style>
+.in-short.callout .callout-body, .in-short.callout > .callout-header { font-size: var(--bs-body-font-size, 1.1rem) !important; }
+</style>
+```
 
 ```{r}
 #| label: setup
@@ -29,45 +37,69 @@ DRAFT, prepared on 2026-12-24 with the French database 2.1 and the Belgian datab
 # Tables built by scripts/1_crossings.R, to rerun after each version of one of the two databases
 source(here::here("paths_and_packages.R"))
 source(here("application", "belgium_france", "functions.R"))
-crossings <- read_parquet(here(website_data_path, "crossings.parquet"))
-supervisors <- read_parquet(here(website_data_path, "supervisors.parquet"))
-checks <- read_parquet(here(website_data_path, "checks.parquet"))
+read_data <- \(x) read_parquet(here(website_data_path, paste0(x, ".parquet")))
+crossings <- read_data("crossings")
+visits <- read_data("visits_to_france")
+juries <- read_data("known_juries")
+supervisors <- read_data("supervisors")
 figures <- readRDS(here(website_data_path, "figures.rds"))
+links <- readRDS(here(website_data_path, "links.rds"))
+returns <- links$returns
 
 to_belgium <- filter(crossings, from == "France")
 to_france <- filter(crossings, from == "Belgium")
 n_joint <- figures$pairs + sum(figures$partner_only)
-# Share of the supervisors of a country whose own thesis is in neither database
-unknown <- \(the_country) figures$known %>% filter(country == the_country) %>% summarise(sum(n[is.na(thesis_country)]) / sum(n)) %>% pull() %>% pct()
+bridge <- \(country, column) links$bridges[[column]][links$bridges$trained_in %in% country]
+hosted <- juries %>% summarise(n = n(), share = mean(visited), visited = sum(visited), .by = host_trained)
+host_value <- \(country, column) hosted[[column]][hosted$host_trained %in% country]
+city_share <- juries %>% summarise(n = n(), share = mean(visited), .by = city)
+
+topic_labels <- read_csv(here("application", "americanization", "topic_labels.csv"), show_col_types = FALSE) %>% filter(level == "medium") %>% select(topic, label)
+topics <- juries %>% inner_join(topic_labels, by = "topic") %>% summarise(n = n(), share = mean(visited), visited = sum(visited), .by = label)
+topic_share <- \(x) pct(topics$share[topics$label == x])
+# Number of persons based in Belgium behind the visits of a topic
+topic_persons <- function(x) {
+  ids <- juries$thesis_id[juries$topic %in% topic_labels$topic[topic_labels$label == x]]
+  visits %>% filter(thesis_id %in% ids) %>% summarise(visits = n(), persons = n_distinct(entity_id))
+}
 
 communities <- c(Namur = "French-speaking", UCLouvain = "French-speaking", ULB = "French-speaking", Liège = "French-speaking",
                  "KU Leuven" = "Dutch-speaking", VUB = "Dutch-speaking", Antwerp = "Dutch-speaking", Ghent = "Dutch-speaking")
-by_university <- checks %>% filter(short %in% names(communities)) %>% mutate(community = communities[short])
+by_university <- supervisors %>% filter(short %in% names(communities)) %>% distinct(short, entity_id, in_france) %>%
+  summarise(supervisors = n(), linked = sum(in_france), share = mean(in_france), .by = short) %>% mutate(community = communities[short])
 share_of <- \(university) pct(by_university$share[by_university$short == university])
 # A supervisor of several universities of one community is counted once
 by_community <- supervisors %>% filter(short %in% names(communities)) %>% mutate(community = communities[short]) %>%
   distinct(community, entity_id, in_france) %>% summarise(share = mean(in_france), .by = community) %>% deframe()
+english <- visits %>% filter(year >= 2010) %>% mutate(community = communities[home]) %>% summarise(share = mean(language == "en", na.rm = TRUE), .by = community)
+english_of <- \(x) pct(english$share[english$community %in% x])
 ```
 
-Economists travel, but national databases stop at the border. The [French](../../documentation/french/) and the [Belgian](../../documentation/belgium/) databases were built with the same structure, and a person found in both has the same identifier. We can therefore ask a question that neither could answer alone: who is active on both sides of the border?
+Economics has become a "global profession", with the United States at its centre [@fourcade2006construction]. Seen from Europe, this internationalization is often told as an Americanization: we asked in [another post](../americanization/) whether French theses came closer to US ones. But economists also circulate between neighbours. From the 1980s on, European economists built journals, networks and an association of their own, partly to escape their isolation at home [@fourcade2006construction, p. 176]. Does this Europe of economists also exist in the ordinary life of universities, where people are trained, supervise students and sit on juries?
 
-## From `r figures$shared` persons to `r nrow(crossings)`
+Belgium and France are a good place to look. They share a border and, for a part of Belgium, a language. Belgian economics was also international early on. Many of its best economists went to study in the United States and came back [@maesMigration2005]. In Louvain, CORE, the research centre founded by Jacques Drèze, became a meeting place with French economists: in the 1970s, many came as visitors, such as Jean-Pascal Benassy, Paul Champsaur or Jean-Jacques Laffont, and the study of economies in disequilibrium became one of its trademarks [@duppeHow2017, pp. 263-264]. The European doctoral programme launched by Louvain, the LSE and Bonn in 1978, later joined by the EHESS in Paris, required students to work in two of these institutions [@maesMigration2005, p. 81]. And small countries tend to turn to larger ones: Swiss economics, "surrounded by (culturally and linguistically) 'big' and 'central' neighbours", first imported its professors and ideas from Germany and France [@rossierInternationalisation2018, p. 193].
 
-`r figures$shared` persons are in both databases. This number says less than it seems, for two reasons.
+With our [French](../../documentation/french/) and [Belgian](../../documentation/belgium/) databases, we can now follow the same person on both sides of the border. `r figures$shared` persons are in both. Who are they, and what makes them cross?
 
-- **Joint doctorates.** A thesis prepared in a French and a Belgian university can be recorded in both countries, with its author, supervisors and jury. We found `r n_joint` joint doctorates between the two countries. Once they are left out, `r figures$persons` persons remain.
-- **Juries.** `r figures$jury_only` of these persons only sat on juries, in both countries. A jury is a sign of a professional link, but it can be a single afternoon.
+::: {.callout-tip .in-short icon=false}
+## In short
 
-The clearest case is a person who defended a thesis in one country and then supervised at least one in the other. There are only `r nrow(crossings)` of them.
+- **Few economists make a career across the border**: `r nrow(crossings)` defended their thesis in one country and supervised in the other. Louvain is at the centre, in both directions.
+- **Those who sit on juries abroad come back**, to the same cities and often to the same colleagues. We find no sign that they go back to the university of their own thesis, but having been trained across the border goes with many more links to it.
+- **They circulate on some subjects more than others**: transport, digital markets, African development, the family. Behind each of them, there are a few specialists.
+- **French-speaking universities are much closer to France than Dutch-speaking ones**. Yet most of the French theses that Belgian economists examine are written in English.
+:::
 
-## Two directions
+As for our other posts, this is a first exploration, not a research article. The numbers are small, and they should be read as leads.
 
-`r nrow(to_belgium)` persons defended in France and supervised in Belgium; `r nrow(to_france)` did the reverse (@fig-flows). Since the French database contains `r round(figures$theses[["France"]] / figures$theses[["Belgium"]], 1)` times more theses than the Belgian one, crossing is proportionally more frequent among those who defended in Belgium.
+## Careers across the border
+
+The strongest way to cross a border is to be trained on one side and to train others on the other. `r nrow(to_belgium)` persons defended their thesis in France and then supervised in Belgium; `r nrow(to_france)` did the reverse (@fig-flows). Since France produced more than six times as many theses, the second move is proportionally much more frequent: the smaller country sends more of its economists to its neighbour.[^persons]
 
 ```{r}
 #| label: fig-flows
-#| fig-cap: "From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors. Joint doctorates are left out."
-#| fig-alt: "Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, among them Toulouse and Aix-Marseille."
+#| fig-cap: "From the university of the thesis (left) to the main university of supervision (right). Each person counts once. Universities are grouped with their predecessors and successors; UCLouvain includes FUCaM and Saint-Louis."
+#| fig-alt: "Two flow diagrams. From France to Belgium, the largest flow goes from Paris 1 to UCLouvain. From Belgium to France, most persons come from UCLouvain and go to several universities, above all Toulouse, Aix-Marseille and Lille."
 #| fig-width: 12
 #| fig-height: 7.5
 
@@ -90,17 +122,83 @@ plot_flows <- function(the_country, the_title) {
 plot_flows("France", "Thesis in France, supervision in Belgium") + plot_flows("Belgium", "Thesis in Belgium, supervision in France")
 ```
 
-**From Belgium to France**, `r sum(to_france$trained_at == "UCLouvain")` of the `r nrow(to_france)` defended at Louvain. Helmuth Cremer and Christian Gollier, who both defended there in the late 1980s, each supervised more than ten theses in Toulouse. Aix-Marseille and Lille are the other frequent destinations.
+Louvain is the crossroads. It trained `r sum(to_france$trained_at == "UCLouvain")` of the `r nrow(to_france)` economists who went to France, and received `r sum(to_belgium$main == "UCLouvain")` of the `r nrow(to_belgium)` who came from there. Helmuth Cremer and Christian Gollier defended their theses in Louvain in the late 1980s, and each supervised more than ten in Toulouse. In the other direction, Raouf Boucekkine, a doctor of Paris 1, supervised `r to_belgium$n[to_belgium$name == "Raouf Boucekkine"]` theses in Louvain, before supervising in Aix-Marseille. The border was crossed twice, and not towards the starting point.
 
-**From France to Belgium**, `r sum(to_belgium$trained_at == "Paris 1")` of the `r nrow(to_belgium)` defended at Paris 1, and `r sum(to_belgium$main == "UCLouvain")` mainly supervised at UCLouvain. Raouf Boucekkine (Paris 1, 1993) and Frédéric Docquier (Aix-Marseille, 1995) supervised `r to_belgium$n[to_belgium$name == "Raouf Boucekkine"]` and `r to_belgium$n[to_belgium$name == "Frédéric Docquier"]` theses there. But `r sum(to_belgium$n == 1)` of the `r nrow(to_belgium)` supervised a single thesis, almost always with another supervisor: Thomas Piketty in Namur or Philippe Aghion in Leuven, for instance. To supervise a thesis in a country is not to move there.
+Such careers remain rare. `r sum(to_belgium$n == 1)` of the `r nrow(to_belgium)` persons trained in France supervised a single thesis in Belgium, nearly always together with another supervisor: Thomas Piketty in Namur or Philippe Aghion in Leuven, for instance. This is another kind of circulation, where the person does not move but the students and the ideas do. The joint doctorate gives it an official form: we find `r n_joint` of them between the two countries, nearly all since 2000. Here too Louvain has a favourite partner, Paris 1.
 
-## The other border
+## Do they come back?
 
-The strongest contrast is inside Belgium. For each Belgian university, @fig-universities gives the share of supervisors who also appear in the French database, in any role.
+Most crossings are shorter: a day on a jury. French juries are well recorded since the early 2010s, so we can follow the economists based in Belgium who are invited to France.[^base] There are `r returns$persons` of them, for `r returns$visits` visits.
+
+Half of them came more than once, and these regulars make `r pct(returns$visits_of_several)` of the visits. @fig-returns shows the most frequent visitors.
+
+```{r}
+#| label: fig-returns
+#| fig-cap: "The economists based in Belgium who sat most often on juries in France (at least five times). Each point is a thesis. Colour: is it the first visit to this city, a return to the city, or a thesis whose supervisor they had already met on a jury?"
+#| fig-alt: "One line per economist, one point per jury, along the years. Most lines start with new cities and then mix new cities, returns to known cities and juries with supervisors already met."
+#| fig-width: 11
+#| fig-height: 7
+
+regulars <- visits %>% add_count(entity_id, name = "total") %>% filter(total >= 5) %>%
+  mutate(name = fct_reorder(paste0(name, " (", home, ")"), total),
+         kind = factor(kind, c("In a new city", "In a city visited before", "With a supervisor met before"))) %>%
+  # several juries of one person in one year: points one above the other
+  mutate(line = as.integer(name)) %>% mutate(height = line + (row_number() - (n() + 1) / 2) * 0.24, .by = c(name, year))
+ggplot(regulars, aes(year, height, colour = kind, shape = kind)) +
+  geom_line(aes(y = line, group = name), colour = "grey80", linewidth = 0.5) +
+  geom_point(size = 3.2, stroke = 1.1) +
+  scale_y_continuous(breaks = seq_along(levels(regulars$name)), labels = levels(regulars$name), expand = expansion(add = 0.6)) +
+  scale_colour_manual(values = c("grey45", "#56B4E9", "#D55E00"), name = NULL) +
+  scale_shape_manual(values = c(1, 16, 17), name = NULL) +
+  scale_x_continuous(expand = expansion(0.03), breaks = scales::breaks_width(5)) +
+  labs(x = NULL, y = NULL) + theme_post() + theme(panel.grid.major.y = element_blank())
+```
+
+Is this more than chance? A person who travels often to France will end up in Paris several times. We therefore compared the visits with the same visits distributed at random between cities. When Belgian economists come back, it is to a city where they have already been in `r pct(returns$city)` of the cases, against `r pct(returns$city_random)` at random. And in `r pct(returns$host)` of the cases, the supervisor of the thesis is someone whose student they have already examined, against `r pct(returns$host_random)` at random. Circulation follows persons more than places.
+
+Some of these links work in both directions. Jean-Marie Baland and Catherine Guirkinger, from Namur, sat on the juries of students of Sylvie Lambert in Paris; she sat on juries of students of Baland in Namur. We find the same exchange between Paul Belleflamme (Louvain) and Marc Bourreau (Paris), who both work on digital markets, and between Pierre-Guillaume Méon (Brussels) and Laurent Weill (Strasbourg). An invitation is returned, sometimes years later.
+
+What about the place of one's own thesis? A strong hypothesis would be that people go back to where they were trained. We do not see it: the `r links$back[["persons"]]` visitors who defended their thesis in France returned to their own university for only `r links$back[["back"]]` of their `r links$back[["visits"]]` visits. But training does matter in another way:
+
+- **It opens the country, if not the university.** Among the supervisors of Belgian universities since 2000, `r bridge("France", "visitors")` of the `r bridge("France", "n")` who were trained in France and are based in Belgium have sat on a French jury, against `r bridge("Belgium", "visitors")` of the `r bridge("Belgium", "n")` who were trained in Belgium.
+- **It also works from the other side.** When a French thesis is supervised by someone who was trained in Belgium, there is a member based in Belgium on `r host_value("Belgium", "visited")` juries out of `r host_value("Belgium", "n")`, or `r pct(host_value("Belgium", "share"))`. When the supervisor was trained in France, it is `r pct(host_value("France", "share"))`.
+
+A few persons who once crossed the border thus make it easier for others to cross. The numbers are very small, but both go in the same direction.
+
+## On which subjects?
+
+To know what circulates, we use the topics of our [post on Americanization](../americanization/), which group the titles of the French theses. For each topic, @fig-topics gives the share of juries with at least one member based in Belgium.
+
+```{r}
+#| label: fig-topics
+#| fig-cap: "Share of the French theses defended since 2010 whose jury has a member based in Belgium, by topic (topics with at least 70 theses). The dashed line is the average. Number of theses with such a member in brackets."
+#| fig-alt: "Bars by topic. Transport and networks are first, followed by the family, Sub-Saharan Africa and migration. Finance, banking, the Maghreb and risk are last."
+#| fig-width: 11
+#| fig-height: 9
+
+average <- mean(juries$visited)
+topics %>% filter(n >= 70) %>% mutate(label = fct_reorder(label, share), above = share > average) %>%
+  ggplot(aes(share, label, fill = above)) + geom_col(width = 0.7) +
+  geom_vline(xintercept = average, linetype = "dashed", colour = "grey30") +
+  geom_text(aes(label = paste0(pct(share), " (", visited, ")")), hjust = 0, nudge_x = 0.002, size = 4.6) +
+  scale_fill_manual(values = c("TRUE" = "#0072B2", "FALSE" = "grey70"), guide = "none") +
+  scale_x_continuous(labels = pct, expand = expansion(c(0, 0.12))) +
+  labs(x = "French theses with a jury member based in Belgium", y = NULL) + theme_post() + theme(panel.grid.major.y = element_blank())
+```
+
+The circulation is not spread evenly. Belgian economists are present on the juries of `r topic_share("Railroads and transport")` of the theses on transport and `r topic_share("Networks, telecommunications and patents")` of those on networks, telecommunications and patents, but `r topic_share("Banking and credit")` of those on banking. Three kinds of subjects stand out:
+
+- **Specialities that few people practise.** The `r topic_persons("Railroads and transport")$visits` visits on transport were made by `r topic_persons("Railroads and transport")$persons` persons, from Leuven, Antwerp, Namur and Liège. In a small speciality, a jury may need to look abroad, and the neighbour is close. Health is an extreme case: one person, Sandy Tubeuf, trained in Aix-Marseille and now professor in Louvain, makes most of the visits, nearly all to Paris.
+- **Development economics.** Africa is the subject with the largest number of visits, and the least dependent on a few persons (`r topic_persons("Sub-Saharan Africa")$persons`). Namur, with its economists of development and of the family, and Brussels, with its specialists of microfinance, meet a French tradition here. The colonial past of the two countries and the French-speaking students from Africa may also play a role, which we cannot measure here.
+- **The absent ones.** Finance, banking and money, although central in French theses, attract few Belgian economists. These fields may recruit their juries in a wider market, or simply at home: to know, we would have to look at all the foreign members, not only the Belgian ones.
+
+## A border of language?
+
+If proximity were only a matter of kilometres, Ghent, much closer to Lille than Liège is, would have more links with France. It is the reverse. @fig-universities gives, for each Belgian university, the share of supervisors who also appear in the French database, in any role.
 
 ```{r}
 #| label: fig-universities
-#| fig-cap: "Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. Joint doctorates are left out. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."
+#| fig-cap: "Share of the supervisors of each Belgian university who also appear in the French database, as author, supervisor or member of a jury. UCLouvain includes the university before 1970, FUCaM and Saint-Louis; ULB includes the university before 1970."
 #| fig-alt: "Horizontal bars by university. Namur is first, then UCLouvain, ULB and Liège, all French-speaking. KU Leuven, VUB, Antwerp and Ghent, all Dutch-speaking, are below."
 #| fig-width: 10
 #| fig-height: 5.5
@@ -114,21 +212,22 @@ by_university %>% mutate(short = fct_reorder(short, share), community = factor(c
   theme_post() + theme(panel.grid.major.y = element_blank())
 ```
 
-The four French-speaking universities come first, and the four Dutch-speaking ones last: `r pct(by_community[["French-speaking"]])` of the supervisors against `r pct(by_community[["Dutch-speaking"]])`. Namur (`r share_of("Namur")`) is far ahead, but it is a small group. KU Leuven (`r share_of("KU Leuven")`) stands above Antwerp and Ghent (`r share_of("Antwerp")` and `r share_of("Ghent")`).
+The four French-speaking universities come first and the four Dutch-speaking ones last: `r pct(by_community[["French-speaking"]])` of the supervisors against `r pct(by_community[["Dutch-speaking"]])`.[^language] For economists, the border that counts most may thus be inside Belgium.
 
-The order of the two groups is the same if we keep only the supervisors with a full first name, or only those of the theses closest to the core of economics. Language is an obvious explanation, since a jury or a thesis in French requires reading French, but our data do not test it. Dutch-speaking universities may have as many links abroad, with the Netherlands or the United Kingdom for instance: we only look towards France.
+But what does the language do? It is not mainly the language of the theses. Since 2010, half of the French theses are written in English; among those examined by economists from French-speaking Belgian universities, the share is `r english_of("French-speaking")`, and `r english_of("Dutch-speaking")` for the Dutch-speaking ones. Belgian economists are thus invited more often to the part of French economics that already writes in English. For Dutch-speaking economists, English may open a door that French would leave closed. For French-speaking ones, the common language probably matters before the jury: in the places where one studies, the colleagues one meets, the networks one belongs to.
 
-## What we cannot say
+Distance has its role too. Among the French cities with enough theses, Lille, next to the border, has the highest share of juries with a Belgian member (`r pct(city_share$share[city_share$city == "Lille"])`), followed by Strasbourg (`r pct(city_share$share[city_share$city == "Strasbourg"])`), where half of the visits are those of Pierre-Guillaume Méon alone; in Paris, it is `r pct(city_share$share[city_share$city == "Paris"])`. But half of all visits are to Paris, where half of the theses are defended: as [between French cities](../geography/), circulation goes both to the neighbour and to the capital.
 
-- **Whether crossing becomes more frequent.** Juries are recorded in France for most theses only since the early 2010s. In Belgium, they are recorded mainly at ULB, Liège, Namur and VUB. More crossings in recent years would first reflect better sources.
-- **Who is Belgian or French, and who moved.** We know where a person defended and supervised, not their nationality or their employer.
-- **How many crossings we miss.** The thesis of `r unknown("Belgium")` of the supervisors in Belgium is in neither database, against `r unknown("France")` in France. Many older Belgian theses are missing, and some supervisors defended in a third country.
-- **How many links are wrong.** Two persons are linked when a written rule is certain, or by a decision taken one by one, most often by a language model. We have not measured the share of errors. The identifiers come from IdRef, a French reference, which may know the Dutch-speaking economists less well: part of the contrast between universities could come from this.
+## A small Europe of economists
 
-::: {.callout-note collapse="true"}
-## The `r nrow(crossings)` persons who defended in one country and supervised in the other
+Between these two neighbours, internationalization does not look like a large open market where economists move freely. It looks like a set of small circles: specialists of one subject, who know each other, invite each other and come back. European programmes and joint doctorates gave these circles a frame, but a few persons, trained on one side and working on the other, seem to carry a large part of them.
 
-The name links to the IdRef record. "Theses" is the number of theses supervised in the other country, joint doctorates between the two countries left out. The thesis of Petr Havlík was a joint doctorate of Brno and Montpellier, recorded in France.
+Is this European, or only "neighbourly"? We cannot tell with two countries. The Dutch-speaking universities may have with the Netherlands the links that Namur or Louvain have with France, and both may have stronger ones with the United Kingdom or the United States. The databases of these last two countries are [in progress](../../documentation.qmd): with them, we will be able to ask whether the neighbour comes before or after the centre.
+
+::: {.callout-note collapse="true" icon=false}
+## The `r nrow(crossings)` economists trained in one country who supervised in the other
+
+The name links to the IdRef record. "Theses" is the number of theses supervised in the other country, without the joint doctorates between the two countries. The thesis of Petr Havlík was a joint doctorate of Brno and Montpellier, recorded in France.
 
 ```{r}
 #| label: tbl-persons
@@ -144,3 +243,9 @@ crossings %>% arrange(desc(from), desc(n), name) %>%
 :::
 
 If you find a mistake, or a person who is missing, please [tell us](https://codeberg.org/tdelcey/becoming_economists/issues).
+
+[^persons]: We leave out the `r n_joint` joint doctorates between the two countries, which put the same supervisors and juries in both databases although nobody crossed the border. These numbers are a minimum: the thesis of many supervisors is in neither database, because it is older than our sources or was defended in a third country. Two persons are linked by a written rule or by a decision taken one by one, most often by a language model, and we have not measured the share of errors (see the [documentation](../../documentation/belgium/)).
+
+[^base]: A person is based in Belgium if they supervised more theses there than in France or, without supervision, if IdRef places them there. We read the list of the visitors and removed `r nrow(read_csv(here(post_path, "not_based_in_belgium.csv"), show_col_types = FALSE))` persons who work elsewhere, for instance at Paris 1 or in Luxembourg. We do not study the visits in the other direction: in Belgium, only Brussels, Liège and Namur record most of their juries. Visits before 2010 are few, as French juries were rarely recorded; those of Toulouse, where several economists trained in Louvain supervise, are still mostly missing. The random distribution keeps the number of visits of each person and of each city or supervisor.
+
+[^language]: The order of the two groups is the same with only the supervisors whose first name is known in full, or only the theses closest to the core of economics. IdRef, which gives the identifiers, is a French reference and may know Dutch-speaking economists less well: the difference could be a little smaller than it seems.
