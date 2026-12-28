@@ -30,7 +30,26 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
-</style>
+/* CSS for citations */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging-indent div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}</style>
 
 
 <script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
@@ -180,7 +199,8 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#all-the-families" id="toc-all-the-families" class="nav-link active" data-scroll-target="#all-the-families">All the families</a></li>
   <li><a href="#one-family" id="toc-one-family" class="nav-link" data-scroll-target="#one-family">One family</a></li>
   <li><a href="#the-students-of-a-supervisor" id="toc-the-students-of-a-supervisor" class="nav-link" data-scroll-target="#the-students-of-a-supervisor">The students of a supervisor</a></li>
-  <li><a href="#what-to-keep-in-mind" id="toc-what-to-keep-in-mind" class="nav-link" data-scroll-target="#what-to-keep-in-mind">What to keep in mind</a></li>
+  <li><a href="#some-families-to-visit" id="toc-some-families-to-visit" class="nav-link" data-scroll-target="#some-families-to-visit">Some families to visit</a></li>
+  <li><a href="#what-the-trees-do-not-show" id="toc-what-the-trees-do-not-show" class="nav-link" data-scroll-target="#what-the-trees-do-not-show">What the trees do not show</a></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://codeberg.org/tdelcey/becoming_economists/issues/new" class="toc-action"><i class="bi bi-git"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -243,25 +263,28 @@ ul.task-list li input[type="checkbox"] {
 
 <!-- The tool is in the folder genealogy/ at the root of the website (data: genealogy/prepare_genealogy.R).
      The images of this page are screenshots of the tool. -->
-<p>Many supervisors of Ph.D.&nbsp;theses in economics were themselves the students of a supervisor of our <a href="../../documentation/french/">French database</a>. Linking them gives family trees. We built a tool to explore them:</p>
+<p>Economists often describe themselves by the people who trained them: one was a student of X, who was a student of Y. Our <a href="../../documentation/french/">French database</a> records the author of each thesis and, when the library catalogues give it, the supervisor. Since many supervisors once wrote a thesis in France themselves, we can link one generation to the next and draw “family trees”. How far back do these families go, and who belongs to them?</p>
+<p>We built a tool to explore them. It includes everyone who supervised at least one thesis in the database, which gives us 4,218 supervisors. For 1,766 of them, we also know who supervised their own thesis.</p>
 <p><a href="../../genealogy/index.html" class="btn btn-primary" target="_blank">Open the genealogy of supervisors</a></p>
-<p>A person appears in the tool if they supervised at least one thesis: 4,218 supervisors. The tool has three views, which we present with the family of Hubert Brochier, the largest one in the current data.</p>
-<section id="all-the-families" class="level3">
-<h3 class="anchored" data-anchor-id="all-the-families">All the families</h3>
-<div id="fig-circle" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Circular chart of 115 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women.">
+<p>This post is a short guided tour. We start from all the families together, then follow the largest one, that of Hubert Brochier, down to his own students.</p>
+<section id="all-the-families" class="level2">
+<h2 class="anchored" data-anchor-id="all-the-families">All the families</h2>
+<p>The tool opens on a circle, where time runs from the centre to the edge (<a href="#fig-circle" class="quarto-xref">Figure&nbsp;1</a>). Each sector is a family, which takes the name of its founder, the first supervisor we know. Each point is a supervisor, placed at the year of their own thesis. The larger the point, the more theses they supervised, and the colour shows their gender.<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
+<div id="fig-circle" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Circular chart of 94 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-circle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="preview.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Families with 40 theses or more. Time runs from the centre to the edge."><img src="preview.png" class="img-fluid figure-img" alt="Circular chart of 115 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women."></a>
+<a href="preview.png" class="lightbox" data-gallery="quarto-lightbox-gallery-1" title="Figure&nbsp;1: Families with 50 theses or more. Time runs from the centre to the edge."><img src="preview.png" class="img-fluid figure-img" alt="Circular chart of 94 families of supervisors, each in its own sector with the name of its founder. Blue points are men, orange points are women."></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-circle-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1: Families with 40 theses or more. Time runs from the centre to the edge.
+Figure&nbsp;1: Families with 50 theses or more. Time runs from the centre to the edge.
 </figcaption>
 </figure>
 </div>
-<p>The tool opens on a circle. Each sector is a family, named after its founder: the first supervisor we know. Each point is a supervisor, placed at the year of their own thesis. Its colour gives the gender, and its size the number of theses supervised. By default, only families whose members supervised 40 theses or more are shown; a menu changes this threshold. Some families have a single supervisor: Jacques Austruy supervised 46 theses, but none of his students supervised in turn, as far as we know. Scroll to zoom in and read the names.</p>
+<p>To keep the circle readable, we first show only the 94 families that supervised 50 theses or more. You can lower this threshold to 30 or 10 theses in the menu, and zoom in to read the names. With 30 theses, for instance, Jacques Austruy enters the circle, alone in his sector: he supervised 46 theses, but as far as we know, none of his students became a supervisor in turn. Supervising many theses is not always enough to found a large family.</p>
 </section>
-<section id="one-family" class="level3">
-<h3 class="anchored" data-anchor-id="one-family">One family</h3>
+<section id="one-family" class="level2">
+<h2 class="anchored" data-anchor-id="one-family">One family</h2>
+<p>When you choose a name in the list, the family unfolds from left to right (<a href="#fig-family" class="quarto-xref">Figure&nbsp;2</a>). Hubert Brochier defended his thesis on public finance and the distribution of income in Paris in 1949. He then supervised 69 theses, and 16 of his students became supervisors themselves. With their own students, and the students of their students, the family now has 53 supervisors and 487 theses.</p>
 <div id="fig-family" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Family tree from left to right, from Hubert Brochier, whose thesis dates from 1949, to his students who became supervisors, and to their own students.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-family-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -272,10 +295,12 @@ Figure&nbsp;2: The family of Hubert Brochier.
 </figcaption>
 </figure>
 </div>
-<p>Choose a name in the list to see a family from left to right. The family of Hubert Brochier supervised 487 theses. He supervised 69 of them, and 16 of these students became supervisors. The line above the tree shows where the family grew: the largest branches are those of David Encaoua (12 people) and Claude Ménard (10). Hover a person to highlight their lineage and read the title of their thesis. A dashed line shows another supervisor of the same person, when both are in the family.</p>
+<p>The family did not grow evenly. Its two largest branches start with David Encaoua, who wrote his thesis on monopoly power and industrial groups, and Claude Ménard, who wrote his on the history of price theory. They count 12 and 10 supervisors. Other branches are smaller but just as long: Antoine Missemer, who defended his thesis in 2014, was a student of Nicolas Chaigneau, himself a student of Annie L. Cot, who had been a student of Brochier.</p>
+<p>To follow such a lineage in the tool, hover over a person: their line is highlighted, and the title of their thesis appears. Some people had more than one supervisor. We place them under only one of them,<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a> and a dashed line shows the link with the other when both are in the figure.</p>
 </section>
-<section id="the-students-of-a-supervisor" class="level3">
-<h3 class="anchored" data-anchor-id="the-students-of-a-supervisor">The students of a supervisor</h3>
+<section id="the-students-of-a-supervisor" class="level2">
+<h2 class="anchored" data-anchor-id="the-students-of-a-supervisor">The students of a supervisor</h2>
+<p>The trees leave out most students, since the majority never supervised a thesis. To see them all, click on a person in any view (<a href="#fig-students" class="quarto-xref">Figure&nbsp;3</a>). Around Hubert Brochier, we find his 69 students, with the year of their thesis. The names in bold are those who became supervisors, and a click on one of them takes you to the next generation.</p>
 <div id="fig-students" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Hubert Brochier at the centre, surrounded by his 69 students with the year of their thesis. The 16 who became supervisors are in bold.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-students-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -286,23 +311,42 @@ Figure&nbsp;3: The students of Hubert Brochier.
 </figcaption>
 </figure>
 </div>
-<p>Click on a person, in any view, to see all their students, including those who never supervised a thesis. Names in bold became supervisors: click on them to move to the next generation. The address of the page follows what you see, so you can share a link to <a href="../../genealogy/index.html#family=058150129">the family of Hubert Brochier</a> or to <a href="../../genealogy/index.html#person=058150129">his students</a>.</p>
+<p>The address of the page changes with what you are looking at, so you can share what you find, for instance <a href="../../genealogy/index.html#family=058150129">the family of Hubert Brochier</a> or <a href="../../genealogy/index.html#person=058150129">his students</a>.</p>
 </section>
-<section id="what-to-keep-in-mind" class="level3">
-<h3 class="anchored" data-anchor-id="what-to-keep-in-mind">What to keep in mind</h3>
-<ul>
-<li><strong>Many supervisors are missing.</strong> The supervisor is the one recorded by the library catalogues. It is missing for about 9 theses in 10 before 1970, a third in the 1970s, and almost none after 1985. A founder is therefore the first supervisor we know, and the size of a family depends on the sources.</li>
-<li><strong>The scope is France.</strong> Theses defended abroad are not included. Before 1969, many of the theses are theses in law.</li>
-<li><strong>Some errors remain.</strong> A few people appear twice, or are confused with a namesake. We list these errors and correct them in the next versions of the database.</li>
-<li><strong>One supervisor per person in the trees.</strong> A person with several theses is placed under the supervisor of the last one defended before they supervised; if this thesis has several supervisors, under the one who supervised the most theses.</li>
-<li><strong>Gender</strong> comes from IdRef. When it is missing, it is guessed from the first name using INSEE data (see the <a href="../../documentation/french/index.html#sec-cleaning-individuals">documentation of the French database</a>).</li>
-</ul>
-<p>If a name is missing or if you see an error, <a href="https://codeberg.org/tdelcey/becoming_economists/issues/new">tell us</a> (a Codeberg account is needed).</p>
+<section id="some-families-to-visit" class="level2">
+<h2 class="anchored" data-anchor-id="some-families-to-visit">Some families to visit</h2>
+<p>Brochier’s family is the largest, but others are worth a visit for different reasons.</p>
+<p><strong>The oldest.</strong> The first link between two supervisors goes back to 1910, when Roger Picard defended a thesis on the <em>cahiers de doléances</em> of 1789, seen from the side of industry and trade. His supervisor was Émile Chénon, a historian of law, and <a href="../../genealogy/index.html#family=032199864">their family</a> stops with them. If we look only at founders whose own thesis is in the database, the oldest is <a href="../../genealogy/index.html#family=06693298X">William Oualid</a>, who defended his thesis on economic liberalism in England in 1905.</p>
+<p><strong>The largest founded by a woman.</strong> Women are 859 of our 4,218 supervisors, but they rarely come first in a family: they founded 22 of the 351 families that have at least two supervisors. The one with the most theses, 120, is <a href="../../genealogy/index.html#family=026908905">the family of Sylviane Guillaumont</a>, who defended her thesis on financial assets and growth in 1964. The one with the most supervisors, 12, is <a href="../../genealogy/index.html#family=059256990">the family of Michèle Fardeau-Gautier</a>.</p>
+<p><strong>The longest-lasting.</strong> Between the thesis of <a href="../../genealogy/index.html#family=033937796">Émile James</a>, in 1922, and that of the most recent supervisor of his family, Youghourta Bellache, in 2010, 88 years went by. It took only four generations, and the family has only seven supervisors. That of <a href="../../genealogy/index.html#family=028949145">Gaëtan Pirou</a> may well have lasted longer, since it runs to 2013, but his own thesis is not in the database.</p>
+</section>
+<section id="what-the-trees-do-not-show" class="level2">
+<h2 class="anchored" data-anchor-id="what-the-trees-do-not-show">What the trees do not show</h2>
+<p>These families are only as complete as our sources, which name no supervisor for about nine theses in ten before 1970 and for a third of them in the 1970s, but for almost all of them after 1985. This is not only a gap in the catalogues. Today, a thesis without a supervisor is hard to imagine, but this role was made official quite late: apart from the doctorate for engineers, in 1923, it entered the French regulations in 1969 for letters and in 1974 for sciences <span class="citation" data-cites="verschuerenThese2023">(<a href="#ref-verschuerenThese2023" role="doc-biblioref">Verschueren 2023, 14</a>)</span>.<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a> Before that, professors did guide students, but these relationships had no legal existence, and they often left no trace in the catalogues. The founder of a family is therefore the first supervisor we know of. Some founders had a supervisor whose name was not recorded, and others may never have had one in the present sense of the word. For the same reason, a small family may be one whose oldest links are lost.</p>
+<p>The trees also stop at two borders. The first is that of the country: an economist who defended their thesis abroad appears without their supervisor. The second is that of the discipline. We do have the theses in economics defended in the faculties of law, where economics was taught until the 1960s. But someone who was trained in another discipline, such as mathematics, management or law itself, and moved to economics afterwards, will probably have no supervisor here, because their own thesis is not in the database. Maurice Allais is a good example: his thesis of 1949 was registered in sciences, so he appears as the founder of a family.</p>
+<p>We have worked on the supervisors in the latest versions of the French database, and above all in <a href="../../documentation/french/">version 2.2</a>, on which the tool is based. The same person could appear under several names or identifiers: Pierre-Yves Hénin, who founded one of the largest families, was once six different people, because the catalogues sometimes wrote his first name with initials. We read these cases one by one, brought together the records of the same person, and separated different people who had been mixed up because they have the same name.<a href="#fn4" class="footnote-ref" id="fnref4" role="doc-noteref"><sup>4</sup></a></p>
+<p>For version 3.0, we are working on the missing supervisors. The list of theses published by the University of Paris 1 should give us nearly 300 of them for the years 1971 to 1984. For older theses, we are reading the first and last pages of the digitized volumes, which often name the president of the jury. The president was often, but not always, the person who guided the thesis, so we still have to decide how to use this information. We are also adding theses that our first searches had missed. Some founders may then find a supervisor, and some families may merge.</p>
+<p>Some errors remain in the meantime. A few people still appear twice, or are mixed up with someone else of the same name, and the gender is sometimes a guess.<a href="#fn5" class="footnote-ref" id="fnref5" role="doc-noteref"><sup>5</sup></a> If a name is missing or if something looks wrong, <a href="https://codeberg.org/tdelcey/becoming_economists/issues/new">tell us</a> (you will need a Codeberg account).</p>
+
 
 
 </section>
 
-</main> <!-- /main -->
+
+<div id="quarto-appendix" class="default"><section class="quarto-appendix-contents" role="doc-bibliography" id="quarto-bibliography"><h2 class="anchored quarto-appendix-heading">References</h2><div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-verschuerenThese2023" class="csl-entry" role="listitem">
+Verschueren, Pierre. 2023. <em>La Thèse Et Le Doctorat : Socio-Histoire d’un Grade Universitaire (<span>XIXe</span>-<span>XXIe</span> Siècles) – Introduction</em>. <a href="https://hal.science/hal-04058297">https://hal.science/hal-04058297</a>.
+</div>
+</div></section><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Footnotes</h2>
+
+<ol>
+<li id="fn1"><p>The size of the points depends on the total number of theses supervised, not only on the thesis of people who became supervisors themselves. The biggest family is the one of Hubert Brochier, but Robert Badouin is the economist who supervised the most theses.<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>When a person wrote several theses, we keep the supervisor of the last one defended before they began to supervise. When this thesis had several supervisors, we keep the one who supervised the most theses. This is why Alain Crochet, one of the 16 students of Hubert Brochier who became supervisors, is not in <a href="#fig-family" class="quarto-xref">Figure&nbsp;2</a>: he is in the family of Bernard Lassudrie-Duchêne.<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn3"><p>Verschueren gives no date for the faculties of law, where economics was taught until the 1960s.<a href="#fnref3" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn4"><p>In version 2.2, 151 links between a thesis and its supervisor lead to another identifier than in version 2.1. The <a href="../../news/changelog/">changelog</a> gives the details, and all the decisions are published with the data.<a href="#fnref4" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn5"><p>The gender comes from IdRef, the authority file of French university libraries. When it is missing there, we guess it from the first name with INSEE data (see the <a href="../../documentation/french/index.html#sec-cleaning-individuals">documentation of the French database</a>).<a href="#fnref5" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+</ol>
+</section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

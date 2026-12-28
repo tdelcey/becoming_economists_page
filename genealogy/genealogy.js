@@ -51,7 +51,7 @@ const CSS = `
 
 // What is shown (rows in data.nodes), kept when the figure is drawn again for another window;
 // minimum: theses supervised by the families of the circle
-const saved = { family: null, selected: null, person: null, minimum: 40 };
+const saved = { family: null, selected: null, person: null, minimum: 50 };
 let opened = false; // the address is read when the page opens, then by the back button of the browser
 let reading = false; // the view comes from the address: no new step in the history
 let goBack = null; // of the last figure drawn
@@ -146,7 +146,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
 
   const sizeLabel = controls.append("label").text("Families with ");
   const minimum = sizeLabel.append("select").attr("aria-label", "Size of the families of the circle");
-  minimum.selectAll("option").data([[100, "100 theses or more"], [40, "40 theses or more"], [20, "20 theses or more"], [10, "10 theses or more"]])
+  minimum.selectAll("option").data([[100, "100 theses or more"], [50, "50 theses or more"], [30, "30 theses or more"], [10, "10 theses or more"]])
     .join("option").attr("value", (d) => d[0]).text((d) => d[1]);
   minimum.property("value", saved.minimum)
     .on("change", function () { saved.minimum = +this.value; show(null, null); });
@@ -271,7 +271,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     const world = svg.append("g");
     const g = world.append("g");
     const centre = d3.zoomIdentity.translate(width / 2, size / 2);
-    const mark = saved.minimum >= 40 ? areaBetween(14, 700) : areaBetween(9, 450);
+    const mark = saved.minimum >= 50 ? areaBetween(14, 700) : areaBetween(9, 450);
     drawSizes(mark);
     const FONT = 12;
     const rowHeight = (R * 0.85 * (2 * Math.PI - AXIS)) / total; // between two neighbours, on the ring of the 2000s
