@@ -41,7 +41,7 @@ To follow such a lineage in the tool, hover over a person: their line is highlig
 
 ## The students of a supervisor
 
-The trees leave out most students, since the majority never supervised a thesis. To see them all, click on a person in any view (@fig-students). Around Hubert Brochier, we find his 69 students, with the year of their thesis. The names in bold are those who became supervisors, and a click on one of them takes you to the next generation.
+The trees leave out most students, since the majority never supervised a thesis. To see them all, click on a person in any view (@fig-students). Around Hubert Brochier, we find his 69 students, with the year of their thesis. The names in bold are those who became supervisors, and a click on one of them takes you to the next generation. You can also look for a student by name in the search box: the tool then opens the page of their supervisor and highlights them.
 
 ![The students of Hubert Brochier.](students.png){#fig-students fig-alt="Hubert Brochier at the centre, surrounded by his 69 students with the year of their thesis. The 16 who became supervisors are in bold."}
 

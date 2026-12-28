@@ -39,6 +39,7 @@ const CSS = `
 .ge-stage .label { font-size: 12px; fill: ${INK}; paint-order: stroke; stroke: #fff; stroke-width: 3.5px; stroke-linejoin: round; }
 .ge-stage .year { font-size: 11px; fill: ${MUTED}; }
 .ge-stage .dim { opacity: .12; }
+.ge-stage .searched .dim { opacity: .4; }
 .ge-stage .link.on { stroke: #333; stroke-width: 2px; }
 .ge-tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid #ccc; border-radius: 4px; opacity: 0;
   padding: 8px 10px; width: 310px; text-align: left; box-shadow: 0 2px 8px rgba(0,0,0,.15); font-size: 12px; z-index: 10; }
@@ -51,12 +52,13 @@ const CSS = `
 
 // What is shown (rows in data.nodes), kept when the figure is drawn again for another window;
 // minimum: theses supervised by the families of the circle
-const saved = { family: null, selected: null, person: null, minimum: 50 };
+const saved = { family: null, selected: null, person: null, student: null, minimum: 50 };
 let opened = false; // the address is read when the page opens, then by the back button of the browser
 let reading = false; // the view comes from the address: no new step in the history
 let goBack = null; // of the last figure drawn
 window.addEventListener("popstate", () => goBack?.());
 let studentsOf = null; // rows of students.json, by supervisor
+let onlyStudents = []; // those who never supervised, for the search
 
 export function genealogy(d3, data, loadStudents, { width = 900, height = width } = {}) { // height: of the circle
   // ---------------- the trees ----------------
@@ -123,24 +125,41 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
   const keys = nodes.map((n) => plain(n.name));
   const finder = controls.append("span").attr("class", "ge-finder");
   const search = finder.append("input").attr("type", "search").attr("size", 30).attr("autocomplete", "off")
-    .attr("placeholder", "Find a supervisor…").attr("aria-label", "Find a supervisor");
+    .attr("placeholder", "Find a person…").attr("aria-label", "Find a supervisor or a student");
   const found = finder.append("div").attr("class", "ge-found").attr("aria-live", "polite").style("display", "none");
   const closeSearch = () => found.style("display", "none");
   const choose = (node) => { closeSearch(); search.property("value", node.name); show(node.family, node); };
+  // A student who never supervised has no place in the trees: their supervisor is opened, and the
+  // student highlighted. With several supervisors, one line for each
+  const chooseStudent = (s) => { closeSearch(); search.property("value", s.name); showPerson(nodes[s.from], s); };
+  let studentsFailed = false;
   function suggest() {
+    // The file of the students is read at the first search; until then, supervisors only
+    const waiting = !studentsOf && !studentsFailed;
+    if (waiting) {
+      readAllStudents().catch(() => { studentsFailed = true; })
+        .then(() => { if (document.activeElement === search.node()) suggest(); });
+    }
     const words = plain(search.property("value")).split(" ").filter(Boolean);
     const matches = words.length ? nodes.filter((n) => words.every((w) => keys[n.i].includes(w))) : [];
     matches.sort((a, b) => b.n_supervised - a.n_supervised || a.name.localeCompare(b.name, "fr"));
+    // Supervisors first, then students
+    const students = words.length ? onlyStudents.filter((s) => words.every((w) => s.key.includes(w))) : [];
+    students.sort((a, b) => a.name.localeCompare(b.name, "fr") || a.year - b.year);
+    const results = [
+      ...matches.map((n) => ({ text: searchLabel(n), open: () => choose(n) })),
+      ...students.map((s) => ({ text: `${s.name} (${s.year ? `thesis ${s.year}, ` : ""}student of ${nodes[s.from].name})`, open: () => chooseStudent(s) })),
+    ];
     found.selectAll("*").remove();
     found.style("display", words.length ? null : "none");
-    if (!matches.length) found.append("div").text("No supervisor found");
-    found.selectAll("button").data(matches.slice(0, 12)).join("button").text(searchLabel).on("click", (_, n) => choose(n));
-    if (matches.length > 12) found.append("div").text(`${matches.length - 12} more: type more letters`);
-    return matches;
+    if (!results.length) found.append("div").text(waiting ? "Searching…" : "Nobody found among the supervisors and their students");
+    found.selectAll("button").data(results.slice(0, 12)).join("button").text((d) => d.text).on("click", (_, d) => d.open());
+    if (results.length > 12) found.append("div").text(`${results.length - 12} more: type more letters`);
+    return results;
   }
   search.on("input focus", suggest).on("keydown", (event) => {
     if (event.key === "Escape") closeSearch();
-    if (event.key === "Enter") { const [first] = suggest(); if (first) choose(first); }
+    if (event.key === "Enter") { const [first] = suggest(); if (first) first.open(); }
   });
   finder.on("focusout", (event) => { if (!finder.node().contains(event.relatedTarget)) closeSearch(); });
 
@@ -403,13 +422,18 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
   }
 
   // ---------------- one supervisor and all their students ----------------
-  async function readStudents(person) {
+  async function readAllStudents() {
     if (!studentsOf) {
       const file = await loadStudents();
       const fields = Object.keys(file);
       studentsOf = d3.group(d3.range(file.from.length).map((i) =>
         Object.fromEntries(fields.map((f) => [f, file[f][i]]))), (s) => s.from);
+      onlyStudents = [...studentsOf.values()].flat().filter((s) => s.node === null);
+      onlyStudents.forEach((s) => { s.key = plain(s.name); });
     }
+  }
+  async function readStudents(person) {
+    await readAllStudents();
     return studentsOf.get(person.i);
   }
   // Size of the view: with many students, a larger circle and smaller names
@@ -488,13 +512,15 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
       .on("end", () => { if (current === trip) showPerson(person); });
   }
 
-  async function showPerson(person) {
+  // student: found by the search, highlighted among the others
+  async function showPerson(person, student = null) {
     const current = ++trip;
     const students = await readStudents(person);
     if (current !== trip) return;
-    clear({ family: person.family, selected: person, person });
+    clear({ family: person.family, selected: person, person, student });
     personHeader(person, students);
-    drawPerson(person, students);
+    if (student) bar.append("span").attr("class", "ge-thesis").text(`${student.name}: ${student.theses.replaceAll("\n", "; ")}`);
+    drawPerson(person, students, student);
     const svg = stage.select("svg").node();
     window.scrollTo(0, pageFor(svg, svg.viewBox.baseVal.height / 2));
     // on a small screen, the stage scrolls sideways: start from the middle
@@ -502,7 +528,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     s.scrollLeft = (s.scrollWidth - s.clientWidth) / 2;
     requestAnimationFrame(() => { s.scrollLeft = (s.scrollWidth - s.clientWidth) / 2; });
   }
-  function drawPerson(person, students) {
+  function drawPerson(person, students, student = null) {
     // Students around the circle, clockwise from the top in the order of their theses
     const n = students.length;
     const { W, H, R, font, areaHere } = personLayout(n);
@@ -545,9 +571,17 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
       });
     names.transition().delay((_, i) => GROW_TIME + (i / n) * GROW_TIME).duration(200).attr("opacity", 1);
 
+    const only = (one) => {
+      items.classed("dim", (s) => one && s !== one);
+      rays.classed("dim", (s) => one && s !== one);
+    };
+    if (student) {
+      centre.classed("searched", true); // the highlight stays: the other names must remain readable
+      only(student);
+      names.filter((s) => s === student).style("font-size", `${Math.max(font, 13)}px`).attr("font-weight", "bold");
+    }
     const over = (event, student) => {
-      items.classed("dim", (s) => s !== student);
-      rays.classed("dim", (s) => s !== student);
+      only(student);
       tip.selectAll("*").remove();
       tip.append("strong").style("font-size", "14px").text(student.name);
       tip.append("div").text(GENDERS[student.gender] + (student.gender_source === "first name" ? " (guessed from the first name, INSEE data)" : ""));
@@ -555,7 +589,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
       if (student.node !== null) tip.append("div").text("Became a supervisor: click to see their students");
       placeTip(event);
     };
-    const out = () => { items.classed("dim", false); rays.classed("dim", false); tip.style("opacity", 0); };
+    const out = () => { only(student); tip.style("opacity", 0); };
     const open = (_, s) => {
       if (s.node === null) return;
       out();
@@ -578,6 +612,7 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     saved.family = next.family?.root.i ?? null;
     saved.selected = next.selected?.i ?? null;
     saved.person = next.person?.i ?? null;
+    saved.student = next.student ?? null;
     // the address follows the view, to be shared: #person= or #family= and an identifier (IdRef)
     const shown = next.person ? `#person=${next.person.entity_id}` : next.family ? `#family=${next.family.root.entity_id}` : "";
     if (shown !== location.hash) {
@@ -612,10 +647,11 @@ export function genealogy(d3, data, loadStudents, { width = 900, height = width 
     saved.person = find("person")?.i ?? null;
     saved.family = find("family")?.i ?? null;
     saved.selected = null;
+    saved.student = null;
   }
   function showSaved() {
     reading = true;
-    if (saved.person !== null) showPerson(nodes[saved.person]);
+    if (saved.person !== null) showPerson(nodes[saved.person], saved.student);
     else show(nodes[saved.family]?.family ?? null, nodes[saved.selected] ?? null);
     reading = false;
   }
