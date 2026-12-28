@@ -50,14 +50,14 @@ if (!file.exists(here(FR_cleaned_tables_path, "thesis_text.rds"))) {
 <!-- Version described: always the latest version published on Zenodo (block "latest" of FR/zenodo/metadata.json). Update this box at each release, in the same commit as the changelog. -->
 
 ::: {.callout-note appearance="simple"}
-This documentation describes **version 2.1** of the French database, published on Zenodo on 22 December 2026 ([10.5281/zenodo.25531909](https://doi.org/10.5281/zenodo.25531909)), the latest version. The numbers given below are those of this version. The changes since the previous versions are listed in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/) (see also @sec-versions).
+This documentation describes **version 2.2** of the French database, published on Zenodo on 28 December 2026 ([10.5281/zenodo.25714579](https://doi.org/10.5281/zenodo.25714579)), the latest version. The numbers given below are those of this version. The changes since the previous versions are listed in the [changelog](https://tdelcey.github.io/becoming_economists_page/news/changelog/) (see also @sec-versions).
 :::
 
 # Introduction
 
 This database compiles information on Ph.D. dissertations in economics defended in France since 1900.^[While the focus is on France, both the database and its accompanying documentation are presented in English. This decision reflects its integration into a larger initiative, which seeks to establish a comprehensive global repository of Ph.D. dissertations in economics.]
 
-The French database is implemented as a relational database that integrates multiple interconnected data frames. It is organized around seven main components (the name of each table, as published on Zenodo, is given in brackets):
+The French database is implemented as a relational database that integrates multiple interconnected data frames. It is organized around eight main components (the name of each table, as published on Zenodo, is given in brackets):
 
 - **Thesis Metadata** (`thesis_metadata`): the core information for each dissertation. Each entry corresponds to a single thesis and includes details such as the main title and abstract, defence date, type of thesis, and other relevant metadata.
 - **Texts Data** (`thesis_text`): all the titles and abstracts of the theses, with their language. Each entry corresponds to a single title or abstract.
@@ -66,6 +66,7 @@ The French database is implemented as a relational database that integrates mult
 - **Individual Data** (`thesis_individual`): the individuals involved in the dissertations, including authors, supervisors, and jury members. Each entry corresponds to a single individual.
 - **Links Data** (`entity_link`): the identifiers of individuals and institutions in other databases (VIAF, ISNI, ORCID, BnF, etc.), and the identifiers that they had before our cleaning.
 - **Relations Data** (`entity_relation`): the relations recorded in IdRef between an individual or an institution and an organisation. For individuals, these are their affiliations . For institutions, these are their predecessors (the institutions they replaced: the sixth section of the École pratique des hautes études for the École des hautes études en sciences sociales), their successors (the institutions that replaced them: the Université Paris-Panthéon-Assas for the Université Panthéon-Assas), and their units (a faculty, a research centre or an institute that is part of a university, and conversely the university of which a faculty is a unit).
+- **Former Identifiers** (`thesis_former_id`): what became of the thesis identifiers of the earlier versions that are no longer used (see @sec-former-ids).
 
 The tables are provided as `.csv` files (`thesis_metadata.csv`, `thesis_text.csv`...) and together in a single [DuckDB](https://duckdb.org/) file (`FR.duckdb`). The file `codebook.csv` describes every column of every table. The folder `disambiguation/` holds the decisions taken by hand or by a language model on the cases that no written rule decides, one `.csv` file per task (see @sec-edges-complete).
 
@@ -122,9 +123,17 @@ Scripts written for version 1.x need to be adapted: the changelog gives each col
 
 ::: {.callout-important}
 
-### What changed in version 2.1
+### What changed in versions 2.1 and 2.2
 
-The structure of the tables of version 2.1 is that of version 2.0, with four differences to know:
+The structure of the tables is that of version 2.0, with a few differences to know.
+
+Version 2.2 has the same theses as version 2.1. It mostly corrects the identifiers of persons:
+
+- **Supervisors.** Many supervisors with a misspelt name, a surname only or several identifiers now have one identifier, and some identifiers given to a namesake are removed (see @sec-cleaning-individuals).
+- **New columns.** `thesis_metadata` has the partner university of joint doctorates (`institution_cotutelle_name`, `institution_cotutelle_id`) and the source of the thesis (`source`).
+- **New table.** `thesis_former_id` gives what became of the thesis identifiers of the earlier versions (see @sec-former-ids).
+
+Version 2.1 had changed four things:
 
 - **University.** `university_name` is filled for every thesis whose institution is identified, and no longer only for the faculties and research centres. Use it to count the theses by university.
 - **Institution of the time.** A thesis registered under an institution created after the defence now has, when it can be found, the one that existed at that date (see @sec-cleaning-institutions).
@@ -158,7 +167,7 @@ p_load(DT)
 The `thesis_metadata` table contains `r ncol(thesis_metadata)` variables: 
 
 - `thesis_id`: the unique identifier of the thesis. If it exists, it is the official "national number of the thesis" created by the ABES and the theses.fr website. If not, it is a temporary identifier we have created.
-- `year_defence`: the year of the thesis defense. Our database covers the period `r min(thesis_metadata$year_defence, na.rm = TRUE)`-`r max(thesis_metadata$year_defence, na.rm = TRUE)`. A few Sudoc records give no year (`r sum(is.na(thesis_metadata$year_defence))` records in this version): `year_defence` is then empty, unless one of us found the year elsewhere (another catalogue record, a list of theses). Such a year is a row of `disambiguation/thesis_years.csv`, with the evidence in `method_detail`: it is the only value of `thesis_metadata` that we add to a record, and this file is the trace of it. The year of another record of the same thesis is not copied: each record keeps the year it prints, and the preferred record of a group of duplicates is one that gives a year (@sec-cleaning-metadata). 
+- `year_defence`: the year of the thesis defense. Our database covers the period `r min(thesis_metadata$year_defence, na.rm = TRUE)`-`r max(thesis_metadata$year_defence, na.rm = TRUE)`. A few Sudoc records give no year (`r sum(is.na(thesis_metadata$year_defence))` records in this version): `year_defence` is then empty, unless one of us found the year elsewhere (another catalogue record, a list of theses). A year can also be a misprint: one record of the thesis of Henri Grandet says "soutenue le 2 juin 1900", while the book was printed in 1909 and the two other records of the thesis say 1909. Each year added or corrected in this way is a row of `disambiguation/thesis_years.csv`, with the evidence in `method_detail`: this file is the trace of the change. The year of another record of the same thesis is not copied: each record keeps the year it prints, and the preferred record of a group of duplicates is one that gives a year (@sec-cleaning-metadata). 
 - `thesis_status`: the status of the thesis. It is always "defended" in this database, since Sudoc and theses.fr only register defended theses. The column is used in the US database, where some theses are only known to be in preparation ("unknown").
 - `author`: the first names and the family name of the author of the thesis, separated by a comma ("Roger, Bougault").
 - `author_id`: the identifier of the author. If it exists, it is the official "idref" created by the ABES. If not, it is a temporary identifier we have created.
@@ -167,7 +176,9 @@ The `thesis_metadata` table contains `r ncol(thesis_metadata)` variables:
 - `language` and `language_2` are the languages of the thesis. The variable is harmonized to make the information on language found in Sudoc and These.fr compatible.
 - `institution_thesis_name`: the name of the institution where the thesis was defended. The name is standardized using IdRef preferred name.
 - `institution_thesis_id`: the identifier of the institution where the thesis was defended. If it exists, it is the official "idref" created by the ABES. If not, it is a temporary identifier we have created.
+- `source`: where the thesis comes from: "sudoc", "thesesfr", or "thesesfr | sudoc" when the two databases give the same national number of thesis.
 - `university_name` and `university_id`: the university where the thesis was defended. When the institution of defence is a faculty ("Université de Paris (1896-1968). Faculté de droit et des sciences économiques") or a research centre, it is its university. When the institution is itself a university or a school, it is repeated here: to count the theses by university, use `university_name`. They are empty only when the institution is unknown or could not be identified in IdRef (`r sum(is.na(thesis_metadata$university_name))` records), for instance "Paris" after 1970, when there were several universities in Paris.
+- `institution_cotutelle_name` and `institution_cotutelle_id`: the partner university of a joint doctorate (*cotutelle*), separated by " | " if there are several. The same information is in `thesis_edge`, with the role "institution_cotutelle". Only theses.fr gives it: an empty value does not mean that the thesis is not a joint doctorate, in particular for the theses that are only in Sudoc.
 - `country`: the country where the thesis was defended. It is always France in this database: the theses defended abroad without a French institution are not included. The theses defended in Algiers until 1962 are registered as French.  <!-- Cela va servir quand on va merger avec les autres bases de données, donc faut le garder pour la cohérence -->
 - `field`: the field of the thesis (such as "Sciences économiques"). The field remains unaltered by our work and can take on a wide range of values, as indicated by the number of distinct entries  (`r n_distinct(thesis_metadata$field)`).
 - `type`: the type of the thesis. Type can take `r n_distinct(thesis_metadata$type)` values: `r unique(thesis_metadata$type)`. All categories are derived from categories found in Sudoc.
@@ -495,7 +506,7 @@ The `thesis_edge_complete_data` allows the comparison between original data as c
     - `model`: a decision taken by a language model (Claude) for this record (`r sum(thesis_edge_complete$method == "model")` links, whose institution was identified in this way).
 - `method_detail`: it depends on `method`. For `rule` and `authority`, the script (or IdRef) and the rule that changed the identifier or the row, for instance "6_cleaning_institutions: names known by IdRef" or "10_attributing_homonyms: same university". When two rules changed the row, both are given, separated by "; ", and `method` is the one of the last step. It is empty for `none`. For `manual` and `model`, it is the `method_detail` of the decision that decided the row (its reason, in a few words), copied from the files of decisions below, where the decision is a row with its date.
 
-    Every decision (pairs of records settled as duplicates or not, labels of the law theses, names of institutions linked to their IdRef record, identifiers given to namesakes, records corrected) is a row of a file of decisions, published with the tables in the folder `disambiguation/`, one file per task, named after the object decided: `thesis_selection.csv` (labels of the law theses), `record_corrections.csv` (Sudoc records corrected), `thesis_texts.csv` (texts put back), `thesis_years.csv` (years of defence missing in the record), `thesis_duplicates.csv`, `institution_names.csv`, `institution_duplicates.csv` (IdRef duplicates), `institution_links.csv` (universities of faculties), `institution_entries.csv` (institution of one thesis, when the name printed is missing or ambiguous) and `individual_homonyms.csv`. Each row gives the case, the answer, `method` (`manual` when one of the authors decided, `model` when a language model did), a short reason, `method_detail`, and the `date`. The scripts read these files and never decide in their place. Until version 2.0, these decisions were lists written in the scripts and two files, `manual_checks.csv` and `manual_decisions.csv`, listed them.
+    Every decision (pairs of records settled as duplicates or not, labels of the law theses, names of institutions linked to their IdRef record, identifiers given to namesakes, records corrected) is a row of a file of decisions, published with the tables in the folder `disambiguation/`, one file per task, named after the object decided: `thesis_selection.csv` (labels of the law theses), `record_corrections.csv` (Sudoc records corrected), `thesis_texts.csv` (texts put back), `thesis_years.csv` (years of defence missing or misprinted in the record), `thesis_duplicates.csv`, `institution_names.csv`, `institution_duplicates.csv` (IdRef duplicates), `institution_links.csv` (universities of faculties), `institution_entries.csv` (institution of one thesis, when the name printed is missing or ambiguous), `individual_homonyms.csv` and `individual_idrefs.csv` (identifiers of the source that belong to another person). Each row gives the case, the answer, `method` (`manual` when one of the authors decided, `model` when a language model did), a short reason, `method_detail`, and the `date`. The scripts read these files and never decide in their place. Until version 2.0, these decisions were lists written in the scripts and two files, `manual_checks.csv` and `manual_decisions.csv`, listed them.
 
     When new data are added, the cases that no decision covers yet (new pairs of possible duplicates, new namesakes, new law titles without a label, new names of institutions) are not decided by the scripts: they keep the cautious default (records kept apart, temporary identifier kept, law thesis left out), and [13_preparing_disambiguation_cases.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/13_preparing_disambiguation_cases.R) lists them for a review application, in which a person (or a language model, whose answers a person rereads) decides them. The pipeline says how many are left.
 - `original_entity_name`: the name of the entity as in the original raw data.
@@ -721,6 +732,35 @@ entity_link %>%
   knitr::kable()
 ```
 
+## Former identifiers of the theses (`thesis_former_id`) {#sec-former-ids}
+
+The `thesis_id` of a thesis does not change from one version to the next, except when the source itself changes it or when the thesis leaves the database. For instance, the ABES gave a new number to the theses of AgroParisTech: "2020NSAM0015" became "2020AGRO0015". The table `thesis_former_id` gives what became of each identifier of an earlier version that is no longer used:
+
+- `former_id`: the identifier in the earlier version.
+- `thesis_id`: the identifier of the same thesis today. It is empty if the thesis is no longer in the database.
+- `change`: "renumbered" (the same record has a new identifier), "merged" (the thesis is now under the identifier of another record, which was already in the database) or "removed".
+- `last_version`: the last version that used the former identifier.
+- `method` and `method_detail`: how we know it, with the same values as in `thesis_edge_complete_data` (see @sec-edges-complete).
+
+To update data built on an earlier version, replace each `former_id` by its `thesis_id`.
+
+```{r}
+#| echo: FALSE
+#| label: tbl-former-ids
+#| tbl-cap: "Identifiers no longer used, by last version"
+
+former_file <- here(FR_cleaned_tables_path, "thesis_former_id.rds")
+if (file.exists(former_file)) {
+  readRDS(former_file) %>%
+    as_tibble() %>% 
+    count(last_version, change) %>%
+    pivot_wider(names_from = change, values_from = n, values_fill = 0) %>%
+    knitr::kable()
+}
+```
+
+The version of April 2025 has many identifiers in this table, because its temporary identifiers were random numbers, all replaced in version 1.1. We found the theses again by the address of their Sudoc record. The other theses are found by the surname of the author, the year and the title. A production run of our scripts stops if an identifier of the published version disappears without an explanation (script [recording_former_thesis_ids.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/pipeline/recording_former_thesis_ids.R)).
+
 ## Relations between entities (`entity_relation`) {#sec-entity-relation}
 
 ```{r}
@@ -848,6 +888,10 @@ We collect the theses archived in the [Sudoc](https://www.sudoc.fr/) database wh
 - *Law with economics in the title, 1900--1968*: the theses with "droit" in their discipline and a word beginning with "econo" in their title. [Query](https://www.sudoc.abes.fr/cbs//DB=2.1/SET=31/TTL=1/CMD?ACT=SRCHM&MATCFILTER=Y&MATCSET=Y&NOSCAN=Y&PARSE_MNEMONICS=N&PARSE_OPWORDS=N&PARSE_OLDSETS=N&IMPLAND=Y&ACT0=SRCHA&screen_mode=Recherche&IKT0=63&TRM0=droit&ACT1=*&IKT1=4&TRM1=econo*&ACT2=%2B&IKT2=63&TRM2=&ACT3=%2B&IKT3=1016&TRM3=&SRT=YOP&ADI_TAA=&ADI_LND=fr&ADI_JVU=1900-1968&ADI_MAT=Y&ILN_DEP_BIB=DEP&NOT_USED_ADI_BIB=+): `r format(length(urls_law), big.mark = ",")` records.
 - *All law and economics, 1900--1968*: many theses in economics registered in law have no word beginning with "econo" in their title ("La dette publique égyptienne"). We therefore collect all the theses with "droit" or "econo" in their discipline for this period, with the [SRU service of Sudoc](https://www.sudoc.abes.fr/cbs/sru/) ([scraping_sudoc_sru.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_sru.R)). This wide search includes the two targeted ones for 1900--1968, and adds `r n_selection(group == "new")` records. Most of them are real law theses: the selection is described in @sec-law-theses.
 
+A fourth search will complete them from version 3.0; its records are not in this version:
+
+- *Abbreviated economics, 1900--1985*: many records abbreviate the discipline ("Thèse. Sc. écon. Paris. 1966"), and "econo*" does not find them. We noticed it by comparing our tables with the national catalogue of theses. We therefore also collect the records with a word beginning with "econ", or the word "éco", in their discipline ([scraping_sudoc_sru_economics.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_sru_economics.R)). This search is wide: it also returns foreign theses, many of them Swiss, and master's dissertations. We keep a record only if its description says that it is a doctoral thesis defended in France. A later edition is left out when Sudoc also has the thesis itself, and the other records of a thesis that we already had are grouped with it as duplicates (see @sec-cleaning-metadata). For the theses before 1969, the rules of @sec-law-theses apply; from 1969, the discipline must name economics. A thesis of which Sudoc only has the published version ("Texte remanié de") is kept.
+
 "econo" and "droit" may also be found in the name of the faculty ("Faculté de droit et des sciences économiques") and not in the discipline. The law theses collected in this way are removed at the cleaning stage (see @sec-law-theses).
 
 The [scraping_sudoc_id.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_id.R) collects the thesis records URLs. Then, the [scraping_sudoc_api.R](https://codeberg.org/tdelcey/becoming_economists/src/branch/main/FR/R/scraping_sudoc_api.R) allows to query the [Sudoc API](https://api.gouv.fr/documentation/api-sudoc) to retrieve structured metadata for each thesis, including information such as title, author, defence date, abstract, supervisor and other relevant details. These metadata are stored in an `.xml` file, which we then parse to extract the relevant information.^[The structure of the `.xml` used by the ABES is explained [here](https://documentation.abes.fr/sudoc/manuels/administration/aidewebservices/index.html#Sudoc MarcXML).]
@@ -880,7 +924,8 @@ Most of the column of the final data are created here from the raw data. Two var
 
 1. `year_defence`:
     - We extract the year from the defence date. When the date field contains no year, we take it from the description of the thesis.
-    - When a record has several years, we keep the earliest one, which is more likely to be the year of the defence than that of a later publication. If the earliest year falls outside 1899--1985 (the period of our query), we keep the latest one instead: this corrects typing errors such as 1822 for 1922.
+    - The year in the description of the thesis comes first when the description gives one year only. "Thèse. Sc. écon. Paris. 1966" is the year of the defence, whereas the date field sometimes gives the year of an edition or a microfiche published later, that of a typescript dated before the defence, or a misprint: the record of Henri Bergasse is dated 1956. When the description gives an academic year ("Droit 1910-1911"), it is not used.
+    - Otherwise, when a record has several years, we keep the earliest one, which is more likely to be the year of the defence than that of a later publication. If the earliest year falls outside 1899--1985 (the period of our query), we keep the latest one instead: this corrects typing errors such as 1822 for 1922.
     - The script flags the dates that remain outside this period and the records whose years differ by more than three. They are not changed automatically.
 
 
@@ -1128,11 +1173,41 @@ A key focus of the script is addressing inconsistencies in individual identifier
 
 We are more cautious with the authors of theses: a student who stopped their research career is less likely to have an IdRef identifier, and the existence of a namesake with an identifier proves less. An author gets an identifier only if the namesake has no thesis of their own in the database, and after a check by hand, unless the other record of the same thesis gives it.
 
-A supervisor is sometimes named with initials ("Pierre-Y. Henin", "J-P Daloz"). An initial is not enough to be sure: when a single person with an IdRef identifier in the database has this surname and a compatible first name, and both supervise theses of the same university at most three years apart, the pair is decided by hand. Until then, the supervisor keeps a temporary identifier.
+A supervisor is sometimes named with initials ("Pierre-Y. Henin", "J-P Daloz"). An initial is not enough to be sure: when a single person with an IdRef identifier in the database has this surname and a compatible first name, and both supervise theses of the same university at most three years apart, the pair is decided case by case. Until then, the supervisor keeps a temporary identifier.
 
-Two other kinds of pairs are decided one by one, because the rule above cannot be applied. A supervisor named in full may share the name of a single supervisor of the database with an IdRef identifier, while IdRef has several persons with this name ("Pierre Maillet", "Christian Goux"): the pair is decided by hand when both supervise theses of the same university at most three years apart. And an author may share the name of a person of the database with an IdRef identifier, without any thesis of their own, who supervises theses from 1 to 30 years later: the decision says whether this is the supervisor's own thesis.
+Two other kinds of supervisors are decided one by one, never by a rule. The first is a name with a misprint, or cut in the source: "Denis Bergman" is Denis Bergmann, and "Jean-Pierr Giran" is Jean-Pierre Giran. The pair is a case when the surnames differ by one letter (two from eight letters on) or the first name is cut, and both persons teach in the same university at most ten years apart (or anywhere at most three years apart, for a surname of eight letters or more). The second is a person named by their surname only, as some Sudoc records do for the professors of the faculty of law of Paris around 1940 ("Baudin", "Oualid"). We compare them with each person of this surname who has a first name and an IdRef, and who teaches in the same university at most fifteen years apart or, when there is none, anywhere at most twenty-five years apart. Until the pair is decided, the person keeps the identifier and the name of the source. A few of these surnames have an IdRef record of their own, which duplicates that of the full name: once the pair is decided, this identifier becomes a former one (`idref_former`) in `entity_link`.
+
+Finally, one supervisor can have several identifiers: two IdRef records for one person, or a temporary identifier for each thesis when nobody has an IdRef. One of the authors read the names carried by several supervisors in December 2026. When all the theses are by one person, one identifier is kept, and the others are in `entity_link` (`idref_former` or `temporary_id`). When one of the IdRef records is that of a namesake, only its theses move to the right person: the IdRef record itself is not said to be the same person. The names that we could not settle keep their identifiers.
+
+Two other kinds of pairs are decided one by one, because the rule above cannot be applied. A supervisor named in full may share the name of a single supervisor of the database with an IdRef identifier, while IdRef has several persons with this name ("Pierre Maillet", "Christian Goux"): the pair is decided case by case when both supervise theses of the same university at most three years apart. And an author may share the name of a person of the database with an IdRef identifier, without any thesis of their own, who supervises theses from 1 to 30 years later: the decision says whether this is the supervisor's own thesis.
+
+```{r}
+#| echo: FALSE
+homonym_decisions <- read_csv(here(FR_cleaned_data_path, "disambiguation", "individual_homonyms.csv"), show_col_types = FALSE, col_types = cols(.default = "c"))
+n_homonyms <- \(...) nrow(filter(homonym_decisions, ...))
+```
+
+All these decisions are in `disambiguation/individual_homonyms.csv`. In `r n_homonyms(same_person == "TRUE")` pairs, the two are the same person: `r n_homonyms(same_person == "TRUE", method == "manual")` were decided by one of the authors, and `r n_homonyms(same_person == "TRUE", method == "model")` by a language model (Claude Sonnet), when two independent readings agreed and were sure. The authors could not settle `r n_homonyms(same_person == "unsure")` others, which are kept apart.
 
 **Authors who were not born yet.** In some Sudoc records, the identifier of the author is that of a namesake or a relative born after the defence: "L'assurance des crédits" (1926) is attributed to Gérard de Bernis, born in 1928, while its title page names Jacques Destanne de Bernis. When the author would be less than 15 years old at the defence, and another record of the same thesis names one other author with an identifier, we take this author (`method` `rule`; the identifier of the source is in `original_id`). Otherwise nothing is changed, as we do not know whether the identifier or the date of birth is wrong.
+
+**Identifiers given to the wrong person.** Sudoc sometimes gives a supervisor the identifier of a namesake. Two theses in economics defended in Caen in 1983 and 1985 are linked to the IdRef record of Michel Héon, a computer scientist in Québec, while a Michel Heon defended a thesis in economics at Paris 1 in 1973. "La politique du blé en France de 1914 à 1925" (1926) is attributed to the engraver Jean Langlois, born in 1649. No rule can detect this error for certain, so two kinds of links are read one by one (`disambiguation/individual_idrefs.csv`):
+
+  - the theses of a supervisor who has the name of an earlier author, when the two were decided to be two persons;
+  - the links to an IdRef record whose date of birth is not plausible: an author less than 15 years old at the defence, a supervisor or a member of the jury less than 25, anyone more than 90.
+
+In the second case, the identifier can also be right and the date wrong: IdRef gives 2703 as the year of birth of a person who defended a thesis at Paris 13 in 2001. In December 2026, a language model (Claude Sonnet) read the 114 links of this kind twice, independently, with the IdRef record, the works linked to it and the Sudoc record. The two readings agreed on all of them. The 110 answers of which both readings were sure are used (`method` `model`); one of the authors decided the four others (`manual`). The answers of the model were not all read again by hand.
+
+```{r}
+#| echo: FALSE
+# Links to a person whose identifier in the source was replaced by a temporary one, without the right person being known
+n_detached <- \(who) thesis_edge_complete %>%
+  filter(method == who, str_detect(entity_id, "^temp"), !str_detect(original_id, "^temp"), entity_id %in% thesis_individual$entity_id) %>%
+  distinct(thesis_id) %>%
+  nrow()
+```
+
+When the identifier is that of another person, we replace it, for this thesis, by a temporary identifier (`r n_detached("model")` theses with an answer of the model, `r n_detached("manual")` with a decision by hand); the identifier of the source stays in `original_id`. When the right person is another one of the database, their identifier is given (the theses of Bernard Franck, economist in Caen, were partly under the identifier of a theologian). Otherwise, we do not say who the person is: they only share the `homonym_group` of the persons with the same name. When only the date is wrong, the identifier is kept, with its wrong date of birth. An error that leaves the dates plausible is not detected: others certainly remain.
 
 ::: {.callout-warning}
 
@@ -1148,10 +1223,10 @@ n_not_born <- thesis_edge %>%
   nrow()
 ```
 
-`r n_not_born` authors would be less than 15 years old at their defence. Either the source gives them the identifier of another person, or the date of birth is wrong in IdRef. Leave them out to study the age at the defence, and check the author before using these theses in a biography.
+`r n_not_born` authors would still be less than 15 years old at their defence, mostly because the date of birth is wrong in IdRef. Leave them out to study the age at the defence, and check the author before using these theses in a biography.
 :::
 
-All the attributions between persons with the same full name were read by one of the authors in December 2026, except those given by another record of the same thesis (50), which are certain. Each was checked with the theses in which both persons appear and the IdRef record. The 4 authors were confirmed. Of the 138 other attributions, 133 were confirmed; for 5 jury members, the evidence was judged too weak (the theses they supervise or review elsewhere are on other subjects), and they keep their temporary identifier. None was judged to be another person. This reading also showed that a year in the IdRef note was often the date of a position ("Professeur à l'Université de Rennes 1 (en 2010)"), which matched the year of a thesis by chance: since then, the year counts only in a sentence about a thesis. In all, 187 persons received the identifier of a namesake: 137 checked by hand (`method` `manual`) and 50 through the same thesis (`rule`). The decisions are in `disambiguation/individual_homonyms.csv` (@sec-edges-complete), with the evidence found for the pairs checked by hand in `method_detail` (same university, IdRef note). The temporary identifiers replaced are kept in `entity_link` and in `original_id` of `thesis_edge_complete_data`, with the method `rule` or `manual` and the evidence in `method_detail`: each attribution can be identified and undone.
+All the attributions between persons with the same full name were read by one of the authors in December 2026, except those given by another record of the same thesis (50), which are certain. Each was checked with the theses in which both persons appear and the IdRef record. The 4 authors were confirmed. Of the 138 other attributions, 133 were confirmed; for 5 jury members, the evidence was judged too weak (the theses they supervise or review elsewhere are on other subjects), and they keep their temporary identifier. None was judged to be another person. This reading also showed that a year in the IdRef note was often the date of a position ("Professeur à l'Université de Rennes 1 (en 2010)"), which matched the year of a thesis by chance: since then, the year counts only in a sentence about a thesis. In all, this rule gave 187 persons the identifier of a namesake: 137 checked by hand (`method` `manual`) and 50 through the same thesis (`rule`). The decisions are in `disambiguation/individual_homonyms.csv` (@sec-edges-complete), with the evidence found for the pairs checked by hand in `method_detail` (same university, IdRef note). The temporary identifiers replaced are kept in `entity_link` and in `original_id` of `thesis_edge_complete_data`, with the method `rule` or `manual` and the evidence in `method_detail`: each attribution can be identified and undone.
 
 While the script strives to identify and group such cases, disambiguating individual identifiers is constrained by the risk of homonyms. For example, two individuals with identical names may represent distinct individuals. Due to this ambiguity, it is not possible to merge identifiers confidently.
 

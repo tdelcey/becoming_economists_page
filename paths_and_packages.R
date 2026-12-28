@@ -60,6 +60,8 @@ if (!dir.exists(data_path)) {
 # data type
 raw_data_path <- here(data_path, "raw_data")
 intermediate_data_path <- here(data_path, "intermediate_data")
+# Vectors of the titles of all the countries (pipeline/embeddings/): computed once, used by the posts and the map
+embeddings_path <- here(intermediate_data_path, "embeddings")
 
 # country
 US_raw_data_path <- here(raw_data_path, "US")
@@ -105,6 +107,12 @@ api_keys_path <- Sys.getenv("API_KEYS_PATH", file.path(path.expand("~"), "cloud"
 
 UK_ethos_raw_data_path <- here(UK_raw_data_path, "ethos")
 UK_ethos_intermediate_data_path <- here(UK_intermediate_data_path, "ethos")
+# Scores of the economics model (UK/R/scoring_economics.R): read, never written, by the steps
+UK_economics_model_path <- here(UK_intermediate_data_path, "economics_model")
+UK_cleaned_data_path <- here(data_path, "cleaned_data/UK") # published files only
+# Final UK tables as .rds (typed); published files of a run, before update_database("UK") moves them
+UK_cleaned_tables_path <- here(UK_intermediate_data_path, "cleaned_tables")
+UK_staging_path <- here(UK_intermediate_data_path, "staging")
 
 FR_thesefr_raw_data_path <- here(FR_raw_data_path, "these_fr")
 FR_thesefr_intermediate_data_path <- here(FR_intermediate_data_path, "these_fr")
@@ -120,6 +128,7 @@ FR_cleaned_tables_path <- here(FR_intermediate_data_path, "cleaned_tables")
 databases_path <- here(data_path, "databases")
 FR_duckdb_path <- here(databases_path, "FR.duckdb")
 US_duckdb_path <- here(databases_path, "US.duckdb") # published with the .csv, next to FR.duckdb
+UK_duckdb_path <- here(databases_path, "UK.duckdb")
 
 # Belgium (French-speaking universities): Periscops (FNRS aggregator) is the
 # census of doctoral theses; each university repository gives the detailed
